@@ -879,21 +879,25 @@ section[data-page="home"] > .page-container {
 .home-hero-visuals {
   min-width: 0;
 }
+/* Framed to the chip itself (x 70–1602, y 20–918 of the 1672×941 photo), cropping its dark margin. */
 .home-visual {
   position: relative;
   display: block;
   width: 100%;
   padding: 0;
-  border: 1px solid var(--border-subtle);
+  border: 0;
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--bg-inset);
-  aspect-ratio: 1672 / 941;
+  aspect-ratio: 1532 / 898;
 }
 .home-visual img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  position: absolute;
+  left: -4.57%;
+  top: -2.23%;
+  width: 109.14%;
+  height: 104.79%;
+  max-width: none;
   opacity: 0.8;
   filter: grayscale(0.4);
   transition:
