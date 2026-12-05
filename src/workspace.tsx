@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   ChevronFirst,
   ChevronLast,
@@ -22,6 +22,12 @@ export function useMediaQuery(query: string) {
     return () => list.removeEventListener("change", update);
   }, [query]);
   return matches;
+}
+
+/** True when a workspace is embedded in a narrow host (e.g. beside a lesson), regardless of viewport width. */
+export const CompactContext = createContext(false);
+export function useNarrow(query = "(max-width: 1180px)") {
+  return useMediaQuery(query) || useContext(CompactContext);
 }
 
 function readSize(key: string | undefined, fallback: number) {

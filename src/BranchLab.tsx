@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, GitFork, ListTree } from "lucide-react";
 import { simulateBranches, type BranchFrame } from "./cpu-systems-engine";
-import { Dock, ExecControls, FidelityBadges, Split, useMediaQuery, usePlayer } from "./workspace";
+import { Dock, ExecControls, FidelityBadges, Split, useNarrow, usePlayer } from "./workspace";
 import "./coherence.css";
 
 const STATES = ["Strong not taken", "Weak not taken", "Weak taken", "Strong taken"];
@@ -13,7 +13,7 @@ const PRESETS: [string, string][] = [
 ];
 
 export default function BranchLab() {
-  const narrow = useMediaQuery("(max-width: 1100px)");
+  const narrow = useNarrow("(max-width: 1100px)");
   const [outcomes, setOutcomes] = useState(PRESETS[3][1]);
   const [initial, setInitial] = useState(1);
   const [step, setStep] = useState(0);

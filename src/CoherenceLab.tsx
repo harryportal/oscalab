@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, ListTree, Network, Search } from "lucide-react";
 import CodeEditor from "./CodeEditor";
 import { EXAMPLES, simulateCoherence, type Frame } from "./cpu-systems-engine";
-import { Dock, ExecControls, FidelityBadges, Split, Unavailable, useMediaQuery, usePlayer } from "./workspace";
+import { Dock, ExecControls, FidelityBadges, Split, Unavailable, useNarrow, usePlayer } from "./workspace";
 import "./coherence.css";
 
 const STATE_NAME = { M: "Modified", E: "Exclusive", S: "Shared", I: "Invalid" } as const;
@@ -20,7 +20,7 @@ function transitions(prev: Frame | undefined, now: Frame) {
 }
 
 export default function CoherenceLab() {
-  const narrow = useMediaQuery("(max-width: 1180px)");
+  const narrow = useNarrow();
   const [example, setExample] = useState(0);
   const [source, setSource] = useState(EXAMPLES[0].program);
   const [step, setStep] = useState(0);

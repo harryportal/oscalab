@@ -9,7 +9,7 @@ import { analyzeInstruction, dependencyGraph, traceToCpuProgram, type Unit } fro
 import { BACKEND_URL, LabActiveContext, useBackend, useLabActive } from "./ui";
 import { changedKeys } from "./ui-logic";
 import { simulateTrace } from "./unified-engine";
-import { Dock, ExecControls, FidelityBadges, Split, Unavailable, useMediaQuery, usePlayer } from "./workspace";
+import { Dock, ExecControls, FidelityBadges, Split, Unavailable, useNarrow, usePlayer } from "./workspace";
 import "./workbench.css";
 
 type MicroEntry = { step: number; instruction: string; unit: string; latency: number; fetch: number; decode: number; rename: number; issue: number; complete: number; retire: number; robSlot: number };
@@ -53,7 +53,7 @@ type LeftTab = "asm" | "diag";
 export default function Workbench() {
   const backend = useBackend();
   const labActive = useLabActive();
-  const narrow = useMediaQuery("(max-width: 1180px)");
+  const narrow = useNarrow();
   const [mode, setMode] = useState<"function" | "program">("function");
   const [source, setSource] = useState(DEFAULT);
   const [args, setArgs] = useState({ a: 3, b: 7, c: 5 });

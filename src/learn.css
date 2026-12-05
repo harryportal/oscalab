@@ -1,0 +1,165 @@
+.lesson-nav {
+  display: grid;
+  gap: 1px;
+  margin: -4px 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.lesson-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+.lesson-nav button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lesson-nav button:hover {
+  background: var(--bg-hover);
+}
+.lesson-nav button[aria-current="page"] {
+  background: #17304f;
+  color: #e6f0ff;
+}
+.lesson {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+.lesson .eyebrow {
+  font: 600 10.5px var(--font-mono);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.lesson h1 {
+  font-size: 21px;
+  color: var(--text-primary);
+  margin: 6px 0;
+  letter-spacing: -0.3px;
+}
+.lesson h2 {
+  font-size: 15px;
+  color: var(--text-primary);
+  margin: 20px 0 6px;
+}
+.lesson p {
+  margin: 0 0 10px;
+}
+.lesson-summary {
+  color: var(--text-primary);
+}
+.lesson-code {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  font: 12px/1.6 var(--font-mono);
+  color: #cfe3ff;
+  overflow-x: auto;
+}
+.lesson-box {
+  margin: 16px 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-elevated);
+}
+.lesson-box h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.lesson-box h3 svg {
+  color: var(--accent-cyan);
+}
+.lesson-box ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.lesson-box.predict {
+  border-color: #33527a;
+}
+.lesson-options {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.lesson-options button {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  text-align: left;
+  font-size: 13px;
+}
+.lesson-options button:hover {
+  border-color: #3a5a82;
+}
+.lesson-options button[aria-checked="true"] {
+  border-color: var(--accent-primary);
+}
+.lesson-options button.right {
+  border-color: #1f6b52;
+  background: #0f2a22;
+}
+.lesson-options button.wrong {
+  border-color: #6b2d3a;
+  background: var(--danger-soft);
+}
+.lesson-feedback {
+  font-size: 13px;
+}
+.lesson-feedback.right {
+  color: #a7f3d0;
+}
+.lesson-feedback.wrong {
+  color: #fecdd3;
+}
+.lesson-check {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 5px 0;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.lesson-check input {
+  margin-top: 3px;
+  accent-color: var(--accent-primary);
+}
+.lesson-check small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.lesson-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 20px 0 8px;
+}
+.lesson-lab {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lesson-lab.page {
+  overflow: auto;
+}
+.lesson-lab > .ws {
+  flex: 1;
+}

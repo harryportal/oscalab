@@ -8,6 +8,8 @@ import UnifiedCpu from "./UnifiedCpu";
 import Workbench from "./Workbench";
 import CpuExplorer from "./CpuExplorer";
 import VirtualMemory from "./VirtualMemory";
+import Insights from "./Insights";
+import Learn from "./Learn";
 import { Home, Experiments } from "./Home";
 import { Concepts, Exercises, Reference } from "./Library";
 import { Race, Scheduling } from "./OsLabs";
@@ -60,7 +62,7 @@ export function renderPage(id: PageId, go: Go, param: string | null) {
     case "unified":
       return <UnifiedPage go={go} />;
     case "insights":
-      return <Concepts go={go} />;
+      return <Insights go={go} />;
     case "ooo":
       return <OooWorkspace />;
     case "branch":
@@ -82,7 +84,7 @@ export function renderPage(id: PageId, go: Go, param: string | null) {
     case "explorer":
       return <CpuExplorer go={go} />;
     case "learn":
-      return <Concepts go={go} />;
+      return <Learn go={go} lessonId={param} renderLab={(lab) => renderPage(lab, go, null)} />;
     case "exercises":
       return <Exercises go={go} />;
     case "concepts":

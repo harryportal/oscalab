@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, ListTree, Search, Shuffle } from "lucide-react";
 import CodeEditor from "./CodeEditor";
 import { DEFAULT_PROGRAM, latency, simulate, units, type Entry, type Snapshot } from "./ooo-engine";
-import { Dock, ExecControls, FidelityBadges, Split, Unavailable, useMediaQuery, usePlayer } from "./workspace";
+import { Dock, ExecControls, FidelityBadges, Split, Unavailable, useNarrow, usePlayer } from "./workspace";
 import "./workbench.css";
 
 type Center = "timeline" | "rob" | "rs" | "units" | "deps";
@@ -23,7 +23,7 @@ function lineMap(source: string) {
 }
 
 export default function OooWorkspace() {
-  const narrow = useMediaQuery("(max-width: 1180px)");
+  const narrow = useNarrow();
   const [source, setSource] = useState(DEFAULT_PROGRAM);
   const [width, setWidth] = useState(2);
   const [robSize, setRobSize] = useState(8);

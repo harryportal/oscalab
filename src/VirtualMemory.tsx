@@ -11,7 +11,7 @@ import {
   simulateAccesses,
   type Access,
 } from "./vm-engine";
-import { Dock, ExecControls, FidelityBadges, Split, Unavailable, useMediaQuery, usePlayer } from "./workspace";
+import { Dock, ExecControls, FidelityBadges, Split, Unavailable, useNarrow, usePlayer } from "./workspace";
 import "./vm.css";
 
 const PRESETS: { label: string; va: bigint; write: boolean }[] = [
@@ -35,7 +35,7 @@ export default function VirtualMemory() {
   const [input, setInput] = useState("0x603abc");
   const [write, setWrite] = useState(false);
   const [mobileTab, setMobileTab] = useState<"seq" | "walk" | "state">("walk");
-  const narrow = useMediaQuery("(max-width: 1180px)");
+  const narrow = useNarrow();
   const frames = useMemo(() => simulateAccesses(space, accesses, tlbSize), [space, accesses, tlbSize]);
   const max = frames.length;
   const current = pos > 0 ? frames[pos - 1] : null;
