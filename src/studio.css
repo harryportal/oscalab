@@ -600,6 +600,10 @@ pre {
   flex: none;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: none;
+}
+.dock-head::-webkit-scrollbar {
+  display: none;
 }
 .dock-title {
   display: flex;

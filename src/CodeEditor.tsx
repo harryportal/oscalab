@@ -71,6 +71,7 @@ export default function CodeEditor({
   onLineClick,
   onRun,
   label,
+  language = "cpp",
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -79,6 +80,7 @@ export default function CodeEditor({
   onLineClick?: (line: number) => void;
   onRun?: () => void;
   label: string;
+  language?: "cpp" | "plain";
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -99,7 +101,7 @@ export default function CodeEditor({
       drawSelection(),
       indentOnInput(),
       bracketMatching(),
-      cpp(),
+      ...(language === "cpp" ? [cpp()] : []),
       syntaxHighlighting(highlight),
       theme,
       marked,

@@ -1,5 +1,5 @@
 import CpuSystemsLab from "./CpuSystemsLab";
-import OoOLab from "./OoOLab";
+import OooWorkspace from "./OooWorkspace";
 import MultiCore from "./MultiCore";
 import Motherboard from "./Motherboard";
 import DeepCpu from "./DeepCpu";
@@ -59,7 +59,7 @@ export function renderPage(id: PageId, go: Go, param: string | null) {
     case "insights":
       return <Concepts go={go} />;
     case "ooo":
-      return <OoOLab />;
+      return <OooWorkspace />;
     case "branch":
       return <CpuSystemsLab />;
     case "coherence":

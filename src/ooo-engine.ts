@@ -36,8 +36,8 @@ ADD r4, r2, 10
 ADD r5, r3, r4
 LOAD r6, 100
 ADD r7, r6, r5`;
-const latency: Record<Op, number> = { MOV: 1, ADD: 1, MUL: 3, LOAD: 4 };
-const units: Record<Op, string> = { MOV: "ALU", ADD: "ALU", MUL: "MUL", LOAD: "LSU" };
+export const latency: Record<Op, number> = { MOV: 1, ADD: 1, MUL: 3, LOAD: 4 };
+export const units: Record<Op, string> = { MOV: "ALU", ADD: "ALU", MUL: "MUL", LOAD: "LSU" };
 export function parseProgram(source: string): Instruction[] {
   const instructions: Instruction[] = [];
   for (const [i, line] of source.split("\n").entries()) {
