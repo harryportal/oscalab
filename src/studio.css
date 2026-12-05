@@ -850,7 +850,6 @@ section[data-page="home"] > .page-container {
   gap: 48px;
   align-items: center;
   padding: 24px 0 0;
-  border-top: 1px solid var(--border-strong);
 }
 .home-hero-text {
   align-self: center;
