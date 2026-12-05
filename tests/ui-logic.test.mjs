@@ -1,13 +1,39 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PAGE_IDS, applyAction, changedKeys, keyToAction, parseRoute, routeHash } from "../src/ui-logic.ts";
+import {
+  PAGE_IDS,
+  applyAction,
+  changedKeys,
+  keyToAction,
+  parseRoute,
+  routeHash,
+  routeParam,
+  searchScore,
+} from "../src/ui-logic.ts";
 
 test("routes round-trip for every page and fall back for unknown hashes", () => {
   for (const id of PAGE_IDS) assert.equal(parseRoute(routeHash(id)), id);
   assert.equal(parseRoute("#ooo"), "ooo");
   assert.equal(parseRoute("#/codecpu?x=1"), "codecpu");
-  for (const bad of ["", "#", "#/", "#/nope", "#/__proto__", "#/constructor"])
-    assert.equal(parseRoute(bad), "board", bad);
+  for (const bad of ["", "#", "#/", "#/nope", "#/__proto__", "#/constructor", "#/hasOwnProperty"])
+    assert.equal(parseRoute(bad), "home", bad);
+});
+
+test("old URLs are aliased and route parameters round-trip", () => {
+  assert.equal(parseRoute("#/memory"), "vm");
+  assert.equal(parseRoute("#/systems"), "coherence");
+  assert.equal(routeParam(routeHash("learn", "paging")), "paging");
+  assert.equal(routeParam(routeHash("reference", "Cache line")), "Cache line");
+  assert.equal(routeParam("#/learn"), null);
+  assert.equal(parseRoute(routeHash("learn", "paging")), "learn");
+});
+
+test("search ranks exact and prefix matches above substring matches", () => {
+  assert.equal(searchScore("", "anything"), 0);
+  assert.equal(searchScore("zzz", "C++ to CPU"), 0);
+  assert(searchScore("c++", "C++ to CPU") > searchScore("cpu", "Inside the CPU die"));
+  assert(searchScore("tlb", "Virtual Memory", "paging tlb") > 0);
+  assert(searchScore("virtual", "Virtual Memory") > searchScore("virtual", "x", "virtual memory"));
 });
 
 test("keyboard shortcuts map to playback actions and ignore modifier combos", () => {

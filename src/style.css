@@ -1,9 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
 :root {
-  font-family: "DM Sans", system-ui, sans-serif;
-  color: #e8ebf5;
-  background: #0b0d13;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #edf3fa;
+  background: #0b1018;
   font-synthesis: none;
+  font-feature-settings: "cv11", "ss01";
 }
 * {
   box-sizing: border-box;

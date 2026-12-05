@@ -98,7 +98,7 @@ function registersOf(operand: string): string[] {
 const hex = (n: number) => "0x" + n.toString(16);
 
 type Kind = "branch" | "call" | "ret" | "vector" | "muldiv" | "nop" | "alu";
-function kindOf(mnemonic: string, text: string): Kind {
+export function kindOf(mnemonic: string, text: string): Kind {
   if (/^call/.test(mnemonic)) return "call";
   if (/^ret/.test(mnemonic)) return "ret";
   if (/^(j|loop)/.test(mnemonic)) return "branch";
@@ -113,7 +113,7 @@ function kindOf(mnemonic: string, text: string): Kind {
   return "alu";
 }
 
-type Access = { type: "load" | "store" | "rmw"; address: string; known: boolean; implicit?: string };
+export type Access = { type: "load" | "store" | "rmw"; address: string; known: boolean; implicit?: string };
 function memoryAccess(frame: TraceFrame, mnemonic: string, ops: string[]): Access | null {
   const rsp = frame.registers?.rsp;
   const stack = (type: "load" | "store", delta: bigint, implicit: string): Access => {
@@ -137,42 +137,85 @@ function memoryAccess(frame: TraceFrame, mnemonic: string, ops: string[]): Acces
     : { type, address: `unknown (${operand.reason})`, known: false };
 }
 
+export type InstructionInfo = {
+  index: number;
+  text: string;
+  mnemonic: string;
+  kind: Kind;
+  ops: string[];
+  dest?: string;
+  sources: string[];
+  access: Access | null;
+  /** GPRs whose value actually differs after this instruction (from the trace). */
+  changed: string[];
+  before: Record<string, string>;
+  after: Record<string, string>;
+};
+
+/** Reads, writes and memory access of trace[index], using the registers captured before and after it. */
+export function analyzeInstruction(trace: TraceFrame[], index: number): InstructionInfo {
+  const frame = trace[index];
+  const text = frame.instruction.trim();
+  const mnemonic = text.split(/\s+/)[0].toLowerCase();
+  const ops = operands(text);
+  const kind = kindOf(mnemonic, text);
+  const before = frame.registers ?? {};
+  const after = trace[index + 1]?.registers ?? {};
+  const dest =
+    ops[0] &&
+    !ops[0].includes("[") &&
+    !["branch", "call", "ret", "nop"].includes(kind) &&
+    !/^(cmp|test|push)/.test(mnemonic)
+      ? registersOf(ops[0])[0]
+      : undefined;
+  // x86 reads the destination of two-operand ALU ops, and memory operands read their address registers.
+  const sources = [
+    ...new Set(
+      ops
+        .slice(dest ? 1 : 0)
+        .flatMap(registersOf)
+        .concat(/^(add|sub|and|or|xor|imul|shl|shr|sar|adc|sbb)/.test(mnemonic) && dest ? [dest] : [])
+        .concat(/^(push|pop|call|ret)/.test(mnemonic) ? ["rsp"] : []),
+    ),
+  ];
+  const changed = GPRS.filter((r) => r in before && r in after && before[r] !== after[r]);
+  return { index, text, mnemonic, kind, ops, dest, sources, access: memoryAccess(frame, mnemonic, ops), changed, before, after };
+}
+
+const isInstruction = (f: TraceFrame | undefined) =>
+  !!f && typeof f.instruction === "string" && !f.instruction.startsWith("[");
+
+/** Read-after-write register dependencies: for each instruction, which earlier instruction produced each source. */
+export function dependencyGraph(trace: TraceFrame[]): { from: number; to: number; reg: string }[] {
+  const edges: { from: number; to: number; reg: string }[] = [];
+  const lastWriter = new Map<string, number>();
+  (Array.isArray(trace) ? trace : []).forEach((frame, index) => {
+    if (!isInstruction(frame)) return;
+    const info = analyzeInstruction(trace, index);
+    for (const reg of info.sources) {
+      const from = lastWriter.get(reg);
+      if (from !== undefined) edges.push({ from, to: index, reg });
+    }
+    for (const reg of new Set([...(info.dest ? [info.dest] : []), ...info.changed])) lastWriter.set(reg, index);
+  });
+  return edges;
+}
+
 /** Builds pipeline events for each traced instruction using the real registers before and after it. */
 export function traceToCpuProgram(trace: TraceFrame[]): CpuProgram {
   const frames = (Array.isArray(trace) ? trace : [])
     .map((frame, index) => ({ frame, index }))
-    .filter(
-      ({ frame }) => frame && typeof frame.instruction === "string" && !frame.instruction.startsWith("["),
-    );
+    .filter(({ frame }) => isInstruction(frame));
   const shown = frames.slice(0, MAX_INSTRUCTIONS);
   const code = shown.map(({ frame }) => `${frame.rip}  ${frame.instruction}`);
   const events: CpuEvent[] = [];
   shown.forEach(({ frame, index }, line) => {
-    const text = frame.instruction.trim();
-    const mnemonic = text.split(/\s+/)[0].toLowerCase();
-    const ops = operands(text);
-    const kind = kindOf(mnemonic, text);
-    const before = frame.registers ?? {};
-    const after = trace[index + 1]?.registers ?? {};
+    const { text, mnemonic, ops, kind, before, after, access, dest, sources, changed } = analyzeInstruction(
+      trace,
+      index,
+    );
     const rip = Number.parseInt(frame.rip, 16) || 0;
     const nextRip = trace[index + 1]?.rip;
-    const access = memoryAccess(frame, mnemonic, ops);
-    const dest =
-      ops[0] &&
-      !ops[0].includes("[") &&
-      !["branch", "call", "ret", "nop"].includes(kind) &&
-      !/^(cmp|test|push)/.test(mnemonic)
-        ? registersOf(ops[0])[0]
-        : undefined;
-    const sources = [
-      ...new Set(
-        ops
-          .slice(dest ? 1 : 0)
-          .flatMap(registersOf)
-          .concat(/^(add|sub|and|or|xor|imul|shl|shr|sar)/.test(mnemonic) && dest ? [dest] : []),
-      ),
-    ];
-    const changed = GPRS.filter((r) => r in before && r in after && before[r] !== after[r]);
     const watched = [...new Set([...(dest ? [dest] : []), ...changed, ...sources])]
       .filter((r) => r in before)
       .slice(0, 3);

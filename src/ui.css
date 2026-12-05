@@ -1,38 +1,76 @@
-/* Design tokens + shared component styles. Existing page styles keep their literals; new and refactored UI uses these. */
+/* OS Lab Studio design tokens ("Precision Workbench") + shared component styles. */
 :root {
-  --bg: #0b0d13;
-  --surface-1: #10131c;
-  --surface-2: #121620;
-  --surface-3: #1a2030;
-  --surface-inset: #0c1019;
-  --border: #2a3040;
-  --border-strong: #394256;
-  --text: #e8ebf5;
-  --text-muted: #9aa4ba;
-  --text-subtle: #8089a0;
-  --accent: #617cf0;
-  --accent-strong: #7790ff;
-  --accent-soft: #263654;
-  --accent-text: #9fb5ff;
-  --success: #55d8b0;
-  --success-soft: #142720;
-  --warning: #f5b65c;
-  --danger: #ff9f9f;
-  --danger-soft: #3a2026;
-  --focus: #a9bcff;
-  --radius-sm: 7px;
+  --bg-primary: #0b1018;
+  --bg-sidebar: #101722;
+  --bg-panel: #141e2b;
+  --bg-elevated: #192535;
+  --bg-hover: #223147;
+  --bg-inset: #0d141e;
+
+  --border-default: #29384b;
+  --border-subtle: #1f2b3b;
+
+  --text-primary: #edf3fa;
+  --text-secondary: #9aacc0;
+  --text-muted: #667b92;
+
+  --accent-primary: #3b82f6;
+  --accent-cyan: #22d3ee;
+  --accent-teal: #2dd4bf;
+
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #fb7185;
+
+  --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 12px;
+  --radius-lg: 14px;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 15px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
-  --text-xs: 11px;
-  --text-sm: 12px;
-  --text-md: 14px;
+  --panel-pad: 14px;
+  --row-pad: 7px;
+
+  /* Legacy aliases used by earlier components. */
+  --bg: var(--bg-primary);
+  --surface-1: var(--bg-sidebar);
+  --surface-2: var(--bg-panel);
+  --surface-3: var(--bg-elevated);
+  --surface-inset: var(--bg-inset);
+  --border: var(--border-default);
+  --border-strong: #3a4d66;
+  --text: var(--text-primary);
+  --text-subtle: var(--text-muted);
+  --accent: var(--accent-primary);
+  --accent-strong: #60a5fa;
+  --accent-soft: #173058;
+  --accent-text: #8cbcff;
+  --success-soft: #0f2a22;
+  --danger-soft: #3a1720;
+  --focus: #7cb2ff;
+}
+[data-density="compact"] {
+  --panel-pad: 10px;
+  --row-pad: 4px;
+  --space-5: 14px;
+  --space-6: 18px;
+}
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
 
 :focus-visible {

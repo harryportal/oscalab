@@ -11,6 +11,7 @@ import {
   StepForward,
 } from "lucide-react";
 import { applyAction, keyToAction, type PlaybackAction } from "./ui-logic";
+import { useSettings } from "./store";
 import "./ui.css";
 
 /** False for labs that stay mounted (to keep their state) but are not on screen. */
@@ -75,6 +76,8 @@ export function Playback({
 }: PlaybackProps) {
   const [playing, setPlaying] = useState(false);
   const active = useLabActive();
+  const { speed } = useSettings();
+  const interval = speedMs / speed;
   const latest = useRef({ position, onChange });
   latest.current = { position, onChange };
   useEffect(() => {
@@ -83,9 +86,9 @@ export function Playback({
       const { position: p, onChange: change } = latest.current;
       if (p >= max) setPlaying(false);
       else change(p + 1);
-    }, speedMs);
+    }, interval);
     return () => window.clearInterval(id);
-  }, [playing, active, disabled, max, speedMs]);
+  }, [playing, active, disabled, max, interval]);
   useEffect(() => {
     if (position >= max) setPlaying(false);
   }, [position, max]);
@@ -337,3 +340,13 @@ export function useBackendStatus(healthUrl: string, intervalMs = 15000) {
   }, [active, check, intervalMs]);
   return { status, info, recheck: check };
 }
+
+export const BACKEND_URL: string =
+  (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_OSLAB_BACKEND ?? "http://127.0.0.1:8765";
+/** One shared poller (owned by the shell) so every screen agrees on backend availability. */
+export const BackendContext = createContext<ReturnType<typeof useBackendStatus>>({
+  status: "checking",
+  info: null,
+  recheck: async () => {},
+});
+export const useBackend = () => useContext(BackendContext);

@@ -1,24 +1,59 @@
 /** Framework-free UI logic shared by the app shell and lab components (unit-tested in tests/ui-logic.test.mjs). */
 
 export const PAGE_IDS = [
-  "board",
+  "home",
+  "experiments",
   "codecpu",
-  "cpu",
-  "scheduling",
-  "race",
-  "memory",
-  "multicore",
+  "unified",
+  "insights",
   "ooo",
-  "systems",
+  "branch",
+  "cpu",
+  "coherence",
+  "multicore",
+  "vm",
+  "race",
+  "scheduling",
+  "board",
+  "explorer",
+  "learn",
+  "exercises",
+  "concepts",
+  "reference",
 ] as const;
 export type PageId = (typeof PAGE_IDS)[number];
-export const DEFAULT_PAGE: PageId = "board";
+export const DEFAULT_PAGE: PageId = "home";
+/** Older URLs keep working after pages were renamed or split. */
+const ALIASES: Record<string, PageId> = { memory: "vm", systems: "coherence" };
 
 export function parseRoute(hash: string): PageId {
   const id = hash.replace(/^#\/?/, "").split(/[/?]/)[0];
+  if (Object.prototype.hasOwnProperty.call(ALIASES, id)) return ALIASES[id];
   return (PAGE_IDS as readonly string[]).includes(id) ? (id as PageId) : DEFAULT_PAGE;
 }
-export const routeHash = (page: PageId) => `#/${page}`;
+/** Second path segment, e.g. the lesson id in `#/learn/scheduling`. */
+export function routeParam(hash: string): string | null {
+  const part = hash.replace(/^#\/?/, "").split("?")[0].split("/")[1];
+  return part ? decodeURIComponent(part) : null;
+}
+export const routeHash = (page: PageId, param?: string) =>
+  `#/${page}${param ? "/" + encodeURIComponent(param) : ""}`;
+
+/** Case-insensitive subsequence-aware search score; 0 means no match. */
+export function searchScore(query: string, ...fields: string[]): number {
+  const q = query.trim().toLowerCase();
+  if (!q) return 0;
+  let best = 0;
+  fields.forEach((field, rank) => {
+    const text = field.toLowerCase();
+    const weight = 1 / (rank + 1);
+    if (text === q) best = Math.max(best, 100 * weight);
+    else if (text.startsWith(q)) best = Math.max(best, 60 * weight);
+    else if (text.split(/[^a-z0-9+]+/).some((w) => w.startsWith(q))) best = Math.max(best, 40 * weight);
+    else if (text.includes(q)) best = Math.max(best, 20 * weight);
+  });
+  return best;
+}
 
 export type PlaybackAction = "next" | "back" | "start" | "end" | "toggle";
 

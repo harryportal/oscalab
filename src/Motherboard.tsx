@@ -5,7 +5,7 @@ import LiveMachine from "./LiveMachine";
 import CpuLab from "./DeepCpu";
 import { useCallback } from "react";
 import "./machine-bridge.css";
-export type BoardLab = "scheduling" | "race" | "memory";
+export type BoardLab = import("./ui-logic").PageId;
 type Part = {
   id: string;
   name: string;
@@ -38,7 +38,7 @@ const parts: Part[] = [
     detail:
       "DRAM holds the physical pages that back process address spaces. The memory controller translates requests into DRAM commands. The OS maintains page tables; the CPU MMU and TLB perform address translation.",
     connection: "Follow a virtual address through a page table into a physical frame.",
-    lab: "memory",
+    lab: "vm",
     x: 680,
     y: 255,
   },
@@ -813,7 +813,7 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
           <button onClick={() => openLab("race")}>
             <Layers size={19} /> Race Conditions <ArrowRight size={16} />
           </button>
-          <button onClick={() => openLab("memory")}>
+          <button onClick={() => openLab("vm")}>
             <MemoryStick size={19} /> Address Translation <ArrowRight size={16} />
           </button>
         </div>

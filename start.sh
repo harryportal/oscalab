@@ -96,7 +96,7 @@ done
 
 # Vite selects the next free port automatically if 5173 is occupied.
 # The backend accepts localhost origins on varying frontend ports.
-npm run dev -- --host 127.0.0.1 >"$LOG_DIR/frontend.log" 2>&1 &
+VITE_OSLAB_BACKEND="http://127.0.0.1:$BACKEND_PORT" npm run dev -- --host 127.0.0.1 >"$LOG_DIR/frontend.log" 2>&1 &
 FRONTEND_PID=$!
 sleep 2
 if ! kill -0 "$FRONTEND_PID" 2>/dev/null; then
