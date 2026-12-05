@@ -54,10 +54,22 @@ export function Concepts({ go }: { go: Go }) {
 }
 
 const MODELS: { id: Fidelity; text: string }[] = [
-  { id: "real", text: "Clang compiles your C++; the instructions, bytes and source-line mapping come from the actual object file." },
-  { id: "emulated", text: "On macOS the compiled bytes execute in the Unicorn x86-64 emulator; on Linux x86-64 they run natively under ptrace single-stepping. Registers and stack memory are real architectural state; there is no timing." },
-  { id: "simulated", text: "Pipelines, reorder buffers, caches, coherence, scheduling and paging are deterministic educational models. Their cycle counts and statistics are not hardware measurements." },
-  { id: "illustrative", text: "Die imagery, floorplans and motherboard layouts are conceptual. They do not represent a specific product." },
+  {
+    id: "real",
+    text: "Clang compiles your C++; the instructions, bytes and source-line mapping come from the actual object file.",
+  },
+  {
+    id: "emulated",
+    text: "On macOS the compiled bytes execute in the Unicorn x86-64 emulator; on Linux x86-64 they run natively under ptrace single-stepping. Registers and stack memory are real architectural state; there is no timing.",
+  },
+  {
+    id: "simulated",
+    text: "Pipelines, reorder buffers, caches, coherence, scheduling and paging are deterministic educational models. Their cycle counts and statistics are not hardware measurements.",
+  },
+  {
+    id: "illustrative",
+    text: "Die imagery, floorplans and motherboard layouts are conceptual. They do not represent a specific product.",
+  },
 ];
 const SHORTCUTS: [string, string][] = [
   ["Ctrl/⌘ K", "Search experiments, lessons and glossary"],
@@ -101,7 +113,11 @@ export function Reference({ focus }: { focus: string | null }) {
       </div>
       <dl className="glossary">
         {GLOSSARY.map((g) => (
-          <div key={g.term} ref={g.term === focus ? target : undefined} className={g.term === focus ? "focused" : ""}>
+          <div
+            key={g.term}
+            ref={g.term === focus ? target : undefined}
+            className={g.term === focus ? "focused" : ""}
+          >
             <dt>{g.term}</dt>
             <dd>
               {g.definition}
@@ -140,7 +156,11 @@ export function Exercises({ go }: { go: Go }) {
         eyebrow="Learning"
         title="Exercises"
         description="Open-ended exercises from every lesson. Mark them done when you are satisfied with your answer; progress is stored in this browser only."
-        actions={<span className="tb-readout">{done} / {total} marked done</span>}
+        actions={
+          <span className="tb-readout">
+            {done} / {total} marked done
+          </span>
+        }
       />
       {LESSONS.map((l) => (
         <section key={l.id} className="list-panel" style={{ marginBottom: 12 }}>

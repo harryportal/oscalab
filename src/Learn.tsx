@@ -1,5 +1,15 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Circle, GraduationCap, Lightbulb, ListChecks, Target } from "lucide-react";
+import {
+  BookOpen,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Circle,
+  GraduationCap,
+  Lightbulb,
+  ListChecks,
+  Target,
+} from "lucide-react";
 import { LESSONS, lessonById } from "./lessons";
 import { page as pageInfo } from "./nav";
 import { updateLesson, useProgress } from "./store";
@@ -9,7 +19,15 @@ import "./learn.css";
 
 type Go = (id: PageId, param?: string) => void;
 
-export default function Learn({ go, lessonId, renderLab }: { go: Go; lessonId: string | null; renderLab: (id: PageId) => ReactNode }) {
+export default function Learn({
+  go,
+  lessonId,
+  renderLab,
+}: {
+  go: Go;
+  lessonId: string | null;
+  renderLab: (id: PageId) => ReactNode;
+}) {
   const progress = useProgress();
   const narrow = useMediaQuery("(max-width: 1100px)");
   const lesson = lessonById(lessonId) ?? lessonById(progress.last ?? null) ?? LESSONS[0];
@@ -22,7 +40,9 @@ export default function Learn({ go, lessonId, renderLab }: { go: Go; lessonId: s
     updateLesson(lesson.id, () => ({}));
   }, [lesson.id]);
   const toggle = (id: string) =>
-    updateLesson(lesson.id, (p) => ({ done: p.done.includes(id) ? p.done.filter((x) => x !== id) : [...p.done, id] }));
+    updateLesson(lesson.id, (p) => ({
+      done: p.done.includes(id) ? p.done.filter((x) => x !== id) : [...p.done, id],
+    }));
   const lab = pageInfo(lesson.lab);
 
   const lessonPane = (
@@ -31,7 +51,12 @@ export default function Learn({ go, lessonId, renderLab }: { go: Go; lessonId: s
         {LESSONS.map((l) => {
           const s = progress.lessons[l.id];
           return (
-            <button key={l.id} aria-current={l.id === lesson.id ? "page" : undefined} onClick={() => go("learn", l.id)} title={l.title}>
+            <button
+              key={l.id}
+              aria-current={l.id === lesson.id ? "page" : undefined}
+              onClick={() => go("learn", l.id)}
+              title={l.title}
+            >
               {s?.completed ? <CheckCircle2 size={13} color="var(--success)" /> : <Circle size={13} />}
               <span>{l.title}</span>
             </button>
@@ -72,7 +97,15 @@ export default function Learn({ go, lessonId, renderLab }: { go: Go; lessonId: s
                 key={o}
                 role="radio"
                 aria-checked={answer === i}
-                className={answer === undefined ? "" : i === lesson.prediction.answer ? "right" : answer === i ? "wrong" : ""}
+                className={
+                  answer === undefined
+                    ? ""
+                    : i === lesson.prediction.answer
+                      ? "right"
+                      : answer === i
+                        ? "wrong"
+                        : ""
+                }
                 onClick={() => updateLesson(lesson.id, (p) => ({ answers: { ...p.answers, prediction: i } }))}
               >
                 {o}
@@ -80,7 +113,10 @@ export default function Learn({ go, lessonId, renderLab }: { go: Go; lessonId: s
             ))}
           </div>
           {answer !== undefined && (
-            <p className={"lesson-feedback " + (answer === lesson.prediction.answer ? "right" : "wrong")} role="status">
+            <p
+              className={"lesson-feedback " + (answer === lesson.prediction.answer ? "right" : "wrong")}
+              role="status"
+            >
               {answer === lesson.prediction.answer ? "Correct. " : "Not quite. "}
               {lesson.prediction.explanation}
             </p>
@@ -115,16 +151,25 @@ export default function Learn({ go, lessonId, renderLab }: { go: Go; lessonId: s
           ))}
         </section>
         <div className="lesson-footer">
-          <button className="tb-btn" disabled={index === 0} onClick={() => go("learn", LESSONS[index - 1]?.id)}>
+          <button
+            className="tb-btn"
+            disabled={index === 0}
+            onClick={() => go("learn", LESSONS[index - 1]?.id)}
+          >
             <ChevronLeft size={13} /> Previous
           </button>
           <button
             className={"tb-btn" + (state.completed ? "" : " primary")}
             onClick={() => updateLesson(lesson.id, (p) => ({ completed: !p.completed }))}
           >
-            {state.completed ? <CheckCircle2 size={13} /> : null} {state.completed ? "Completed" : "Mark lesson complete"}
+            {state.completed ? <CheckCircle2 size={13} /> : null}{" "}
+            {state.completed ? "Completed" : "Mark lesson complete"}
           </button>
-          <button className="tb-btn" disabled={index === LESSONS.length - 1} onClick={() => go("learn", LESSONS[index + 1]?.id)}>
+          <button
+            className="tb-btn"
+            disabled={index === LESSONS.length - 1}
+            onClick={() => go("learn", LESSONS[index + 1]?.id)}
+          >
             Next <ChevronRight size={13} />
           </button>
         </div>
@@ -134,7 +179,11 @@ export default function Learn({ go, lessonId, renderLab }: { go: Go; lessonId: s
   const labPane = (
     <CompactContext.Provider value={mode === "guided"}>
       <div className={"lesson-lab" + (lab.layout === "page" ? " page" : "")}>
-        {lab.layout === "page" ? <div className="page-container">{renderLab(lesson.lab)}</div> : renderLab(lesson.lab)}
+        {lab.layout === "page" ? (
+          <div className="page-container">{renderLab(lesson.lab)}</div>
+        ) : (
+          renderLab(lesson.lab)
+        )}
       </div>
     </CompactContext.Provider>
   );

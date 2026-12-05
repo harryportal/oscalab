@@ -293,6 +293,11 @@ pre {
 .studio-main > section[data-layout="workspace"] {
   height: 100%;
 }
+.page-loading {
+  padding: 40px;
+  color: var(--text-muted);
+  font: 12px var(--font-mono);
+}
 .page-container {
   max-width: 1440px;
   margin: 0 auto;
@@ -969,7 +974,9 @@ button.card:hover {
   height: 100%;
   object-fit: cover;
   opacity: 0.85;
-  transition: opacity 0.2s, transform 0.4s;
+  transition:
+    opacity 0.2s,
+    transform 0.4s;
 }
 .home-visual:hover img {
   opacity: 1;

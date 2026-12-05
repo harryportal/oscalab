@@ -342,7 +342,8 @@ export function useBackendStatus(healthUrl: string, intervalMs = 15000) {
 }
 
 export const BACKEND_URL: string =
-  (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_OSLAB_BACKEND ?? "http://127.0.0.1:8765";
+  (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_OSLAB_BACKEND ??
+  "http://127.0.0.1:8765";
 /** One shared poller (owned by the shell) so every screen agrees on backend availability. */
 export const BackendContext = createContext<ReturnType<typeof useBackendStatus>>({
   status: "checking",

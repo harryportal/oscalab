@@ -12,7 +12,19 @@ import { simulateTrace } from "./unified-engine";
 import { Dock, ExecControls, FidelityBadges, Split, Unavailable, useNarrow, usePlayer } from "./workspace";
 import "./workbench.css";
 
-type MicroEntry = { step: number; instruction: string; unit: string; latency: number; fetch: number; decode: number; rename: number; issue: number; complete: number; retire: number; robSlot: number };
+type MicroEntry = {
+  step: number;
+  instruction: string;
+  unit: string;
+  latency: number;
+  fetch: number;
+  decode: number;
+  rename: number;
+  issue: number;
+  complete: number;
+  retire: number;
+  robSlot: number;
+};
 type Response = {
   microarchitecture?: { model: string; entries: MicroEntry[] };
   assembly?: AssemblyLine[];
@@ -70,7 +82,13 @@ export default function Workbench() {
   const assembly = result?.assembly ?? [];
   const max = Math.max(0, frames.length - 1);
   const frame = frames[Math.min(step, max)];
-  const player = usePlayer({ position: Math.min(step, max), max, onChange: setStep, baseMs: 650, disabled: !frames.length });
+  const player = usePlayer({
+    position: Math.min(step, max),
+    max,
+    onChange: setStep,
+    baseMs: 650,
+    disabled: !frames.length,
+  });
 
   const compile = async () => {
     if (busy) return;
@@ -85,14 +103,26 @@ export default function Workbench() {
       });
       const data: Response = await response.json();
       if (!response.ok || data.error) {
-        setError(data.diagnostics ? `${data.error}\n\n${data.diagnostics}` : data.error || `Backend returned HTTP ${response.status}`);
+        setError(
+          data.diagnostics
+            ? `${data.error}\n\n${data.diagnostics}`
+            : data.error || `Backend returned HTTP ${response.status}`,
+        );
         setLeft("diag");
         return;
       }
       setResult(data);
       setStep(0);
+      setLeft("asm");
       traceStore.set({
-        compiled: { trace: data.trace ?? [], assembly: data.assembly ?? [], source, optimization, backend: data.executionBackend, compiledAt: Date.now() },
+        compiled: {
+          trace: data.trace ?? [],
+          assembly: data.assembly ?? [],
+          source,
+          optimization,
+          backend: data.executionBackend,
+          compiledAt: Date.now(),
+        },
       });
     } catch (e) {
       setError(
@@ -110,15 +140,23 @@ export default function Workbench() {
   // Derived, linked state for the selected instruction.
   const byAddress = useMemo(() => new Map(assembly.map((a) => [a.address, a])), [assembly]);
   const edges = useMemo(() => dependencyGraph(frames), [frames]);
-  const info = useMemo(() => (frame && isInstr(frame) ? analyzeInstruction(frames, Math.min(step, max)) : null), [frames, step, max, frame]);
+  const info = useMemo(
+    () => (frame && isInstr(frame) ? analyzeInstruction(frames, Math.min(step, max)) : null),
+    [frames, step, max, frame],
+  );
   const producers = edges.filter((e) => e.to === step);
   const consumers = edges.filter((e) => e.from === step);
   const asmLine = frame ? byAddress.get(frame.rip) : undefined;
-  const relatedLines = producers.map((p) => byAddress.get(frames[p.from].rip)?.line).filter((n): n is number => !!n);
+  const relatedLines = producers
+    .map((p) => byAddress.get(frames[p.from].rip)?.line)
+    .filter((n): n is number => !!n);
   const relatedRips = new Set(producers.map((p) => frames[p.from].rip));
   const changed = changedKeys(frames[step + 1]?.registers, frame?.registers);
   const dieProgram = useMemo(() => (frames.length ? traceToCpuProgram(frames) : undefined), [frames]);
-  const sim = useMemo(() => (frames.length ? simulateTrace(frames, { cores: 1, threads: 1 }) : null), [frames]);
+  const sim = useMemo(
+    () => (frames.length ? simulateTrace(frames, { cores: 1, threads: 1 }) : null),
+    [frames],
+  );
 
   const selectAddress = (address: string) => {
     const after = frames.findIndex((f, i) => i > step && f.rip === address);
@@ -138,8 +176,14 @@ export default function Workbench() {
     : error
       ? { label: "error", tone: "error" as const }
       : result
-        ? { label: `${frames.filter(isInstr).length} instructions traced${result.truncated ? " (limit reached)" : ""}`, tone: "idle" as const }
-        : { label: backend.status === "offline" ? "backend offline" : "not compiled", tone: backend.status === "offline" ? ("error" as const) : ("idle" as const) };
+        ? {
+            label: `${frames.filter(isInstr).length} instructions traced${result.truncated ? " (limit reached)" : ""}`,
+            tone: "idle" as const,
+          }
+        : {
+            label: backend.status === "offline" ? "backend offline" : "not compiled",
+            tone: backend.status === "offline" ? ("error" as const) : ("idle" as const),
+          };
 
   // ---------- Panels ----------
   const sourcePanel = (
@@ -149,17 +193,27 @@ export default function Workbench() {
         icon={<Code2 size={13} />}
         meta={
           <span className="wb-src-opts">
-            <select className="tb-select" aria-label="Program kind" value={mode} onChange={(e) => {
-              const m = e.target.value as "function" | "program";
-              setMode(m);
-              setSource(m === "function" ? DEFAULT : PROGRAM);
-            }}>
+            <select
+              className="tb-select"
+              aria-label="Program kind"
+              value={mode}
+              onChange={(e) => {
+                const m = e.target.value as "function" | "program";
+                setMode(m);
+                setSource(m === "function" ? DEFAULT : PROGRAM);
+              }}
+            >
               <option value="function">compute(a, b, c)</option>
               <option value="program" disabled={backend.info ? !backend.info.standalone : false}>
                 main(){backend.info && !backend.info.standalone ? " — Linux only" : ""}
               </option>
             </select>
-            <select className="tb-select" aria-label="Optimisation level" value={optimization} onChange={(e) => setOptimization(e.target.value)}>
+            <select
+              className="tb-select"
+              aria-label="Optimisation level"
+              value={optimization}
+              onChange={(e) => setOptimization(e.target.value)}
+            >
               <option value="0">-O0</option>
               <option value="1">-O1</option>
               <option value="2">-O2</option>
@@ -208,13 +262,30 @@ export default function Workbench() {
       >
         {left === "asm" ? (
           assembly.length ? (
-            <AssemblyTable rows={assembly} current={frame?.rip} related={relatedRips} onSelect={selectAddress} />
+            <AssemblyTable
+              rows={assembly}
+              current={frame?.rip}
+              related={relatedRips}
+              onSelect={selectAddress}
+            />
           ) : (
-            <div className="dock-body"><Unavailable title="No assembly yet">Compile to see Clang's real machine code with bytes and source lines.</Unavailable></div>
+            <div className="dock-body">
+              <Unavailable title="No assembly yet">
+                Compile to see Clang's real machine code with bytes and source lines.
+              </Unavailable>
+            </div>
           )
         ) : (
           <div className="dock-body">
-            {error ? <pre className="alert" role="alert">{error}</pre> : result?.diagnostics ? <pre className="wb-pre">{result.diagnostics}</pre> : <span className="dim">No compiler diagnostics.</span>}
+            {error ? (
+              <pre className="alert" role="alert">
+                {error}
+              </pre>
+            ) : result?.diagnostics ? (
+              <pre className="wb-pre">{result.diagnostics}</pre>
+            ) : (
+              <span className="dim">No compiler diagnostics.</span>
+            )}
           </div>
         )}
       </Dock>
@@ -231,15 +302,32 @@ export default function Workbench() {
       ]}
       tab={center}
       onTab={setCenter}
-      meta={center === "pipeline" ? "illustrative 2-wide schedule" : center === "rob" ? "simulated" : center === "die" ? "illustrative mapping" : "from real trace"}
+      meta={
+        center === "pipeline"
+          ? "illustrative 2-wide schedule"
+          : center === "rob"
+            ? "simulated"
+            : center === "die"
+              ? "illustrative mapping"
+              : "from real trace"
+      }
       flush
     >
       {!frames.length ? (
-        <div className="dock-body"><EmptyWorkbench busy={busy} backend={backend.status} onCompile={compile} /></div>
+        <div className="dock-body">
+          <EmptyWorkbench busy={busy} backend={backend.status} onCompile={compile} />
+        </div>
       ) : (
         <>
           <div hidden={center !== "pipeline"} className="dock-fill">
-            <PipelineChart entries={result?.microarchitecture?.entries ?? []} step={step} onSelect={(s) => { player.stop(); setStep(s); }} />
+            <PipelineChart
+              entries={result?.microarchitecture?.entries ?? []}
+              step={step}
+              onSelect={(s) => {
+                player.stop();
+                setStep(s);
+              }}
+            />
           </div>
           <div hidden={center !== "die"} className="dock-fill dock-scroll">
             <LabActiveContext.Provider value={labActive && center === "die"}>
@@ -258,7 +346,15 @@ export default function Workbench() {
             </LabActiveContext.Provider>
           </div>
           <div hidden={center !== "deps"} className="dock-fill dock-scroll">
-            <DependencyView frames={frames} edges={edges} step={step} onSelect={(s) => { player.stop(); setStep(s); }} />
+            <DependencyView
+              frames={frames}
+              edges={edges}
+              step={step}
+              onSelect={(s) => {
+                player.stop();
+                setStep(s);
+              }}
+            />
           </div>
         </>
       )}
@@ -276,46 +372,73 @@ export default function Workbench() {
       onTab={setRight}
     >
       {!frame ? (
-        <Unavailable title="Nothing selected">Compile, then step or click any instruction to inspect it.</Unavailable>
+        <Unavailable title="Nothing selected">
+          Compile, then step or click any instruction to inspect it.
+        </Unavailable>
       ) : right === "inspect" ? (
         <>
           <section className="insp-section">
-            <h4>Selected instruction <span>step {step}</span></h4>
+            <h4>
+              Selected instruction <span>step {step}</span>
+            </h4>
             <div className="wb-instr">{frame.instruction}</div>
             <dl className="kv">
-              <dt>Address</dt><dd>{frame.rip}</dd>
-              <dt>Bytes</dt><dd>{asmLine?.bytes ?? "—"}</dd>
-              <dt>Source</dt><dd>{asmLine?.line ? `line ${asmLine.line}` : "—"}</dd>
+              <dt>Address</dt>
+              <dd>{frame.rip}</dd>
+              <dt>Bytes</dt>
+              <dd>{asmLine?.bytes ?? "—"}</dd>
+              <dt>Source</dt>
+              <dd>{asmLine?.line ? `line ${asmLine.line}` : "—"}</dd>
               {info && (
                 <>
-                  <dt>Class</dt><dd>{info.kind}</dd>
-                  <dt>Reads</dt><dd>{info.sources.map((s) => s.toUpperCase()).join(", ") || "—"}</dd>
-                  <dt>Writes</dt><dd>{info.dest?.toUpperCase() ?? (info.changed.length ? info.changed.map((s) => s.toUpperCase()).join(", ") : "—")}</dd>
-                  <dt>Memory</dt><dd>{info.access ? `${info.access.type} ${info.access.address}` : "none"}</dd>
+                  <dt>Class</dt>
+                  <dd>{info.kind}</dd>
+                  <dt>Reads</dt>
+                  <dd>{info.sources.map((s) => s.toUpperCase()).join(", ") || "—"}</dd>
+                  <dt>Writes</dt>
+                  <dd>
+                    {info.dest?.toUpperCase() ??
+                      (info.changed.length ? info.changed.map((s) => s.toUpperCase()).join(", ") : "—")}
+                  </dd>
+                  <dt>Memory</dt>
+                  <dd>{info.access ? `${info.access.type} ${info.access.address}` : "none"}</dd>
                   <dt>Depends on</dt>
                   <dd>
-                    {producers.length ? producers.map((p) => (
-                      <button key={p.from + p.reg} className="pill" onClick={() => setStep(p.from)}>#{p.from} {p.reg.toUpperCase()}</button>
-                    )) : "—"}
+                    {producers.length
+                      ? producers.map((p) => (
+                          <button key={p.from + p.reg} className="pill" onClick={() => setStep(p.from)}>
+                            #{p.from} {p.reg.toUpperCase()}
+                          </button>
+                        ))
+                      : "—"}
                   </dd>
                   <dt>Used by</dt>
                   <dd>
-                    {consumers.length ? consumers.map((c) => (
-                      <button key={c.to + c.reg} className="pill" onClick={() => setStep(c.to)}>#{c.to} {c.reg.toUpperCase()}</button>
-                    )) : "—"}
+                    {consumers.length
+                      ? consumers.map((c) => (
+                          <button key={c.to + c.reg} className="pill" onClick={() => setStep(c.to)}>
+                            #{c.to} {c.reg.toUpperCase()}
+                          </button>
+                        ))
+                      : "—"}
                   </dd>
                 </>
               )}
             </dl>
           </section>
           <section className="insp-section">
-            <h4>Architectural registers <span>before → after</span></h4>
+            <h4>
+              Architectural registers <span>before → after</span>
+            </h4>
             <div className="reg-table">
               {Object.entries(frame.registers ?? {}).map(([r, v]) => {
                 const next = frames[step + 1]?.registers?.[r];
                 const read = info?.sources.includes(r);
                 return (
-                  <div key={r} className={(changed.has(r) && r !== "rip" ? "changed " : "") + (read ? "read" : "")}>
+                  <div
+                    key={r}
+                    className={(changed.has(r) && r !== "rip" ? "changed " : "") + (read ? "read" : "")}
+                  >
                     <span>{r.toUpperCase()}</span>
                     <code>{v}</code>
                     <code>{changed.has(r) && next ? `→ ${next}` : ""}</code>
@@ -327,29 +450,59 @@ export default function Workbench() {
           <section className="insp-section">
             <h4>Physical registers</h4>
             <Unavailable title="Not modelled for real traces">
-              The trace contains architectural registers only. Renaming to physical registers is shown in the Out-of-Order CPU experiment.
+              The trace contains architectural registers only. Renaming to physical registers is shown in the
+              Out-of-Order CPU experiment.
             </Unavailable>
           </section>
         </>
       ) : right === "memory" ? (
-        <MemoryView frame={frame} next={frames[step + 1]} access={info?.access ?? null} size={accessSize(frame.instruction, info?.access?.implicit)} />
+        <MemoryView
+          frame={frame}
+          next={frames[step + 1]}
+          access={info?.access ?? null}
+          size={accessSize(frame.instruction, info?.access?.implicit)}
+        />
       ) : (
         <Statistics frames={frames} sim={sim} edges={edges.length} backendLabel={result?.executionBackend} />
       )}
     </Dock>
   );
 
-  const eventsPanel = <EventStream program={dieProgram} step={step} onSelect={(s) => { player.stop(); setStep(s); }} />;
+  const eventsPanel = (
+    <EventStream
+      program={dieProgram}
+      step={step}
+      onSelect={(s) => {
+        player.stop();
+        setStep(s);
+      }}
+    />
+  );
 
   return (
     <div className="ws">
       <div className="ws-toolbar">
-        <span className="ws-title"><Cpu size={16} /> C++ to CPU</span>
-        <button className="tb-btn primary" disabled={busy} onClick={compile} title="Compile and trace (Ctrl/⌘ + Enter in the editor)">
+        <span className="ws-title">
+          <Cpu size={16} /> C++ to CPU
+        </span>
+        <button
+          className="tb-btn primary"
+          disabled={busy}
+          onClick={compile}
+          title="Compile and trace (Ctrl/⌘ + Enter in the editor)"
+        >
           <Hammer size={13} /> {busy ? "Compiling…" : "Compile"}
         </button>
         <span className="sep" />
-        <ExecControls player={player} position={Math.min(step, max)} max={max} unit="Instruction" status={status} disabled={!frames.length} onReset={() => setStep(0)} />
+        <ExecControls
+          player={player}
+          position={Math.min(step, max)}
+          max={max}
+          unit="Instruction"
+          status={status}
+          disabled={!frames.length}
+          onReset={() => setStep(0)}
+        />
         <span className="spacer" />
         <FidelityBadges items={["real", "emulated", "simulated"]} compact />
       </div>
@@ -366,10 +519,25 @@ export default function Workbench() {
             onTab={setMobileTab}
             flush
           >
-            <div className="dock-fill">{mobileTab === "source" ? sourcePanel : mobileTab === "exec" ? centerPanel : mobileTab === "state" ? rightPanel : eventsPanel}</div>
+            <div className="dock-fill">
+              {mobileTab === "source"
+                ? sourcePanel
+                : mobileTab === "exec"
+                  ? centerPanel
+                  : mobileTab === "state"
+                    ? rightPanel
+                    : eventsPanel}
+            </div>
           </Dock>
         ) : (
-          <Split direction="vertical" size={210} min={110} fixed="last" storageKey="wb-bottom" label="event stream">
+          <Split
+            direction="vertical"
+            size={210}
+            min={110}
+            fixed="last"
+            storageKey="wb-bottom"
+            label="event stream"
+          >
             <Split size={400} min={280} storageKey="wb-col-left" label="source column">
               {sourcePanel}
               <Split size={340} min={260} fixed="last" storageKey="wb-col-right" label="inspector column">
@@ -391,17 +559,27 @@ function accessSize(text: string, implicit?: string) {
   return m ? SIZE[m[1].toLowerCase()] : 8;
 }
 
-function EmptyWorkbench({ busy, backend, onCompile }: { busy: boolean; backend: string; onCompile: () => void }) {
+function EmptyWorkbench({
+  busy,
+  backend,
+  onCompile,
+}: {
+  busy: boolean;
+  backend: string;
+  onCompile: () => void;
+}) {
   return (
     <div className="wb-empty">
       <Cpu size={28} />
       <h3>{busy ? "Compiling and tracing…" : "Compile to start"}</h3>
       <p>
-        Clang compiles the source on the left; the backend then executes the real machine code one instruction at a time and records registers and
-        stack memory. Every view here is driven by that trace.
+        Clang compiles the source on the left; the backend then executes the real machine code one instruction
+        at a time and records registers and stack memory. Every view here is driven by that trace.
       </p>
       {backend === "offline" ? (
-        <Unavailable title="Backend offline">Start it with <code>./start.sh</code> (or <code>python3 backend/server.py</code>).</Unavailable>
+        <Unavailable title="Backend offline">
+          Start it with <code>./start.sh</code> (or <code>python3 backend/server.py</code>).
+        </Unavailable>
       ) : (
         <button className="tb-btn primary" onClick={onCompile} disabled={busy}>
           <Hammer size={13} /> Compile &amp; trace
@@ -411,7 +589,17 @@ function EmptyWorkbench({ busy, backend, onCompile }: { busy: boolean; backend: 
   );
 }
 
-function AssemblyTable({ rows, current, related, onSelect }: { rows: AssemblyLine[]; current?: string; related: Set<string>; onSelect: (a: string) => void }) {
+function AssemblyTable({
+  rows,
+  current,
+  related,
+  onSelect,
+}: {
+  rows: AssemblyLine[];
+  current?: string;
+  related: Set<string>;
+  onSelect: (a: string) => void;
+}) {
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = body.current?.querySelector<HTMLElement>("tr.selected");
@@ -424,13 +612,20 @@ function AssemblyTable({ rows, current, related, onSelect }: { rows: AssemblyLin
     <div ref={body} className="dock-fill dock-scroll" style={{ position: "relative" }}>
       <table className="grid-table">
         <thead>
-          <tr><th>Address</th><th>Bytes</th><th>Instruction</th><th>Line</th></tr>
+          <tr>
+            <th>Address</th>
+            <th>Bytes</th>
+            <th>Instruction</th>
+            <th>Line</th>
+          </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr
               key={r.address}
-              className={"clickable" + (r.address === current ? " selected" : related.has(r.address) ? " related" : "")}
+              className={
+                "clickable" + (r.address === current ? " selected" : related.has(r.address) ? " related" : "")
+              }
               onClick={() => onSelect(r.address)}
               aria-current={r.address === current ? "step" : undefined}
             >
@@ -454,39 +649,71 @@ const STAGES: [keyof MicroEntry, string, string][] = [
   ["complete", "C", "complete"],
   ["retire", "W", "retire"],
 ];
-function PipelineChart({ entries, step, onSelect }: { entries: MicroEntry[]; step: number; onSelect: (s: number) => void }) {
+function PipelineChart({
+  entries,
+  step,
+  onSelect,
+}: {
+  entries: MicroEntry[];
+  step: number;
+  onSelect: (s: number) => void;
+}) {
   const cycles = entries.reduce((m, e) => Math.max(m, e.retire), 0) + 1;
   const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const row = wrap.current?.querySelector<HTMLElement>(".pc-row.selected");
-    if (row && wrap.current) wrap.current.scrollTop = Math.max(0, row.offsetTop - wrap.current.clientHeight / 2);
+    if (row && wrap.current)
+      wrap.current.scrollTop = Math.max(0, row.offsetTop - wrap.current.clientHeight / 2);
   }, [step]);
-  if (!entries.length) return <div className="dock-body"><Unavailable title="No pipeline schedule">The backend did not return a schedule for this trace.</Unavailable></div>;
+  if (!entries.length)
+    return (
+      <div className="dock-body">
+        <Unavailable title="No pipeline schedule">
+          The backend did not return a schedule for this trace.
+        </Unavailable>
+      </div>
+    );
   const current = entries.find((e) => e.step === step);
   return (
     <div className="pc" ref={wrap}>
       <div className="pc-legend">
         {STAGES.map(([, letter, name]) => (
-          <span key={letter}><b className={`pc-${letter}`}>{letter}</b> {name}</span>
+          <span key={letter}>
+            <b className={`pc-${letter}`}>{letter}</b> {name}
+          </span>
         ))}
         <span className="dim">
-          {current ? `#${current.step} ${current.unit}: fetched c${current.fetch}, issued c${current.issue}, retired c${current.retire}` : ""}
+          {current
+            ? `#${current.step} ${current.unit}: fetched c${current.fetch}, issued c${current.issue}, retired c${current.retire}`
+            : ""}
         </span>
       </div>
       <div className="pc-grid" style={{ ["--cycles" as string]: cycles }}>
         <div className="pc-row pc-header">
           <span className="pc-label">cycle →</span>
-          {Array.from({ length: cycles }, (_, c) => <span key={c} className="pc-cell pc-head">{c % 5 === 0 ? c : ""}</span>)}
+          {Array.from({ length: cycles }, (_, c) => (
+            <span key={c} className="pc-cell pc-head">
+              {c % 5 === 0 ? c : ""}
+            </span>
+          ))}
         </div>
         {entries.map((e) => {
           const cells: (string | null)[] = Array(cycles).fill(null);
           for (let c = e.issue + 1; c < e.complete; c++) cells[c] = "E";
           for (const [key, letter] of STAGES) cells[e[key] as number] = letter;
           return (
-            <button key={e.step} className={"pc-row" + (e.step === step ? " selected" : "")} onClick={() => onSelect(e.step)}>
-              <span className="pc-label"><i>#{e.step}</i> {e.instruction}</span>
+            <button
+              key={e.step}
+              className={"pc-row" + (e.step === step ? " selected" : "")}
+              onClick={() => onSelect(e.step)}
+            >
+              <span className="pc-label">
+                <i>#{e.step}</i> {e.instruction}
+              </span>
               {cells.map((letter, c) => (
-                <span key={c} className={"pc-cell" + (letter ? ` pc-${letter}` : "")}>{letter ?? ""}</span>
+                <span key={c} className={"pc-cell" + (letter ? ` pc-${letter}` : "")}>
+                  {letter ?? ""}
+                </span>
               ))}
             </button>
           );
@@ -496,8 +723,21 @@ function PipelineChart({ entries, step, onSelect }: { entries: MicroEntry[]; ste
   );
 }
 
-function DependencyView({ frames, edges, step, onSelect }: { frames: CompiledTrace["trace"]; edges: { from: number; to: number; reg: string }[]; step: number; onSelect: (s: number) => void }) {
-  const rows = frames.map((f, i) => ({ f, i })).filter(({ f }) => isInstr(f)).slice(0, 150);
+function DependencyView({
+  frames,
+  edges,
+  step,
+  onSelect,
+}: {
+  frames: CompiledTrace["trace"];
+  edges: { from: number; to: number; reg: string }[];
+  step: number;
+  onSelect: (s: number) => void;
+}) {
+  const rows = frames
+    .map((f, i) => ({ f, i }))
+    .filter(({ f }) => isInstr(f))
+    .slice(0, 150);
   const ROW = 24;
   const lanes = useMemo(() => {
     // Assign each edge a horizontal lane so overlapping arcs stay readable.
@@ -512,23 +752,40 @@ function DependencyView({ frames, edges, step, onSelect }: { frames: CompiledTra
   const width = 18 + Math.min(lanes.reduce((m, l) => Math.max(m, l), 0) + 1, 14) * 10;
   return (
     <div className="deps">
-      <p className="dim deps-note">Read-after-write register dependencies derived from the captured trace. Memory dependencies are not drawn.</p>
+      <p className="dim deps-note">
+        Read-after-write register dependencies derived from the captured trace. Memory dependencies are not
+        drawn.
+      </p>
       <div className="deps-body" style={{ height: rows.length * ROW }}>
         <svg width={width} height={rows.length * ROW} className="deps-svg" aria-hidden="true">
           {edges.map((e, k) => {
             if (e.to >= rows.length) return null;
-            const y1 = e.from * ROW + ROW / 2, y2 = e.to * ROW + ROW / 2, x = width - 6 - Math.min(lanes[k], 13) * 10;
+            const y1 = e.from * ROW + ROW / 2,
+              y2 = e.to * ROW + ROW / 2,
+              x = width - 6 - Math.min(lanes[k], 13) * 10;
             const hot = e.to === step || e.from === step;
-            return <path key={k} d={`M ${width} ${y1} H ${x} V ${y2} H ${width}`} className={hot ? "hot" : ""} />;
+            return (
+              <path key={k} d={`M ${width} ${y1} H ${x} V ${y2} H ${width}`} className={hot ? "hot" : ""} />
+            );
           })}
         </svg>
         <div className="deps-rows">
           {rows.map(({ f, i }) => {
             const hot = edges.some((e) => (e.to === step && e.from === i) || (e.from === step && e.to === i));
             return (
-              <button key={i} style={{ height: ROW }} className={"deps-row" + (i === step ? " selected" : hot ? " related" : "")} onClick={() => onSelect(i)}>
+              <button
+                key={i}
+                style={{ height: ROW }}
+                className={"deps-row" + (i === step ? " selected" : hot ? " related" : "")}
+                onClick={() => onSelect(i)}
+              >
                 <i>#{i}</i> {f.instruction}
-                <span>{edges.filter((e) => e.to === i).map((e) => `${e.reg}←#${e.from}`).join(" ")}</span>
+                <span>
+                  {edges
+                    .filter((e) => e.to === i)
+                    .map((e) => `${e.reg}←#${e.from}`)
+                    .join(" ")}
+                </span>
               </button>
             );
           })}
@@ -538,10 +795,26 @@ function DependencyView({ frames, edges, step, onSelect }: { frames: CompiledTra
   );
 }
 
-function MemoryView({ frame, next, access, size }: { frame: CompiledTrace["trace"][number]; next?: CompiledTrace["trace"][number]; access: { type: string; address: string; known: boolean } | null; size: number }) {
+function MemoryView({
+  frame,
+  next,
+  access,
+  size,
+}: {
+  frame: CompiledTrace["trace"][number];
+  next?: CompiledTrace["trace"][number];
+  access: { type: string; address: string; known: boolean } | null;
+  size: number;
+}) {
   const [view, setView] = useState<"before" | "after">("before");
   const shown = view === "after" && next?.memory ? next.memory : frame.memory;
-  if (!shown) return <Unavailable title="No memory snapshot">This backend did not capture stack memory for this step. Restart it with the current version to enable the memory inspector.</Unavailable>;
+  if (!shown)
+    return (
+      <Unavailable title="No memory snapshot">
+        This backend did not capture stack memory for this step. Restart it with the current version to enable
+        the memory inspector.
+      </Unavailable>
+    );
   const base = Number.parseInt(shown.base, 16);
   const bytes = shown.bytes.match(/../g) ?? [];
   const other = (view === "after" ? frame.memory : next?.memory)?.bytes.match(/../g) ?? [];
@@ -551,16 +824,35 @@ function MemoryView({ frame, next, access, size }: { frame: CompiledTrace["trace
   return (
     <>
       <div className="mem-head">
-        <span className="dim">Stack window {shown.base} · {bytes.length} bytes · little-endian</span>
+        <span className="dim">
+          Stack window {shown.base} · {bytes.length} bytes · little-endian
+        </span>
         <span className="segmented">
-          <button className={view === "before" ? "selected" : ""} onClick={() => setView("before")}>Before</button>
-          <button className={view === "after" ? "selected" : ""} onClick={() => setView("after")} disabled={!next?.memory}>After</button>
+          <button className={view === "before" ? "selected" : ""} onClick={() => setView("before")}>
+            Before
+          </button>
+          <button
+            className={view === "after" ? "selected" : ""}
+            onClick={() => setView("after")}
+            disabled={!next?.memory}
+          >
+            After
+          </button>
         </span>
       </div>
       <div className="mem-legend">
-        <span><i className="m-acc" /> {access ? `${access.type} ${access.known ? access.address : "(address unknown)"} · ${size} B` : "no memory access"}</span>
-        <span><i className="m-chg" /> changed by this instruction</span>
-        <span><i className="m-sp" /> RSP / RBP</span>
+        <span>
+          <i className="m-acc" />{" "}
+          {access
+            ? `${access.type} ${access.known ? access.address : "(address unknown)"} · ${size} B`
+            : "no memory access"}
+        </span>
+        <span>
+          <i className="m-chg" /> changed by this instruction
+        </span>
+        <span>
+          <i className="m-sp" /> RSP / RBP
+        </span>
       </div>
       <div className="mem-dump" role="table" aria-label="Stack memory">
         {Array.from({ length: Math.ceil(bytes.length / ROW_BYTES) }, (_, row) => (
@@ -573,7 +865,11 @@ function MemoryView({ frame, next, access, size }: { frame: CompiledTrace["trace
                 other[row * ROW_BYTES + k] !== undefined && other[row * ROW_BYTES + k] !== b ? "m-chg" : "",
                 addr === rsp || addr === rbp ? "m-sp" : "",
               ].join(" ");
-              return <span key={k} className={"mem-byte " + cls} title={"0x" + addr.toString(16)}>{b}</span>;
+              return (
+                <span key={k} className={"mem-byte " + cls} title={"0x" + addr.toString(16)}>
+                  {b}
+                </span>
+              );
             })}
           </div>
         ))}
@@ -582,7 +878,17 @@ function MemoryView({ frame, next, access, size }: { frame: CompiledTrace["trace
   );
 }
 
-function Statistics({ frames, sim, edges, backendLabel }: { frames: CompiledTrace["trace"]; sim: ReturnType<typeof simulateTrace> | null; edges: number; backendLabel?: string }) {
+function Statistics({
+  frames,
+  sim,
+  edges,
+  backendLabel,
+}: {
+  frames: CompiledTrace["trace"];
+  sim: ReturnType<typeof simulateTrace> | null;
+  edges: number;
+  backendLabel?: string;
+}) {
   const stats = useMemo(() => {
     const idx = frames.map((f, i) => (isInstr(f) ? i : -1)).filter((i) => i >= 0);
     const infos = idx.map((i) => analyzeInstruction(frames, i));
@@ -604,31 +910,63 @@ function Statistics({ frames, sim, edges, backendLabel }: { frames: CompiledTrac
   return (
     <>
       <section className="insp-section">
-        <h4>From the real trace <span className="badge badge-emulated"><i /> measured</span></h4>
+        <h4>
+          From the real trace{" "}
+          <span className="badge badge-emulated">
+            <i /> measured
+          </span>
+        </h4>
         <dl className="kv">
-          <dt>Instructions executed</dt><dd>{stats.instructions}</dd>
-          <dt>Distinct instructions</dt><dd>{stats.unique}</dd>
-          <dt>Memory reads</dt><dd>{stats.loads}</dd>
-          <dt>Memory writes</dt><dd>{stats.stores}</dd>
-          <dt>Control transfers</dt><dd>{stats.branches}</dd>
-          <dt>Register dependencies</dt><dd>{edges}</dd>
-          <dt>Executed by</dt><dd>{backendLabel ?? "local backend"}</dd>
+          <dt>Instructions executed</dt>
+          <dd>{stats.instructions}</dd>
+          <dt>Distinct instructions</dt>
+          <dd>{stats.unique}</dd>
+          <dt>Memory reads</dt>
+          <dd>{stats.loads}</dd>
+          <dt>Memory writes</dt>
+          <dd>{stats.stores}</dd>
+          <dt>Control transfers</dt>
+          <dd>{stats.branches}</dd>
+          <dt>Register dependencies</dt>
+          <dd>{edges}</dd>
+          <dt>Executed by</dt>
+          <dd>{backendLabel ?? "local backend"}</dd>
         </dl>
       </section>
       <section className="insp-section">
-        <h4>Simulated (1 core) <span className="badge badge-simulated"><i /> model</span></h4>
+        <h4>
+          Simulated (1 core){" "}
+          <span className="badge badge-simulated">
+            <i /> model
+          </span>
+        </h4>
         <dl className="kv">
-          <dt>Simulated cycles</dt><dd>{stats.cycles}</dd>
-          <dt>Simulated IPC</dt><dd>{stats.cycles ? (stats.retired / stats.cycles).toFixed(2) : "—"}</dd>
-          {Object.entries(stats.levels).flatMap(([k, v]) => [<dt key={k + "t"}>{k} accesses</dt>, <dd key={k + "d"}>{v}</dd>])}
+          <dt>Simulated cycles</dt>
+          <dd>{stats.cycles}</dd>
+          <dt>Simulated IPC</dt>
+          <dd>{stats.cycles ? (stats.retired / stats.cycles).toFixed(2) : "—"}</dd>
+          {Object.entries(stats.levels).flatMap(([k, v]) => [
+            <dt key={k + "t"}>{k} accesses</dt>,
+            <dd key={k + "d"}>{v}</dd>,
+          ])}
         </dl>
-        <p className="dim" style={{ marginTop: 8, fontSize: 11, lineHeight: 1.5 }}>Cache levels come from the educational unified model, not hardware counters.</p>
+        <p className="dim" style={{ marginTop: 8, fontSize: 11, lineHeight: 1.5 }}>
+          Cache levels come from the educational unified model, not hardware counters.
+        </p>
       </section>
     </>
   );
 }
 
-function EventStream({ program, step, onSelect }: { program: ReturnType<typeof traceToCpuProgram> | undefined; step: number; onSelect: (s: number) => void }) {
+function EventStream({
+  program,
+  step,
+  onSelect,
+}: {
+  program: ReturnType<typeof traceToCpuProgram> | undefined;
+  step: number;
+  onSelect: (s: number) => void;
+}) {
   const [query, setQuery] = useState("");
   const [groups, setGroups] = useState<string[]>(Object.keys(UNIT_GROUPS));
   const [onlySelected, setOnlySelected] = useState(false);
@@ -638,7 +976,12 @@ function EventStream({ program, step, onSelect }: { program: ReturnType<typeof t
   const q = query.trim().toLowerCase();
   const visible = events
     .map((e, i) => ({ e, i }))
-    .filter(({ e }) => units.has(e.unit) && (!onlySelected || e.group === step) && (!q || `${e.name} ${e.description} ${e.instruction}`.toLowerCase().includes(q)));
+    .filter(
+      ({ e }) =>
+        units.has(e.unit) &&
+        (!onlySelected || e.group === step) &&
+        (!q || `${e.name} ${e.description} ${e.instruction}`.toLowerCase().includes(q)),
+    );
   useEffect(() => {
     const el = list.current?.querySelector<HTMLElement>(".ev-row.current");
     if (el && list.current) list.current.scrollTop = Math.max(0, el.offsetTop - 40);
@@ -653,7 +996,12 @@ function EventStream({ program, step, onSelect }: { program: ReturnType<typeof t
       <div className="ev-toolbar">
         <label className="ev-search">
           <Search size={13} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search events" aria-label="Search events" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search events"
+            aria-label="Search events"
+          />
         </label>
         <Filter size={13} color="var(--text-muted)" />
         {Object.keys(UNIT_GROUPS).map((g) => (
@@ -666,14 +1014,27 @@ function EventStream({ program, step, onSelect }: { program: ReturnType<typeof t
             {g}
           </button>
         ))}
-        <button className={"pill" + (onlySelected ? " on" : "")} aria-pressed={onlySelected} onClick={() => setOnlySelected((v) => !v)}>
+        <button
+          className={"pill" + (onlySelected ? " on" : "")}
+          aria-pressed={onlySelected}
+          onClick={() => setOnlySelected((v) => !v)}
+        >
           Selected instruction only
         </button>
       </div>
       <div className="ev-list" ref={list} style={{ position: "relative" }}>
-        {!events.length && <div className="dock-body dim">Events appear after compiling. Each is a stage of a real instruction projected onto the illustrative pipeline.</div>}
+        {!events.length && (
+          <div className="dock-body dim">
+            Events appear after compiling. Each is a stage of a real instruction projected onto the
+            illustrative pipeline.
+          </div>
+        )}
         {visible.map(({ e, i }) => (
-          <button key={i} className={"ev-row" + (e.group === step ? " current" : "")} onClick={() => e.group !== undefined && onSelect(e.group)}>
+          <button
+            key={i}
+            className={"ev-row" + (e.group === step ? " current" : "")}
+            onClick={() => e.group !== undefined && onSelect(e.group)}
+          >
             <span className="ev-step">#{e.group}</span>
             <span className={`ev-unit u-${e.unit}`}>{e.unit}</span>
             <span className="ev-name">{e.name}</span>
@@ -681,7 +1042,9 @@ function EventStream({ program, step, onSelect }: { program: ReturnType<typeof t
           </button>
         ))}
         {events.length > 0 && !visible.length && (
-          <div className="dock-body dim"><AlertTriangle size={13} /> No events match the current filters.</div>
+          <div className="dock-body dim">
+            <AlertTriangle size={13} /> No events match the current filters.
+          </div>
         )}
       </div>
     </Dock>

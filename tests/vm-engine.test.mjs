@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildAddressSpace, decompose, isCanonical, parseAddress, simulateAccesses, translate } from "../src/vm-engine.ts";
+import {
+  buildAddressSpace,
+  decompose,
+  isCanonical,
+  parseAddress,
+  simulateAccesses,
+  translate,
+} from "../src/vm-engine.ts";
 
 test("48-bit virtual addresses split into four 9-bit indices and a 12-bit offset", () => {
   const d = decompose(0x7ffffffde123n);
@@ -28,7 +35,10 @@ test("a mapped address walks four levels, then the same page hits in the TLB", (
   assert.equal(first.translation.tlbHit, false);
   assert.equal(first.translation.steps.length, 4);
   assert.equal(first.translation.memoryReads, 4);
-  assert.deepEqual(first.translation.steps.map((s) => s.level), ["PML4", "PDPT", "PD", "PT"]);
+  assert.deepEqual(
+    first.translation.steps.map((s) => s.level),
+    ["PML4", "PDPT", "PD", "PT"],
+  );
   assert.equal(first.translation.steps[0].tableFrame, space.cr3Frame);
   assert.equal(first.translation.pa & 0xfffn, 0n);
   assert.equal(second.translation.tlbHit, true);
@@ -51,7 +61,11 @@ test("writes to read-only code fault; the TLB evicts least recently used entries
   const space = buildAddressSpace();
   assert.equal(translate(space, [], 0x400010n, true).result.fault?.kind, "protection");
   const vas = [0x400000n, 0x401000n, 0x602000n, 0x603000n, 0x7ffffffde000n];
-  const frames = simulateAccesses(space, vas.map((va) => ({ va, write: false })), 4);
+  const frames = simulateAccesses(
+    space,
+    vas.map((va) => ({ va, write: false })),
+    4,
+  );
   const last = frames[frames.length - 1].tlbAfter;
   assert.equal(last.length, 4);
   assert(!last.some((e) => e.vpn === 0x400n), "oldest entry evicted");
@@ -63,5 +77,6 @@ test("address parsing accepts hex/decimal and rejects junk", () => {
   assert.equal(parseAddress("401000h"), 0x401000n);
   assert.equal(parseAddress("4096"), 4096n);
   assert.equal(parseAddress("0x7fff_ffff_e000"), 0x7fffffffe000n);
-  for (const bad of ["", "xyz", "-1", "0x", "0x1ffffffffffffffff"]) assert.equal(parseAddress(bad), null, bad);
+  for (const bad of ["", "xyz", "-1", "0x", "0x1ffffffffffffffff"])
+    assert.equal(parseAddress(bad), null, bad);
 });

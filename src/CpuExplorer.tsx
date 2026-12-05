@@ -1,5 +1,15 @@
 import { useMemo, useRef, useState } from "react";
-import { ArrowRight, Cpu, Eye, Image as ImageIcon, LayoutGrid, Maximize2, Minus, Plus, Route } from "lucide-react";
+import {
+  ArrowRight,
+  Cpu,
+  Eye,
+  Image as ImageIcon,
+  LayoutGrid,
+  Maximize2,
+  Minus,
+  Plus,
+  Route,
+} from "lucide-react";
 import { unitInfo } from "./DeepCpu";
 import type { Unit } from "./trace-to-cpu";
 import { Dock, ExecControls, FidelityBadges, Unavailable, usePlayer } from "./workspace";
@@ -49,9 +59,24 @@ const SHORT: Partial<Record<Unit, string>> = {
 };
 const SHARED: Block[] = [
   { id: "llc", unit: "llc", label: "Shared L3 / LLC slices", rect: { x: 360, y: 170, w: 280, h: 220 } },
-  { id: "interconnect", unit: "interconnect", label: "Ring / mesh interconnect", rect: { x: 342, y: 152, w: 316, h: 256 } },
-  { id: "agent", unit: "interrupt", label: "System agent · interrupts · I/O", rect: { x: 360, y: 30, w: 280, h: 96 } },
-  { id: "memory", unit: "memory", label: "Memory controller → DRAM", rect: { x: 360, y: 430, w: 280, h: 96 } },
+  {
+    id: "interconnect",
+    unit: "interconnect",
+    label: "Ring / mesh interconnect",
+    rect: { x: 342, y: 152, w: 316, h: 256 },
+  },
+  {
+    id: "agent",
+    unit: "interrupt",
+    label: "System agent · interrupts · I/O",
+    rect: { x: 360, y: 30, w: 280, h: 96 },
+  },
+  {
+    id: "memory",
+    unit: "memory",
+    label: "Memory controller → DRAM",
+    rect: { x: 360, y: 430, w: 280, h: 96 },
+  },
 ];
 const PATHS: { id: string; title: string; units: Unit[]; note: string }[] = [
   {
@@ -69,7 +94,21 @@ const PATHS: { id: string; title: string; units: Unit[]; note: string }[] = [
   {
     id: "loadmiss",
     title: "Load that misses to DRAM",
-    units: ["fetch", "decode", "rename", "scheduler", "loadstore", "tlb", "l1", "l2", "interconnect", "llc", "memory", "l1", "retire"],
+    units: [
+      "fetch",
+      "decode",
+      "rename",
+      "scheduler",
+      "loadstore",
+      "tlb",
+      "l1",
+      "l2",
+      "interconnect",
+      "llc",
+      "memory",
+      "l1",
+      "retire",
+    ],
     note: "After missing L1 and L2, the request crosses the interconnect to the shared LLC and finally the memory controller and DRAM.",
   },
   {
@@ -123,9 +162,17 @@ export default function CpuExplorer({ go }: { go: Go }) {
   const block = blocks.find((b) => b.id === selected) ?? blocks[0];
   const path = PATHS.find((p) => p.id === pathId) ?? null;
   const pathBlocks = path
-    ? path.units.map((u) => blocks.find((b) => (b.core === core && b.unit === u) || (b.core === undefined && b.unit === u))!)
+    ? path.units.map((u) =>
+        blocks.find((b) => (b.core === core && b.unit === u) || (b.core === undefined && b.unit === u))!,
+      )
     : [];
-  const player = usePlayer({ position: pathStep, max: Math.max(0, pathBlocks.length - 1), onChange: setPathStep, baseMs: 700, disabled: !path });
+  const player = usePlayer({
+    position: pathStep,
+    max: Math.max(0, pathBlocks.length - 1),
+    onChange: setPathStep,
+    baseMs: 700,
+    disabled: !path,
+  });
   const activeBlock = path ? pathBlocks[pathStep] : null;
   const info = block.unit === "core" || block.unit === "agent" ? null : unitInfo[block.unit];
 
@@ -144,7 +191,11 @@ export default function CpuExplorer({ go }: { go: Go }) {
     const [ox, oy] = CORE_ORIGINS[c];
     const s = Math.min(rect.width / (CORE_W + 60), rect.height / (CORE_H + 60)) / (rect.width / 1000);
     const unit = rect.width / 1000;
-    setXf({ s, x: rect.width / 2 - (ox + CORE_W / 2) * unit * s, y: rect.height / 2 - (oy + CORE_H / 2) * unit * s });
+    setXf({
+      s,
+      x: rect.width / 2 - (ox + CORE_W / 2) * unit * s,
+      y: rect.height / 2 - (oy + CORE_H / 2) * unit * s,
+    });
   };
   const choose = (b: Block) => {
     setSelected(b.id);
@@ -221,18 +272,36 @@ export default function CpuExplorer({ go }: { go: Go }) {
           onPointerUp={() => (drag.current = null)}
           aria-label="CPU floorplan. Drag to pan, scroll to zoom."
         >
-          <div className="explorer-stage" style={{ transform: `translate(${xf.x}px, ${xf.y}px) scale(${xf.s})` }}>
+          <div
+            className="explorer-stage"
+            style={{ transform: `translate(${xf.x}px, ${xf.y}px) scale(${xf.s})` }}
+          >
             {view === "die" ? (
               <div className="explorer-die">
-                <img src="/cpu-die-photo.png" alt="Illustrative CPU die image (AI-generated, not a real product)" draggable={false} />
+                <img
+                  src="/cpu-die-photo.png"
+                  alt="Illustrative CPU die image (AI-generated, not a real product)"
+                  draggable={false}
+                />
                 <svg viewBox="0 0 1000 560" className="explorer-overlay">
                   {[0, 1, 2, 3].map((c) => {
                     const x = 60 + (c % 2) * 470,
                       y = 40 + Math.floor(c / 2) * 250;
                     return (
-                      <g key={c} data-block className={"die-core" + (core === c ? " on" : "")} onClick={() => setCore(c)} role="button" tabIndex={0} aria-label={`Core ${c}`} onKeyDown={(e) => e.key === "Enter" && setCore(c)}>
+                      <g
+                        key={c}
+                        data-block
+                        className={"die-core" + (core === c ? " on" : "")}
+                        onClick={() => setCore(c)}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Core ${c}`}
+                        onKeyDown={(e) => e.key === "Enter" && setCore(c)}
+                      >
                         <rect x={x} y={y} width={410} height={220} rx={8} />
-                        <text x={x + 12} y={y + 24}>Core {c} (conceptual region)</text>
+                        <text x={x + 12} y={y + 24}>
+                          Core {c} (conceptual region)
+                        </text>
                       </g>
                     );
                   })}
@@ -242,28 +311,87 @@ export default function CpuExplorer({ go }: { go: Go }) {
               <svg viewBox="0 0 1000 660" className="explorer-svg">
                 <rect x="4" y="4" width="992" height="652" rx="14" className="die-outline" />
                 {SHARED.map((b) => (
-                  <g key={b.id} data-block className={"blk shared " + b.id + (selected === b.id ? " sel" : "") + (activeBlock === b ? " active" : "") + (pathBlocks.includes(b) ? " onpath" : "")} onClick={() => choose(b)} role="button" tabIndex={0} aria-label={b.label} onKeyDown={(e) => e.key === "Enter" && choose(b)}>
-                    <rect x={b.rect.x} y={b.rect.y} width={b.rect.w} height={b.rect.h} rx={b.id === "interconnect" ? 18 : 8} />
+                  <g
+                    key={b.id}
+                    data-block
+                    className={
+                      "blk shared " +
+                      b.id +
+                      (selected === b.id ? " sel" : "") +
+                      (activeBlock === b ? " active" : "") +
+                      (pathBlocks.includes(b) ? " onpath" : "")
+                    }
+                    onClick={() => choose(b)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={b.label}
+                    onKeyDown={(e) => e.key === "Enter" && choose(b)}
+                  >
+                    <rect
+                      x={b.rect.x}
+                      y={b.rect.y}
+                      width={b.rect.w}
+                      height={b.rect.h}
+                      rx={b.id === "interconnect" ? 18 : 8}
+                    />
                     {b.id === "llc" &&
                       [0, 1, 2, 3].map((i) => (
-                        <rect key={i} className="slice" x={b.rect.x + 12 + (i % 2) * 132} y={b.rect.y + 40 + Math.floor(i / 2) * 86} width={124} height={76} rx={5} />
+                        <rect
+                          key={i}
+                          className="slice"
+                          x={b.rect.x + 12 + (i % 2) * 132}
+                          y={b.rect.y + 40 + Math.floor(i / 2) * 86}
+                          width={124}
+                          height={76}
+                          rx={5}
+                        />
                       ))}
-                    <text x={b.rect.x + 12} y={b.rect.y + (b.id === "interconnect" ? 13 : 22)}>{b.label}</text>
+                    <text x={b.rect.x + 12} y={b.rect.y + (b.id === "interconnect" ? 13 : 22)}>
+                      {b.label}
+                    </text>
                   </g>
                 ))}
                 {CORE_ORIGINS.map(([ox, oy], c) => (
                   <g key={c}>
-                    <line x1={c % 2 ? ox : ox + CORE_W} y1={oy + CORE_H / 2} x2={c % 2 ? 658 : 342} y2={oy + CORE_H / 2} className="ring-stub" />
-                    <g data-block className={"core-frame" + (core === c ? " on" : "")} onClick={() => setCore(c)} onDoubleClick={() => focusCore(c)}>
+                    <line
+                      x1={c % 2 ? ox : ox + CORE_W}
+                      y1={oy + CORE_H / 2}
+                      x2={c % 2 ? 658 : 342}
+                      y2={oy + CORE_H / 2}
+                      className="ring-stub"
+                    />
+                    <g
+                      data-block
+                      className={"core-frame" + (core === c ? " on" : "")}
+                      onClick={() => setCore(c)}
+                      onDoubleClick={() => focusCore(c)}
+                    >
                       <rect x={ox} y={oy} width={CORE_W} height={CORE_H} rx={10} />
                       <text x={ox + 10} y={oy + 17} className="core-title">
                         CORE {c}
                       </text>
                     </g>
                     {coreBlocks(c).map((b) => (
-                      <g key={b.id} data-block className={"blk " + b.unit + (selected === b.id ? " sel" : "") + (activeBlock?.id === b.id ? " active" : "") + (pathBlocks.some((p) => p?.id === b.id) ? " onpath" : "")} onClick={() => choose(b)} role="button" tabIndex={0} aria-label={`Core ${c} ${unitInfo[b.unit as Unit].name}`} onKeyDown={(e) => e.key === "Enter" && choose(b)}>
+                      <g
+                        key={b.id}
+                        data-block
+                        className={
+                          "blk " +
+                          b.unit +
+                          (selected === b.id ? " sel" : "") +
+                          (activeBlock?.id === b.id ? " active" : "") +
+                          (pathBlocks.some((p) => p?.id === b.id) ? " onpath" : "")
+                        }
+                        onClick={() => choose(b)}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Core ${c} ${unitInfo[b.unit as Unit].name}`}
+                        onKeyDown={(e) => e.key === "Enter" && choose(b)}
+                      >
                         <rect x={b.rect.x} y={b.rect.y} width={b.rect.w} height={b.rect.h} rx={4} />
-                        <text x={b.rect.x + 5} y={b.rect.y + 14}>{b.label}</text>
+                        <text x={b.rect.x + 5} y={b.rect.y + 14}>
+                          {b.label}
+                        </text>
                       </g>
                     ))}
                   </g>
@@ -271,7 +399,10 @@ export default function CpuExplorer({ go }: { go: Go }) {
                 {path && (
                   <polyline
                     className="path-line"
-                    points={pathBlocks.slice(0, pathStep + 1).map((b) => centre(b.rect).join(",")).join(" ")}
+                    points={pathBlocks
+                      .slice(0, pathStep + 1)
+                      .map((b) => centre(b.rect).join(","))
+                      .join(" ")}
                   />
                 )}
                 {path &&
@@ -298,8 +429,9 @@ export default function CpuExplorer({ go }: { go: Go }) {
                 <section className="insp-section">
                   <h4>Die image</h4>
                   <p className="explorer-text">
-                    The image is AI-generated and illustrative. The highlighted rectangles mark conceptual core regions only; they are not a verified floorplan of any product. Switch to
-                    Floorplan to select individual functional units.
+                    The image is AI-generated and illustrative. The highlighted rectangles mark conceptual
+                    core regions only; they are not a verified floorplan of any product. Switch to Floorplan
+                    to select individual functional units.
                   </p>
                 </section>
                 <section className="insp-section">
@@ -313,12 +445,21 @@ export default function CpuExplorer({ go }: { go: Go }) {
               <>
                 <section className="insp-section">
                   <h4>
-                    {block.core !== undefined ? `Core ${block.core}` : "Uncore (shared)"} <span>{info?.category}</span>
+                    {block.core !== undefined ? `Core ${block.core}` : "Uncore (shared)"}{" "}
+                    <span>{info?.category}</span>
                   </h4>
                   <div className="explorer-name">{info?.name ?? block.label}</div>
                   <p className="explorer-text">{info?.description}</p>
-                  {block.unit === "llc" && <p className="explorer-text">Shown as four slices, one per core stop on the ring. Any core can hit in any slice.</p>}
-                  {block.unit === "interrupt" && <p className="explorer-text">In this floorplan the system agent also hosts I/O links and interrupt routing.</p>}
+                  {block.unit === "llc" && (
+                    <p className="explorer-text">
+                      Shown as four slices, one per core stop on the ring. Any core can hit in any slice.
+                    </p>
+                  )}
+                  {block.unit === "interrupt" && (
+                    <p className="explorer-text">
+                      In this floorplan the system agent also hosts I/O links and interrupt routing.
+                    </p>
+                  )}
                 </section>
                 {LAB_FOR[block.unit as Unit] && (
                   <section className="insp-section">
@@ -343,19 +484,31 @@ export default function CpuExplorer({ go }: { go: Go }) {
                       <ol className="path-steps">
                         {pathBlocks.map((b, i) => (
                           <li key={i} className={i === pathStep ? "now" : i < pathStep ? "done" : ""}>
-                            <button onClick={() => { player.stop(); setPathStep(i); setSelected(b.id); }}>{unitInfo[b.unit as Unit]?.name ?? b.label}</button>
+                            <button
+                              onClick={() => {
+                                player.stop();
+                                setPathStep(i);
+                                setSelected(b.id);
+                              }}
+                            >
+                              {unitInfo[b.unit as Unit]?.name ?? b.label}
+                            </button>
                           </li>
                         ))}
                       </ol>
                     </>
                   ) : (
-                    <Unavailable title="No path selected">Choose an execution path in the toolbar to highlight the conceptual data flow on core {core}.</Unavailable>
+                    <Unavailable title="No path selected">
+                      Choose an execution path in the toolbar to highlight the conceptual data flow on core{" "}
+                      {core}.
+                    </Unavailable>
                   )}
                 </section>
                 <section className="insp-section">
                   <h4>About this floorplan</h4>
                   <p className="explorer-text dim">
-                    A generic four-core layout drawn for teaching. Real Intel, AMD and Arm dies differ in core count, cache sizes, interconnect topology and block placement.
+                    A generic four-core layout drawn for teaching. Real Intel, AMD and Arm dies differ in core
+                    count, cache sizes, interconnect topology and block placement.
                   </p>
                 </section>
               </>

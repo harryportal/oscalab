@@ -1,4 +1,14 @@
-import { ArrowRight, BookOpen, CheckCircle2, Circle, Clock, Code2, Cpu, MemoryStick, Network } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Circle,
+  Clock,
+  Code2,
+  Cpu,
+  MemoryStick,
+  Network,
+} from "lucide-react";
 import { GROUPS, PAGES, page as pageInfo } from "./nav";
 import { LESSONS } from "./lessons";
 import { useProgress, useRecent } from "./store";
@@ -9,10 +19,20 @@ import type { PageId } from "./ui-logic";
 type Go = (id: PageId, param?: string) => void;
 
 const FEATURED: { id: PageId; blurb: string }[] = [
-  { id: "codecpu", blurb: "Compile C++ with Clang, then step the real instructions with registers, stack memory and a linked pipeline view." },
-  { id: "ooo", blurb: "Rename, issue and retire micro-ops cycle by cycle; select any µop to see its dependencies." },
+  {
+    id: "codecpu",
+    blurb:
+      "Compile C++ with Clang, then step the real instructions with registers, stack memory and a linked pipeline view.",
+  },
+  {
+    id: "ooo",
+    blurb: "Rename, issue and retire micro-ops cycle by cycle; select any µop to see its dependencies.",
+  },
   { id: "vm", blurb: "Decompose x86-64 addresses, walk four page-table levels and watch the TLB fill." },
-  { id: "coherence", blurb: "Drive MESI transitions across private caches and inspect every bus transaction." },
+  {
+    id: "coherence",
+    blurb: "Drive MESI transitions across private caches and inspect every bus transaction.",
+  },
 ];
 
 export function Home({ go }: { go: Go }) {
@@ -47,7 +67,11 @@ export function Home({ go }: { go: Go }) {
             <span className={"conn " + backend.status}>
               <i /> compiler backend {backend.status}
             </span>
-            {backend.status === "offline" && <span>Start it with <code>./start.sh</code> to compile C++.</span>}
+            {backend.status === "offline" && (
+              <span>
+                Start it with <code>./start.sh</code> to compile C++.
+              </span>
+            )}
           </div>
         </div>
         <div className="home-hero-visuals" aria-hidden="true">
@@ -87,14 +111,22 @@ export function Home({ go }: { go: Go }) {
         <div>
           <div className="section-title">
             <h2>Continue learning</h2>
-            <span>{started.length ? `${started.filter((l) => progress.lessons[l.id].completed).length} of ${LESSONS.length} complete` : "No lessons started yet"}</span>
+            <span>
+              {started.length
+                ? `${started.filter((l) => progress.lessons[l.id].completed).length} of ${LESSONS.length} complete`
+                : "No lessons started yet"}
+            </span>
           </div>
           <div className="list-panel">
             {LESSONS.map((l) => {
               const state = progress.lessons[l.id];
               return (
                 <button key={l.id} className="list-row" onClick={() => go("learn", l.id)}>
-                  {state?.completed ? <CheckCircle2 size={15} color="var(--success)" /> : <Circle size={15} color={state ? "var(--accent-cyan)" : "var(--text-muted)"} />}
+                  {state?.completed ? (
+                    <CheckCircle2 size={15} color="var(--success)" />
+                  ) : (
+                    <Circle size={15} color={state ? "var(--accent-cyan)" : "var(--text-muted)"} />
+                  )}
                   <span>
                     {l.title}
                     <small>{l.chapter}</small>

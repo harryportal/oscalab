@@ -8,9 +8,7 @@
   min-height: 0;
   cursor: grab;
   touch-action: none;
-  background:
-    radial-gradient(circle at 50% 45%, #13202f 0%, #0b1018 70%),
-    var(--bg-primary);
+  background: radial-gradient(circle at 50% 45%, #13202f 0%, #0b1018 70%), var(--bg-primary);
 }
 .explorer-viewport.dragging {
   cursor: grabbing;
@@ -78,7 +76,9 @@
   fill: #172537;
   stroke: #2d4360;
   stroke-width: 1;
-  transition: fill 0.15s, stroke 0.15s;
+  transition:
+    fill 0.15s,
+    stroke 0.15s;
 }
 .blk:hover rect {
   fill: #1e3350;

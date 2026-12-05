@@ -1,6 +1,6 @@
 .insight-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
   gap: 12px;
 }
 .insight-card {
@@ -93,4 +93,12 @@
 .tabs button svg {
   vertical-align: -2px;
   margin-right: 4px;
+}
+@media (max-width: 600px) {
+  .bar-row {
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+  .bar-value {
+    grid-column: 1 / -1;
+  }
 }

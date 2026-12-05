@@ -18,7 +18,8 @@ export const LESSONS: Lesson[] = [
     id: "scheduling",
     title: "CPU scheduling: who runs next?",
     chapter: "OSTEP ch. 7 — Scheduling: Introduction",
-    summary: "Compare FCFS, SJF and Round Robin and see the trade-off between turnaround time and response time.",
+    summary:
+      "Compare FCFS, SJF and Round Robin and see the trade-off between turnaround time and response time.",
     lab: "scheduling",
     objectives: [
       "Define turnaround time and response time.",
@@ -47,7 +48,8 @@ export const LESSONS: Lesson[] = [
       question: "With three processes of 7, 4 and 5 ms, which policy finishes P2 (4 ms) earliest?",
       options: ["First Come, First Served", "Shortest Job First", "Round Robin with a 2 ms quantum"],
       answer: 1,
-      explanation: "SJF runs the 4 ms job first, so it completes at t = 4 ms. FCFS runs P1 first; Round Robin interleaves all three.",
+      explanation:
+        "SJF runs the 4 ms job first, so it completes at t = 4 ms. FCFS runs P1 first; Round Robin interleaves all three.",
     },
     steps: [
       { id: "s1", text: "Run Round Robin with a 2 ms quantum to the end and note the context switches." },
@@ -55,15 +57,24 @@ export const LESSONS: Lesson[] = [
       { id: "s3", text: "Switch to Shortest Job First and check the order in which processes finish." },
     ],
     exercises: [
-      { id: "e1", prompt: "Compute the average turnaround time for FCFS and SJF for this workload.", hint: "All jobs arrive at t = 0; turnaround = completion time." },
-      { id: "e2", prompt: "Why might a very large quantum make Round Robin behave like FCFS?", hint: "What happens if every job finishes within its first slice?" },
+      {
+        id: "e1",
+        prompt: "Compute the average turnaround time for FCFS and SJF for this workload.",
+        hint: "All jobs arrive at t = 0; turnaround = completion time.",
+      },
+      {
+        id: "e2",
+        prompt: "Why might a very large quantum make Round Robin behave like FCFS?",
+        hint: "What happens if every job finishes within its first slice?",
+      },
     ],
   },
   {
     id: "race",
     title: "Race conditions and atomicity",
     chapter: "OSTEP ch. 26–28 — Concurrency, Locks",
-    summary: "See how counter++ splits into load, add and store, and how an unlucky interleaving loses an update.",
+    summary:
+      "See how counter++ splits into load, add and store, and how an unlucky interleaving loses an update.",
     lab: "race",
     objectives: [
       "Explain why a high-level statement is not necessarily atomic.",
@@ -88,25 +99,36 @@ export const LESSONS: Lesson[] = [
       },
     ],
     prediction: {
-      question: "Two threads each increment a shared counter (initially 0) once, with no lock. Which final values are possible?",
+      question:
+        "Two threads each increment a shared counter (initially 0) once, with no lock. Which final values are possible?",
       options: ["Only 2", "1 or 2", "0, 1 or 2"],
       answer: 1,
-      explanation: "Each thread stores at least once, so the counter is at least 1. It is 2 if the increments do not overlap, and 1 if both load before either stores.",
+      explanation:
+        "Each thread stores at least once, so the counter is at least 1. It is 2 if the increments do not overlap, and 1 if both load before either stores.",
     },
     steps: [
       { id: "s1", text: "Step until both threads have loaded the counter." },
       { id: "s2", text: "Continue to the end and confirm the lost update." },
     ],
     exercises: [
-      { id: "e1", prompt: "Reorder the six steps so the final value is 2.", hint: "Let one thread finish its store before the other loads." },
-      { id: "e2", prompt: "Where exactly would you place lock() and unlock()?", hint: "Around the smallest region that must be atomic." },
+      {
+        id: "e1",
+        prompt: "Reorder the six steps so the final value is 2.",
+        hint: "Let one thread finish its store before the other loads.",
+      },
+      {
+        id: "e2",
+        prompt: "Where exactly would you place lock() and unlock()?",
+        hint: "Around the smallest region that must be atomic.",
+      },
     ],
   },
   {
     id: "paging",
     title: "Paging, page tables and the TLB",
     chapter: "OSTEP ch. 18–20 — Paging, TLBs, Smaller Tables",
-    summary: "Decompose an x86-64 virtual address, walk four levels of page tables, and watch the TLB cache translations.",
+    summary:
+      "Decompose an x86-64 virtual address, walk four levels of page tables, and watch the TLB cache translations.",
     lab: "vm",
     objectives: [
       "Split a 48-bit virtual address into four 9-bit indices and a 12-bit offset.",
@@ -134,7 +156,8 @@ export const LESSONS: Lesson[] = [
       question: "You access 0x401000 and then 0x401ff8. How many page walks happen if the TLB starts empty?",
       options: ["Zero", "One", "Two"],
       answer: 1,
-      explanation: "Both addresses are in the same 4 KiB page (0x401000–0x401fff). The first access walks and fills the TLB; the second hits.",
+      explanation:
+        "Both addresses are in the same 4 KiB page (0x401000–0x401fff). The first access walks and fills the TLB; the second hits.",
     },
     steps: [
       { id: "s1", text: "Translate the first preset address and follow all four levels of the walk." },
@@ -142,15 +165,24 @@ export const LESSONS: Lesson[] = [
       { id: "s3", text: "Try the unmapped preset and observe the page fault." },
     ],
     exercises: [
-      { id: "e1", prompt: "How many bytes of page tables does a process need to map a single 4 KiB page?", hint: "One page for each of the four levels." },
-      { id: "e2", prompt: "Why do TLBs need to be flushed (or tagged) on a context switch?", hint: "Two processes can use the same virtual address." },
+      {
+        id: "e1",
+        prompt: "How many bytes of page tables does a process need to map a single 4 KiB page?",
+        hint: "One page for each of the four levels.",
+      },
+      {
+        id: "e2",
+        prompt: "Why do TLBs need to be flushed (or tagged) on a context switch?",
+        hint: "Two processes can use the same virtual address.",
+      },
     ],
   },
   {
     id: "coherence",
     title: "Caches and coherence on multicore CPUs",
     chapter: "OSTEP ch. 10 — Multiprocessor Scheduling",
-    summary: "Follow MESI states as cores read and write the same cache line, and see why false sharing hurts.",
+    summary:
+      "Follow MESI states as cores read and write the same cache line, and see why false sharing hurts.",
     lab: "coherence",
     objectives: [
       "Name the four MESI states and what each means.",
@@ -174,17 +206,24 @@ export const LESSONS: Lesson[] = [
       },
     ],
     prediction: {
-      question: "Core 0 and core 1 have both read line 64 (state S). Core 0 writes it. What is core 1's state afterwards?",
+      question:
+        "Core 0 and core 1 have both read line 64 (state S). Core 0 writes it. What is core 1's state afterwards?",
       options: ["Shared", "Invalid", "Modified"],
       answer: 1,
-      explanation: "The write needs exclusive ownership: core 0's copy becomes Modified and core 1's copy is invalidated.",
+      explanation:
+        "The write needs exclusive ownership: core 0's copy becomes Modified and core 1's copy is invalidated.",
     },
     steps: [
       { id: "s1", text: "Run the Shared cache line scenario and watch E → S → M." },
       { id: "s2", text: "Switch to False sharing and count the bus transactions." },
     ],
     exercises: [
-      { id: "e1", prompt: "Change the program so the two cores write to different cache lines. What happens to invalidations?", hint: "Lines are 64 bytes; addresses 64 and 128 are on different lines." },
+      {
+        id: "e1",
+        prompt:
+          "Change the program so the two cores write to different cache lines. What happens to invalidations?",
+        hint: "Lines are 64 bytes; addresses 64 and 128 are on different lines.",
+      },
     ],
   },
   {
@@ -212,14 +251,19 @@ export const LESSONS: Lesson[] = [
       question: "In the default program, can ADD r4, r2, 10 complete before MUL r3, r1, r2?",
       options: ["Yes", "No"],
       answer: 0,
-      explanation: "ADD r4 only needs r2 and uses a 1-cycle ALU, so it can finish while the 3-cycle multiply is still running. Both still retire in program order.",
+      explanation:
+        "ADD r4 only needs r2 and uses a 1-cycle ALU, so it can finish while the 3-cycle multiply is still running. Both still retire in program order.",
     },
     steps: [
       { id: "s1", text: "Step until the MUL is executing and check which instructions are waiting." },
       { id: "s2", text: "Set the ROB capacity to 4 and see how dispatch stalls." },
     ],
     exercises: [
-      { id: "e1", prompt: "Write a program where renaming lets two writes to the same register proceed in parallel.", hint: "Use MOV r1, … twice with independent consumers." },
+      {
+        id: "e1",
+        prompt: "Write a program where renaming lets two writes to the same register proceed in parallel.",
+        hint: "Use MOV r1, … twice with independent consumers.",
+      },
     ],
   },
   {
@@ -246,14 +290,19 @@ export const LESSONS: Lesson[] = [
       question: "Starting from Weak taken, how many mispredictions does T T T T N give?",
       options: ["0", "1", "2"],
       answer: 1,
-      explanation: "The four taken outcomes are predicted correctly (the counter saturates at Strong taken). Only the final N is mispredicted.",
+      explanation:
+        "The four taken outcomes are predicted correctly (the counter saturates at Strong taken). Only the final N is mispredicted.",
     },
     steps: [
       { id: "s1", text: "Run the default sequence and count the mispredictions." },
       { id: "s2", text: "Enter an alternating T N T N pattern and compare." },
     ],
     exercises: [
-      { id: "e1", prompt: "Find a sequence of 8 outcomes that a 2-bit counter mispredicts at least 6 times.", hint: "Alternate around the weak states." },
+      {
+        id: "e1",
+        prompt: "Find a sequence of 8 outcomes that a 2-bit counter mispredicts at least 6 times.",
+        hint: "Alternate around the weak states.",
+      },
     ],
   },
 ];

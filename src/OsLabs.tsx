@@ -521,4 +521,3 @@ function Explainer({ title, text, takeaway }: { title: string; text: string; tak
   );
 }
 export { Scheduling, Race, Memory as SimpleTranslation };
-

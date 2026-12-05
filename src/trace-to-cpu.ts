@@ -179,7 +179,19 @@ export function analyzeInstruction(trace: TraceFrame[], index: number): Instruct
     ),
   ];
   const changed = GPRS.filter((r) => r in before && r in after && before[r] !== after[r]);
-  return { index, text, mnemonic, kind, ops, dest, sources, access: memoryAccess(frame, mnemonic, ops), changed, before, after };
+  return {
+    index,
+    text,
+    mnemonic,
+    kind,
+    ops,
+    dest,
+    sources,
+    access: memoryAccess(frame, mnemonic, ops),
+    changed,
+    before,
+    after,
+  };
 }
 
 const isInstruction = (f: TraceFrame | undefined) =>
@@ -196,7 +208,8 @@ export function dependencyGraph(trace: TraceFrame[]): { from: number; to: number
       const from = lastWriter.get(reg);
       if (from !== undefined) edges.push({ from, to: index, reg });
     }
-    for (const reg of new Set([...(info.dest ? [info.dest] : []), ...info.changed])) lastWriter.set(reg, index);
+    for (const reg of new Set([...(info.dest ? [info.dest] : []), ...info.changed]))
+      lastWriter.set(reg, index);
   });
   return edges;
 }

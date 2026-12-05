@@ -1,13 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import {
-  ChevronFirst,
-  ChevronLast,
-  Pause,
-  Play,
-  RotateCcw,
-  StepBack,
-  StepForward,
-} from "lucide-react";
+import { ChevronFirst, ChevronLast, Pause, Play, RotateCcw, StepBack, StepForward } from "lucide-react";
 import { FIDELITY_LABEL, type Fidelity } from "./nav";
 import { settingsStore, useSettings } from "./store";
 import { useLabActive, usePlaybackKeys } from "./ui";
@@ -86,7 +78,10 @@ export function Split({
   const [a, b] = children;
   return (
     <div ref={container} className={"split" + (vertical ? " vertical" : "")}>
-      <div className={"pane" + (fixed === "first" ? "" : " grow")} style={fixed === "first" ? style : undefined}>
+      <div
+        className={"pane" + (fixed === "first" ? "" : " grow")}
+        style={fixed === "first" ? style : undefined}
+      >
         {a}
       </div>
       <button
@@ -109,7 +104,10 @@ export function Split({
           }
         }}
       />
-      <div className={"pane" + (fixed === "last" ? "" : " grow")} style={fixed === "last" ? style : undefined}>
+      <div
+        className={"pane" + (fixed === "last" ? "" : " grow")}
+        style={fixed === "last" ? style : undefined}
+      >
         {b}
       </div>
     </div>
@@ -302,24 +300,60 @@ export function ExecControls({
   return (
     <>
       <div role="group" aria-label={`${unit} execution controls`} style={{ display: "flex", gap: 4 }}>
-        <button className="tb-btn icon" title="Go to start (Home)" aria-label="Go to start" disabled={off || position === 0} onClick={() => act("start")}>
+        <button
+          className="tb-btn icon"
+          title="Go to start (Home)"
+          aria-label="Go to start"
+          disabled={off || position === 0}
+          onClick={() => act("start")}
+        >
           <ChevronFirst size={15} />
         </button>
-        <button className="tb-btn icon" title={`Step back (←)`} aria-label={`Previous ${unit}`} disabled={off || position === 0} onClick={() => act("back")}>
+        <button
+          className="tb-btn icon"
+          title={`Step back (←)`}
+          aria-label={`Previous ${unit}`}
+          disabled={off || position === 0}
+          onClick={() => act("back")}
+        >
           <StepBack size={15} />
         </button>
-        <button className="tb-btn primary" title="Run / pause (Space)" disabled={off} onClick={() => act("toggle")}>
+        <button
+          className="tb-btn primary"
+          title="Run / pause (Space)"
+          disabled={off}
+          onClick={() => act("toggle")}
+        >
           {playing ? <Pause size={14} /> : <Play size={14} />}
           {playing ? "Pause" : player.paused && position < max ? "Resume" : "Run"}
         </button>
-        <button className="tb-btn icon" title={`Step forward (→)`} aria-label={`Next ${unit}`} disabled={off || position >= max} onClick={() => act("next")}>
+        <button
+          className="tb-btn icon"
+          title={`Step forward (→)`}
+          aria-label={`Next ${unit}`}
+          disabled={off || position >= max}
+          onClick={() => act("next")}
+        >
           <StepForward size={15} />
         </button>
-        <button className="tb-btn icon" title="Go to end (End)" aria-label="Go to end" disabled={off || position >= max} onClick={() => act("end")}>
+        <button
+          className="tb-btn icon"
+          title="Go to end (End)"
+          aria-label="Go to end"
+          disabled={off || position >= max}
+          onClick={() => act("end")}
+        >
           <ChevronLast size={15} />
         </button>
         {onReset && (
-          <button className="tb-btn" title="Reset" onClick={() => { player.stop(); onReset(); }}>
+          <button
+            className="tb-btn"
+            title="Reset"
+            onClick={() => {
+              player.stop();
+              onReset();
+            }}
+          >
             <RotateCcw size={13} /> Reset
           </button>
         )}

@@ -36,18 +36,36 @@ export default function CoherenceLab() {
   const max = Math.max(0, frames.length - 1);
   const now = frames[Math.min(step, max)];
   const prev = step > 0 ? frames[step - 1] : undefined;
-  const player = usePlayer({ position: Math.min(step, max), max, onChange: setStep, baseMs: 1200, disabled: !frames.length });
+  const player = usePlayer({
+    position: Math.min(step, max),
+    max,
+    onChange: setStep,
+    baseMs: 1200,
+    disabled: !frames.length,
+  });
   const changes = now ? transitions(prev, now) : [];
-  const active = new Set(now?.events.flatMap((e) => e.path.map((p) => (p === "l1" || p === "registers" ? `${p}${e.core}` : p === "peer-l1" ? `l1${1 - e.core}` : p))) ?? []);
+  const active = new Set(
+    now?.events.flatMap((e) =>
+      e.path.map((p) =>
+        p === "l1" || p === "registers" ? `${p}${e.core}` : p === "peer-l1" ? `l1${1 - e.core}` : p,
+      ),
+    ) ?? [],
+  );
   const actor = now && step > 0 ? now.events[0]?.core : null;
-  const programLines = source.split("\n").map((l, i) => (l.replace(/#.*/, "").trim() ? i + 1 : 0)).filter(Boolean);
+  const programLines = source
+    .split("\n")
+    .map((l, i) => (l.replace(/#.*/, "").trim() ? i + 1 : 0))
+    .filter(Boolean);
   const reset = (next: () => void) => {
     next();
     setStep(0);
   };
   const status = error
     ? { label: "program error", tone: "error" as const }
-    : { label: `${now?.hits ?? 0} hits · ${now?.misses ?? 0} misses · ${now?.busTransactions ?? 0} bus`, tone: "idle" as const };
+    : {
+        label: `${now?.hits ?? 0} hits · ${now?.misses ?? 0} misses · ${now?.busTransactions ?? 0} bus`,
+        tone: "idle" as const,
+      };
 
   const programPanel = (
     <Dock title="Experiment" icon={<Network size={13} />} flush>
@@ -76,7 +94,7 @@ export default function CoherenceLab() {
           language="plain"
           value={source}
           onChange={(v) => reset(() => setSource(v))}
-          currentLine={step > 0 ? programLines[step - 1] ?? null : null}
+          currentLine={step > 0 ? (programLines[step - 1] ?? null) : null}
           onLineClick={(l) => {
             const i = programLines.indexOf(l);
             if (i >= 0) setStep(i + 1);
@@ -84,7 +102,8 @@ export default function CoherenceLab() {
         />
       </div>
       <div className="ooo-syntax">
-        <code>CORE READ addr</code> · <code>CORE WRITE addr value|r0</code> · <code>CORE ADD n</code> · <code>CORE FENCE</code> · cores 0–1 · lines are 64 bytes
+        <code>CORE READ addr</code> · <code>CORE WRITE addr value|r0</code> · <code>CORE ADD n</code> ·{" "}
+        <code>CORE FENCE</code> · cores 0–1 · lines are 64 bytes
       </div>
       {error && (
         <div className="ooo-error" role="alert">
@@ -105,7 +124,9 @@ export default function CoherenceLab() {
               <div key={core.id} className={"coh-core" + (actor === core.id ? " acting" : "")}>
                 <div className="coh-core-head">
                   <b>CORE {core.id}</b>
-                  <span className={active.has(`registers${core.id}`) ? "on" : ""}>r0 = {core.registers.r0}</span>
+                  <span className={active.has(`registers${core.id}`) ? "on" : ""}>
+                    r0 = {core.registers.r0}
+                  </span>
                   <span className="dim">retired {core.retired}</span>
                 </div>
                 <div className={"coh-l1" + (active.has(`l1${core.id}`) ? " on" : "")}>
@@ -114,9 +135,17 @@ export default function CoherenceLab() {
                     core.l1.map((l) => {
                       const changed = changes.find((c) => c.core === core.id && c.tag === l.tag);
                       return (
-                        <button key={l.tag} className={"coh-line" + (line === l.tag ? " sel" : "") + (changed ? " changed" : "")} onClick={() => setLine(l.tag)}>
+                        <button
+                          key={l.tag}
+                          className={
+                            "coh-line" + (line === l.tag ? " sel" : "") + (changed ? " changed" : "")
+                          }
+                          onClick={() => setLine(l.tag)}
+                        >
                           <span>line {l.tag}</span>
-                          <span className="dim">bytes {l.tag * 64}–{l.tag * 64 + 63}</span>
+                          <span className="dim">
+                            bytes {l.tag * 64}–{l.tag * 64 + 63}
+                          </span>
                           <b className={`mesi mesi-${l.state}`}>{l.state}</b>
                         </button>
                       );
@@ -129,7 +158,12 @@ export default function CoherenceLab() {
             ))}
             <div className={"coh-bus" + (active.has("fabric") ? " on" : "")}>
               <span>Coherence bus / snoop fabric</span>
-              <b>{now.events.filter((e) => e.kind === "L1 MISS" || e.kind === "INVALIDATE" || e.kind === "WRITEBACK").map((e) => e.kind).join(" · ") || "idle"}</b>
+              <b>
+                {now.events
+                  .filter((e) => e.kind === "L1 MISS" || e.kind === "INVALIDATE" || e.kind === "WRITEBACK")
+                  .map((e) => e.kind)
+                  .join(" · ") || "idle"}
+              </b>
             </div>
             <div className={"coh-mem" + (active.has("memory") ? " on" : "")}>
               <div className="coh-l1-title">Shared memory · backing values</div>
@@ -137,14 +171,21 @@ export default function CoherenceLab() {
                 {Object.entries(now.memory).map(([addr, v]) => {
                   const tag = Math.floor(Number(addr) / 64);
                   return (
-                    <button key={addr} className={"coh-cell" + (line === tag ? " sel" : "")} onClick={() => setLine(tag)}>
+                    <button
+                      key={addr}
+                      className={"coh-cell" + (line === tag ? " sel" : "")}
+                      onClick={() => setLine(tag)}
+                    >
                       <span className="dim">[{addr}]</span> {String(v)}
                       <small>line {tag}</small>
                     </button>
                   );
                 })}
               </div>
-              <span className="dim coh-note">The model has no separate last-level cache: a miss is served by the other core (if it holds the line) or by memory.</span>
+              <span className="dim coh-note">
+                The model has no separate last-level cache: a miss is served by the other core (if it holds
+                the line) or by memory.
+              </span>
             </div>
           </div>
           <div className="coh-transitions">
@@ -156,12 +197,18 @@ export default function CoherenceLab() {
                 {changes.length ? (
                   changes.map((c) => (
                     <div key={`${c.core}-${c.tag}`} className="coh-change">
-                      Core {c.core}, line {c.tag}: <b className={c.from === "—" ? "" : `mesi mesi-${c.from}`}>{c.from === "—" ? "not cached" : c.from}</b> →{" "}
-                      <b className={`mesi mesi-${c.to}`}>{c.to}</b> <span className="dim">({STATE_NAME[c.to]})</span>
+                      Core {c.core}, line {c.tag}:{" "}
+                      <b className={c.from === "—" ? "" : `mesi mesi-${c.from}`}>
+                        {c.from === "—" ? "not cached" : c.from}
+                      </b>{" "}
+                      → <b className={`mesi mesi-${c.to}`}>{c.to}</b>{" "}
+                      <span className="dim">({STATE_NAME[c.to]})</span>
                     </div>
                   ))
                 ) : (
-                  <span className="dim">No cache-line state changed (e.g. an L1 hit or a register-only operation).</span>
+                  <span className="dim">
+                    No cache-line state changed (e.g. an L1 hit or a register-only operation).
+                  </span>
                 )}
                 <ul className="coh-events">
                   {now.events.map((e, i) => (
@@ -178,11 +225,16 @@ export default function CoherenceLab() {
     </Dock>
   );
 
-  const history = line === null ? [] : frames.map((f) => f.cores.map((c) => c.l1.find((l) => l.tag === line)?.state ?? "—"));
+  const history =
+    line === null
+      ? []
+      : frames.map((f) => f.cores.map((c) => c.l1.find((l) => l.tag === line)?.state ?? "—"));
   const inspectPanel = (
     <Dock title="Inspector" meta={line !== null ? `line ${line}` : undefined}>
       <section className="insp-section">
-        <h4>Counters <span>at step {now?.cycle ?? 0}</span></h4>
+        <h4>
+          Counters <span>at step {now?.cycle ?? 0}</span>
+        </h4>
         <dl className="kv">
           <dt>L1 hits</dt>
           <dd>{now?.hits ?? 0}</dd>
@@ -191,11 +243,17 @@ export default function CoherenceLab() {
           <dt>Bus transactions</dt>
           <dd>{now?.busTransactions ?? 0}</dd>
           <dt>Hit rate</dt>
-          <dd>{now && now.hits + now.misses ? `${Math.round((now.hits / (now.hits + now.misses)) * 100)}%` : "—"}</dd>
+          <dd>
+            {now && now.hits + now.misses
+              ? `${Math.round((now.hits / (now.hits + now.misses)) * 100)}%`
+              : "—"}
+          </dd>
         </dl>
       </section>
       <section className="insp-section">
-        <h4>Cache line history <span>click a line to select</span></h4>
+        <h4>
+          Cache line history <span>click a line to select</span>
+        </h4>
         {line === null ? (
           <span className="dim">Select a cache line in the topology.</span>
         ) : (
@@ -210,14 +268,24 @@ export default function CoherenceLab() {
             </thead>
             <tbody>
               {history.map((states, i) => (
-                <tr key={i} className={"clickable" + (i === step ? " selected" : "")} onClick={() => setStep(i)}>
+                <tr
+                  key={i}
+                  className={"clickable" + (i === step ? " selected" : "")}
+                  onClick={() => setStep(i)}
+                >
                   <td className="dim">{i}</td>
                   {states.map((s, c) => (
                     <td key={c}>
                       <b className={s === "—" ? "dim" : `mesi mesi-${s}`}>{s}</b>
                     </td>
                   ))}
-                  <td className="dim">{i === 0 ? "reset" : frames[i].events[0] ? `C${frames[i].events[0].core} ${frames[i].events.map((e) => e.kind).join(", ")}` : ""}</td>
+                  <td className="dim">
+                    {i === 0
+                      ? "reset"
+                      : frames[i].events[0]
+                        ? `C${frames[i].events[0].core} ${frames[i].events.map((e) => e.kind).join(", ")}`
+                        : ""}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -255,7 +323,15 @@ export default function CoherenceLab() {
         <span className="ws-title">
           <Network size={16} /> Cache Coherence
         </span>
-        <ExecControls player={player} position={Math.min(step, max)} max={max} unit="Operation" status={status} disabled={!frames.length} onReset={() => setStep(0)} />
+        <ExecControls
+          player={player}
+          position={Math.min(step, max)}
+          max={max}
+          unit="Operation"
+          status={status}
+          disabled={!frames.length}
+          onReset={() => setStep(0)}
+        />
         <span className="spacer" />
         <FidelityBadges items={["simulated"]} compact />
       </div>
@@ -272,10 +348,25 @@ export default function CoherenceLab() {
             onTab={setMobileTab}
             flush
           >
-            <div className="dock-fill">{mobileTab === "program" ? programPanel : mobileTab === "topology" ? topologyPanel : mobileTab === "inspect" ? inspectPanel : eventsPanel}</div>
+            <div className="dock-fill">
+              {mobileTab === "program"
+                ? programPanel
+                : mobileTab === "topology"
+                  ? topologyPanel
+                  : mobileTab === "inspect"
+                    ? inspectPanel
+                    : eventsPanel}
+            </div>
           </Dock>
         ) : (
-          <Split direction="vertical" size={170} min={100} fixed="last" storageKey="coh-bottom" label="event stream">
+          <Split
+            direction="vertical"
+            size={170}
+            min={100}
+            fixed="last"
+            storageKey="coh-bottom"
+            label="event stream"
+          >
             <Split size={300} min={240} storageKey="coh-left" label="program column">
               {programPanel}
               <Split size={340} min={260} fixed="last" storageKey="coh-right" label="inspector column">
@@ -299,27 +390,55 @@ function eventLine(detail: string): number | null {
   return addr ? Math.floor(Number(addr[1]) / 64) : null;
 }
 
-function CoherenceEvents({ frames, step, line, onStep }: { frames: Frame[]; step: number; line: number | null; onStep: (s: number) => void }) {
+function CoherenceEvents({
+  frames,
+  step,
+  line,
+  onStep,
+}: {
+  frames: Frame[];
+  step: number;
+  line: number | null;
+  onStep: (s: number) => void;
+}) {
   const [query, setQuery] = useState("");
   const [onlyLine, setOnlyLine] = useState(false);
   const q = query.trim().toLowerCase();
   const rows = frames
     .flatMap((f) => f.events.map((e, i) => ({ ...e, step: f.cycle, key: `${f.cycle}-${i}` })))
-    .filter((e) => (!q || `${e.kind} ${e.detail}`.toLowerCase().includes(q)) && (!onlyLine || line === null || eventLine(e.detail) === line));
+    .filter(
+      (e) =>
+        (!q || `${e.kind} ${e.detail}`.toLowerCase().includes(q)) &&
+        (!onlyLine || line === null || eventLine(e.detail) === line),
+    );
   return (
     <Dock title="Event stream" icon={<ListTree size={13} />} meta={`${rows.length} events`} flush>
       <div className="ev-toolbar">
         <label className="ev-search">
           <Search size={13} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search (e.g. INVALIDATE)" aria-label="Search events" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search (e.g. INVALIDATE)"
+            aria-label="Search events"
+          />
         </label>
-        <button className={"pill" + (onlyLine ? " on" : "")} aria-pressed={onlyLine} onClick={() => setOnlyLine((v) => !v)} disabled={line === null}>
+        <button
+          className={"pill" + (onlyLine ? " on" : "")}
+          aria-pressed={onlyLine}
+          onClick={() => setOnlyLine((v) => !v)}
+          disabled={line === null}
+        >
           Selected line only
         </button>
       </div>
       <div className="ev-list">
         {rows.map((e) => (
-          <button key={e.key} className={"ev-row coh-ev" + (e.step === step ? " current" : e.step > step ? " future" : "")} onClick={() => onStep(e.step)}>
+          <button
+            key={e.key}
+            className={"ev-row coh-ev" + (e.step === step ? " current" : e.step > step ? " future" : "")}
+            onClick={() => onStep(e.step)}
+          >
             <span className="ev-step">#{e.step}</span>
             <span className="ev-unit">{e.kind}</span>
             <span className="ev-step">C{e.core}</span>

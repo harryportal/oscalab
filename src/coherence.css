@@ -51,7 +51,9 @@
   display: grid;
   gap: 4px;
   background: var(--bg-panel);
-  transition: border-color 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
 }
 .coh-l1.on,
 .coh-mem.on {

@@ -27,7 +27,9 @@ const marked = StateField.define<DecorationSet>({
         if (n >= 1 && n <= lines && n !== e.value.current)
           ranges.push(Decoration.line({ class: "cm-related-line" }).range(tr.state.doc.line(n).from));
       if (e.value.current && e.value.current <= lines)
-        ranges.push(Decoration.line({ class: "cm-exec-line" }).range(tr.state.doc.line(e.value.current).from));
+        ranges.push(
+          Decoration.line({ class: "cm-exec-line" }).range(tr.state.doc.line(e.value.current).from),
+        );
       deco = Decoration.set(ranges, true);
     }
     return deco;
@@ -37,13 +39,25 @@ const marked = StateField.define<DecorationSet>({
 
 const theme = EditorView.theme(
   {
-    "&": { height: "100%", backgroundColor: "var(--bg-inset)", color: "var(--text-primary)", fontSize: "13px" },
+    "&": {
+      height: "100%",
+      backgroundColor: "var(--bg-inset)",
+      color: "var(--text-primary)",
+      fontSize: "13px",
+    },
     ".cm-scroller": { fontFamily: "var(--font-mono)", lineHeight: "1.6" },
     ".cm-content": { caretColor: "#7cb2ff", padding: "8px 0" },
-    ".cm-gutters": { backgroundColor: "var(--bg-inset)", color: "var(--text-muted)", border: "none", borderRight: "1px solid var(--border-subtle)" },
+    ".cm-gutters": {
+      backgroundColor: "var(--bg-inset)",
+      color: "var(--text-muted)",
+      border: "none",
+      borderRight: "1px solid var(--border-subtle)",
+    },
     ".cm-lineNumbers .cm-gutterElement": { padding: "0 10px 0 12px", cursor: "pointer" },
     ".cm-activeLineGutter": { backgroundColor: "transparent", color: "var(--text-secondary)" },
-    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "#1e3a5f !important" },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
+      backgroundColor: "#1e3a5f !important",
+    },
     ".cm-exec-line": { backgroundColor: "#173a63", boxShadow: "inset 3px 0 0 #3b82f6" },
     ".cm-related-line": { backgroundColor: "#13283c", boxShadow: "inset 3px 0 0 #22d3ee66" },
     "&.cm-focused": { outline: "none" },
@@ -116,12 +130,16 @@ export default function CodeEditor({
       }),
       EditorView.contentAttributes.of({ "aria-label": label }),
     ];
-    view.current = new EditorView({ state: EditorState.create({ doc: value, extensions }), parent: host.current! });
+    view.current = new EditorView({
+      state: EditorState.create({ doc: value, extensions }),
+      parent: host.current!,
+    });
     return () => view.current?.destroy();
   }, []);
   useEffect(() => {
     const v = view.current;
-    if (v && v.state.doc.toString() !== value) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: value } });
+    if (v && v.state.doc.toString() !== value)
+      v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: value } });
   }, [value]);
   useEffect(() => {
     const v = view.current;

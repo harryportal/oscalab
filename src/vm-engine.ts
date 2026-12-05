@@ -11,7 +11,12 @@ export type Entry = { present: boolean; frame: bigint; writable: boolean; user: 
 export type PageTables = Map<bigint, Map<number, Entry>>;
 
 export type Region = { name: string; start: bigint; pages: number; writable: boolean; note: string };
-export type AddressSpace = { cr3Frame: bigint; tables: PageTables; regions: Region[]; frames: Map<bigint, string> };
+export type AddressSpace = {
+  cr3Frame: bigint;
+  tables: PageTables;
+  regions: Region[];
+  frames: Map<bigint, string>;
+};
 
 export function decompose(va: bigint) {
   return {
@@ -47,7 +52,13 @@ export function buildAddressSpace(): AddressSpace {
   const regions: Region[] = [
     { name: "Code (.text)", start: 0x400000n, pages: 3, writable: false, note: "Read-only, executable" },
     { name: "Heap", start: 0x602000n, pages: 2, writable: true, note: "Grows upward via brk/mmap" },
-    { name: "Stack", start: 0x7ffffffde000n, pages: 2, writable: true, note: "Grows downward from the top of user space" },
+    {
+      name: "Stack",
+      start: 0x7ffffffde000n,
+      pages: 2,
+      writable: true,
+      note: "Grows downward from the top of user space",
+    },
   ];
   let dataFrame = 0x2a0n;
   for (const region of regions) {
@@ -101,7 +112,16 @@ export type TlbEntry = { vpn: bigint; frame: bigint; writable: boolean };
 
 /** Translates one access, consulting and updating the TLB (most-recently-used first, LRU eviction). */
 export function translate(space: AddressSpace, tlb: TlbEntry[], va: bigint, write = false, capacity = 4) {
-  const result: Translation = { va, write, tlbHit: false, steps: [], memoryReads: 0, pa: null, frame: null, fault: null };
+  const result: Translation = {
+    va,
+    write,
+    tlbHit: false,
+    steps: [],
+    memoryReads: 0,
+    pa: null,
+    frame: null,
+    fault: null,
+  };
   let nextTlb = tlb;
   if (!isCanonical(va)) {
     result.fault = {
@@ -116,7 +136,11 @@ export function translate(space: AddressSpace, tlb: TlbEntry[], va: bigint, writ
     result.tlbHit = true;
     nextTlb = [hit, ...tlb.filter((e) => e !== hit)];
     if (write && !hit.writable) {
-      result.fault = { kind: "protection", level: "PT", message: "Write to a read-only page: protection fault." };
+      result.fault = {
+        kind: "protection",
+        level: "PT",
+        message: "Write to a read-only page: protection fault.",
+      };
       return { result, tlb: nextTlb };
     }
     result.frame = hit.frame;
@@ -128,7 +152,13 @@ export function translate(space: AddressSpace, tlb: TlbEntry[], va: bigint, writ
   for (const level of LEVELS) {
     const index = indexOf(va, level);
     const entry = space.tables.get(table)?.get(index) ?? null;
-    result.steps.push({ level, tableFrame: table, index, entryAddress: (table << PAGE_SHIFT) + BigInt(index * 8), entry });
+    result.steps.push({
+      level,
+      tableFrame: table,
+      index,
+      entryAddress: (table << PAGE_SHIFT) + BigInt(index * 8),
+      entry,
+    });
     result.memoryReads++;
     if (!entry || !entry.present) {
       result.fault = {
@@ -144,7 +174,11 @@ export function translate(space: AddressSpace, tlb: TlbEntry[], va: bigint, writ
     table = entry.frame;
   }
   if (write && !writable) {
-    result.fault = { kind: "protection", level: "PT", message: "Write to a read-only page: protection fault." };
+    result.fault = {
+      kind: "protection",
+      level: "PT",
+      message: "Write to a read-only page: protection fault.",
+    };
     return { result, tlb: nextTlb };
   }
   result.frame = table;
@@ -154,7 +188,12 @@ export function translate(space: AddressSpace, tlb: TlbEntry[], va: bigint, writ
 }
 
 export type Access = { va: bigint; write: boolean };
-export type AccessFrame = { access: Access; translation: Translation; tlbBefore: TlbEntry[]; tlbAfter: TlbEntry[] };
+export type AccessFrame = {
+  access: Access;
+  translation: Translation;
+  tlbBefore: TlbEntry[];
+  tlbAfter: TlbEntry[];
+};
 export function simulateAccesses(space: AddressSpace, accesses: Access[], capacity = 4): AccessFrame[] {
   let tlb: TlbEntry[] = [];
   return accesses.map((access) => {

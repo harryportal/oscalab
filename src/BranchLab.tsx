@@ -38,11 +38,20 @@ export default function BranchLab() {
   const max = Math.max(0, frames.length - 1);
   const now = frames[Math.min(step, max)];
   const prevCounter = step > 0 ? frames[step - 1].counter : initial;
-  const player = usePlayer({ position: Math.min(step, max), max, onChange: setStep, baseMs: 800, disabled: !frames.length });
+  const player = usePlayer({
+    position: Math.min(step, max),
+    max,
+    onChange: setStep,
+    baseMs: 800,
+    disabled: !frames.length,
+  });
   const accuracy = now && step ? Math.round(((step - now.mispredictions) / step) * 100) : null;
   const status = error
     ? { label: "input error", tone: "error" as const }
-    : { label: `${now?.mispredictions ?? 0} mispredictions${accuracy !== null ? ` · ${accuracy}% correct` : ""}`, tone: "idle" as const };
+    : {
+        label: `${now?.mispredictions ?? 0} mispredictions${accuracy !== null ? ` · ${accuracy}% correct` : ""}`,
+        tone: "idle" as const,
+      };
   const reset = (fn: () => void) => {
     fn();
     setStep(0);
@@ -52,7 +61,13 @@ export default function BranchLab() {
     <Dock title="Outcome sequence" icon={<GitFork size={13} />}>
       <label className="field">
         <span className="field-name">Actual outcomes (T = taken, N = not taken)</span>
-        <textarea className="code-input" style={{ minHeight: 90 }} value={outcomes} onChange={(e) => reset(() => setOutcomes(e.target.value))} spellCheck={false} />
+        <textarea
+          className="code-input"
+          style={{ minHeight: 90 }}
+          value={outcomes}
+          onChange={(e) => reset(() => setOutcomes(e.target.value))}
+          spellCheck={false}
+        />
       </label>
       {error && (
         <p className="alert" role="alert" style={{ marginTop: 8 }}>
@@ -77,7 +92,8 @@ export default function BranchLab() {
         </select>
       </label>
       <p className="dim" style={{ fontSize: 11, lineHeight: 1.6, marginTop: 12 }}>
-        One 2-bit saturating counter for a single branch. Modern predictors use many counters indexed by address and global history, plus target buffers; none of that is modelled.
+        One 2-bit saturating counter for a single branch. Modern predictors use many counters indexed by
+        address and global history, plus target buffers; none of that is modelled.
       </p>
     </Dock>
   );
@@ -88,7 +104,14 @@ export default function BranchLab() {
         <>
           <div className="bp-machine">
             {STATES.map((s, i) => (
-              <div key={s} className={"bp-state" + (i === now.counter ? " on" : "") + (step > 0 && i === prevCounter && i !== now.counter ? " from" : "")}>
+              <div
+                key={s}
+                className={
+                  "bp-state" +
+                  (i === now.counter ? " on" : "") +
+                  (step > 0 && i === prevCounter && i !== now.counter ? " from" : "")
+                }
+              >
                 <span className="dim">counter {i}</span>
                 <b>{s}</b>
                 <span>predicts {i >= 2 ? "TAKEN" : "NOT TAKEN"}</span>
@@ -103,13 +126,22 @@ export default function BranchLab() {
             <div className="coh-transitions">
               <h4>Branch {step - 1}</h4>
               <div className="coh-change">
-                Predicted <b>{now.predictTaken ? "taken" : "not taken"}</b> (counter {prevCounter}), actual <b>{now.actualTaken ? "taken" : "not taken"}</b> →{" "}
-                <b style={{ color: now.predictTaken === now.actualTaken ? "var(--success)" : "var(--danger)" }}>{now.predictTaken === now.actualTaken ? "correct" : "mispredicted"}</b>
+                Predicted <b>{now.predictTaken ? "taken" : "not taken"}</b> (counter {prevCounter}), actual{" "}
+                <b>{now.actualTaken ? "taken" : "not taken"}</b> →{" "}
+                <b
+                  style={{ color: now.predictTaken === now.actualTaken ? "var(--success)" : "var(--danger)" }}
+                >
+                  {now.predictTaken === now.actualTaken ? "correct" : "mispredicted"}
+                </b>
               </div>
               <div className="coh-change dim">
                 Counter {prevCounter} → {now.counter} ({STATES[now.counter]})
               </div>
-              {now.predictTaken !== now.actualTaken && <div className="dim">Younger speculative work would be squashed and fetch redirected to the correct path.</div>}
+              {now.predictTaken !== now.actualTaken && (
+                <div className="dim">
+                  Younger speculative work would be squashed and fetch redirected to the correct path.
+                </div>
+              )}
             </div>
           )}
           <div className="section-title" style={{ marginTop: 16 }}>
@@ -120,7 +152,12 @@ export default function BranchLab() {
             {frames.slice(1).map((f, i) => (
               <button
                 key={i}
-                className={"bp-cell" + (f.predictTaken === f.actualTaken ? " hit" : " miss") + (i + 1 === step ? " current" : "") + (i + 1 > step ? " future" : "")}
+                className={
+                  "bp-cell" +
+                  (f.predictTaken === f.actualTaken ? " hit" : " miss") +
+                  (i + 1 === step ? " current" : "") +
+                  (i + 1 > step ? " future" : "")
+                }
                 onClick={() => setStep(i + 1)}
                 aria-label={`Branch ${i}: predicted ${f.predictTaken ? "taken" : "not taken"}, actual ${f.actualTaken ? "taken" : "not taken"}`}
               >
@@ -150,7 +187,13 @@ export default function BranchLab() {
       <div className="ev-list" style={{ height: "100%" }}>
         {frames.flatMap((f) =>
           f.events.map((e, i) => (
-            <button key={`${f.cycle}-${i}`} className={"ev-row ev-compact" + (f.cycle === step ? " current" : f.cycle > step ? " future" : "")} onClick={() => setStep(f.cycle)}>
+            <button
+              key={`${f.cycle}-${i}`}
+              className={
+                "ev-row ev-compact" + (f.cycle === step ? " current" : f.cycle > step ? " future" : "")
+              }
+              onClick={() => setStep(f.cycle)}
+            >
               <span className="ev-step">#{f.cycle}</span>
               <span className="ev-desc">{e}</span>
             </button>
@@ -166,7 +209,15 @@ export default function BranchLab() {
         <span className="ws-title">
           <GitFork size={16} /> Branch Prediction
         </span>
-        <ExecControls player={player} position={Math.min(step, max)} max={max} unit="Branch" status={status} disabled={!frames.length} onReset={() => setStep(0)} />
+        <ExecControls
+          player={player}
+          position={Math.min(step, max)}
+          max={max}
+          unit="Branch"
+          status={status}
+          disabled={!frames.length}
+          onReset={() => setStep(0)}
+        />
         <span className="spacer" />
         <FidelityBadges items={["simulated"]} compact />
       </div>
@@ -182,10 +233,19 @@ export default function BranchLab() {
             onTab={setMobileTab}
             flush
           >
-            <div className="dock-fill">{mobileTab === "input" ? inputPanel : mobileTab === "machine" ? machinePanel : logPanel}</div>
+            <div className="dock-fill">
+              {mobileTab === "input" ? inputPanel : mobileTab === "machine" ? machinePanel : logPanel}
+            </div>
           </Dock>
         ) : (
-          <Split direction="vertical" size={160} min={90} fixed="last" storageKey="bp-bottom" label="event log">
+          <Split
+            direction="vertical"
+            size={160}
+            min={90}
+            fixed="last"
+            storageKey="bp-bottom"
+            label="event log"
+          >
             <Split size={320} min={240} storageKey="bp-left" label="outcome column">
               {inputPanel}
               {machinePanel}

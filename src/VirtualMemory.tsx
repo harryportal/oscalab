@@ -29,7 +29,9 @@ const FIELD_COLORS = ["#60a5fa", "#a78bfa", "#f472b6", "#fbbf24", "#34d399"];
 export default function VirtualMemory() {
   const [mode, setMode] = useState<"x86" | "simple">("x86");
   const space = useMemo(() => buildAddressSpace(), []);
-  const [accesses, setAccesses] = useState<Access[]>(() => PRESETS.slice(0, 5).map(({ va, write }) => ({ va, write })));
+  const [accesses, setAccesses] = useState<Access[]>(() =>
+    PRESETS.slice(0, 5).map(({ va, write }) => ({ va, write })),
+  );
   const [tlbSize, setTlbSize] = useState(4);
   const [pos, setPos] = useState(0);
   const [input, setInput] = useState("0x603abc");
@@ -39,7 +41,13 @@ export default function VirtualMemory() {
   const frames = useMemo(() => simulateAccesses(space, accesses, tlbSize), [space, accesses, tlbSize]);
   const max = frames.length;
   const current = pos > 0 ? frames[pos - 1] : null;
-  const player = usePlayer({ position: pos, max, onChange: setPos, baseMs: 1100, disabled: mode !== "x86" || !max });
+  const player = usePlayer({
+    position: pos,
+    max,
+    onChange: setPos,
+    baseMs: 1100,
+    disabled: mode !== "x86" || !max,
+  });
   const parsed = parseAddress(input);
   const add = (a: Access) => {
     setAccesses((list) => [...list, a].slice(-24));
@@ -73,7 +81,12 @@ export default function VirtualMemory() {
           className={parsed === null ? "invalid" : ""}
           spellCheck={false}
         />
-        <select className="tb-select" value={write ? "w" : "r"} onChange={(e) => setWrite(e.target.value === "w")} aria-label="Access type">
+        <select
+          className="tb-select"
+          value={write ? "w" : "r"}
+          onChange={(e) => setWrite(e.target.value === "w")}
+          aria-label="Access type"
+        >
           <option value="r">read</option>
           <option value="w">write</option>
         </select>
@@ -81,10 +94,17 @@ export default function VirtualMemory() {
           <Plus size={13} /> Add
         </button>
       </form>
-      {parsed === null && <p className="vm-hint error">Enter a hex (0x…) or decimal address up to 64 bits.</p>}
+      {parsed === null && (
+        <p className="vm-hint error">Enter a hex (0x…) or decimal address up to 64 bits.</p>
+      )}
       <div className="vm-presets">
         {PRESETS.map((p) => (
-          <button key={p.label} className="pill" onClick={() => add({ va: p.va, write: p.write })} title={hex(p.va)}>
+          <button
+            key={p.label}
+            className="pill"
+            onClick={() => add({ va: p.va, write: p.write })}
+            title={hex(p.va)}
+          >
             {p.label}
           </button>
         ))}
@@ -92,14 +112,30 @@ export default function VirtualMemory() {
       <ol className="vm-seq">
         {frames.map((f, i) => (
           <li key={i} className={(i === pos - 1 ? "current " : "") + (i >= pos ? "pending" : "")}>
-            <button onClick={() => { player.stop(); setPos(i + 1); }}>
+            <button
+              onClick={() => {
+                player.stop();
+                setPos(i + 1);
+              }}
+            >
               <span className="vm-seq-n">{i + 1}</span>
-              <code>{f.access.write ? "W" : "R"} {hex(f.access.va)}</code>
-              <span className={"vm-res " + (f.translation.fault ? "bad" : f.translation.tlbHit ? "hit" : "miss")}>
+              <code>
+                {f.access.write ? "W" : "R"} {hex(f.access.va)}
+              </code>
+              <span
+                className={"vm-res " + (f.translation.fault ? "bad" : f.translation.tlbHit ? "hit" : "miss")}
+              >
                 {i >= pos ? "" : f.translation.fault ? "fault" : f.translation.tlbHit ? "TLB hit" : "walk"}
               </span>
             </button>
-            <button className="icon-button" aria-label={`Remove access ${i + 1}`} onClick={() => { setAccesses((l) => l.filter((_, k) => k !== i)); setPos((p) => Math.min(p, accesses.length - 1)); }}>
+            <button
+              className="icon-button"
+              aria-label={`Remove access ${i + 1}`}
+              onClick={() => {
+                setAccesses((l) => l.filter((_, k) => k !== i));
+                setPos((p) => Math.min(p, accesses.length - 1));
+              }}
+            >
               <Trash2 size={13} />
             </button>
           </li>
@@ -119,7 +155,10 @@ export default function VirtualMemory() {
   const walkPanel = (
     <Dock title="Translation" meta={current ? `access ${pos} of ${max}` : "step to translate"}>
       {!current || !t ? (
-        <Unavailable title="Nothing translated yet">Press Run or → to translate the accesses in order. Each one consults the TLB first and walks the page tables on a miss.</Unavailable>
+        <Unavailable title="Nothing translated yet">
+          Press Run or → to translate the accesses in order. Each one consults the TLB first and walks the
+          page tables on a miss.
+        </Unavailable>
       ) : (
         <>
           <BitField va={t.va} />
@@ -127,7 +166,13 @@ export default function VirtualMemory() {
             <div className={"vm-node tlb " + (t.tlbHit ? "hit" : "miss")}>
               <b>TLB lookup</b>
               <span>VPN {hex(decompose(t.va).vpn)}</span>
-              <em>{t.fault?.kind === "non-canonical" ? "skipped" : t.tlbHit ? "hit · no memory reads" : "miss · walk page tables"}</em>
+              <em>
+                {t.fault?.kind === "non-canonical"
+                  ? "skipped"
+                  : t.tlbHit
+                    ? "hit · no memory reads"
+                    : "miss · walk page tables"}
+              </em>
             </div>
             {!t.tlbHit && t.fault?.kind !== "non-canonical" && (
               <>
@@ -139,11 +184,20 @@ export default function VirtualMemory() {
                   const step = t.steps[i];
                   const fault = t.fault?.level === level && t.fault.kind === "not-present";
                   return (
-                    <div key={level} className={"vm-node level" + (!step ? " skipped" : fault ? " fault" : "")} style={{ ["--c" as string]: FIELD_COLORS[i] }}>
-                      <b>{level}[{step ? step.index : decompose(t.va)[(["pml4", "pdpt", "pd", "pt"] as const)[i]]}]</b>
+                    <div
+                      key={level}
+                      className={"vm-node level" + (!step ? " skipped" : fault ? " fault" : "")}
+                      style={{ ["--c" as string]: FIELD_COLORS[i] }}
+                    >
+                      <b>
+                        {level}[
+                        {step ? step.index : decompose(t.va)[(["pml4", "pdpt", "pd", "pt"] as const)[i]]}]
+                      </b>
                       {step ? (
                         <>
-                          <span>table frame {hex(step.tableFrame)} · entry @ {hex(step.entryAddress)}</span>
+                          <span>
+                            table frame {hex(step.tableFrame)} · entry @ {hex(step.entryAddress)}
+                          </span>
                           <em>
                             {step.entry
                               ? step.entry.present
@@ -163,7 +217,12 @@ export default function VirtualMemory() {
             {t.fault ? (
               <div className="vm-node result fault" role="alert">
                 <b>
-                  <AlertTriangle size={13} /> {t.fault.kind === "not-present" ? "Page fault (#PF)" : t.fault.kind === "protection" ? "Protection fault (#PF)" : "General protection fault (#GP)"}
+                  <AlertTriangle size={13} />{" "}
+                  {t.fault.kind === "not-present"
+                    ? "Page fault (#PF)"
+                    : t.fault.kind === "protection"
+                      ? "Protection fault (#PF)"
+                      : "General protection fault (#GP)"}
                 </b>
                 <span>{t.fault.message}</span>
               </div>
@@ -191,11 +250,17 @@ export default function VirtualMemory() {
   const statePanel = (
     <Dock title="Memory system" meta={`TLB ${current?.tlbAfter.length ?? 0}/${tlbSize}`}>
       <section className="insp-section">
-        <h4>TLB <span>most recent first</span></h4>
+        <h4>
+          TLB <span>most recent first</span>
+        </h4>
         {(current?.tlbAfter ?? []).length ? (
           <table className="grid-table">
             <thead>
-              <tr><th>VPN</th><th>Frame</th><th>R/W</th></tr>
+              <tr>
+                <th>VPN</th>
+                <th>Frame</th>
+                <th>R/W</th>
+              </tr>
             </thead>
             <tbody>
               {current!.tlbAfter.map((e) => (
@@ -229,17 +294,35 @@ export default function VirtualMemory() {
               </div>
             );
           })}
-          <div className={"vm-region gap" + (t && !space.regions.some((r) => t.va >= r.start && t.va < r.start + (BigInt(r.pages) << PAGE_SHIFT)) ? " on" : "")}>
+          <div
+            className={
+              "vm-region gap" +
+              (t &&
+              !space.regions.some((r) => t.va >= r.start && t.va < r.start + (BigInt(r.pages) << PAGE_SHIFT))
+                ? " on"
+                : "")
+            }
+          >
             <b>Everything else</b>
             <span className="dim">Unmapped. Any access page-faults.</span>
           </div>
         </div>
       </section>
       <section className="insp-section">
-        <h4>Physical frames in use <span>{space.frames.size}</span></h4>
+        <h4>
+          Physical frames in use <span>{space.frames.size}</span>
+        </h4>
         <div className="vm-frames">
           {[...space.frames.entries()].map(([f, label]) => (
-            <div key={f.toString()} className={"vm-frame" + (touchedFrames.has(f.toString()) ? " on" : "") + (label.includes("table") ? " table" : "")} title={label}>
+            <div
+              key={f.toString()}
+              className={
+                "vm-frame" +
+                (touchedFrames.has(f.toString()) ? " on" : "") +
+                (label.includes("table") ? " table" : "")
+              }
+              title={label}
+            >
               <code>{hex(f)}</code>
               <span>{label}</span>
             </div>
@@ -263,7 +346,15 @@ export default function VirtualMemory() {
   return (
     <div className="ws">
       <Toolbar mode={mode} setMode={setMode}>
-        <ExecControls player={player} position={pos} max={max} unit="Access" status={status} disabled={!max} onReset={() => setPos(0)} />
+        <ExecControls
+          player={player}
+          position={pos}
+          max={max}
+          unit="Access"
+          status={status}
+          disabled={!max}
+          onReset={() => setPos(0)}
+        />
       </Toolbar>
       <div className="ws-body">
         {narrow ? (
@@ -277,7 +368,9 @@ export default function VirtualMemory() {
             onTab={setMobileTab}
             flush
           >
-            <div className="dock-fill">{mobileTab === "seq" ? sequencePanel : mobileTab === "walk" ? walkPanel : statePanel}</div>
+            <div className="dock-fill">
+              {mobileTab === "seq" ? sequencePanel : mobileTab === "walk" ? walkPanel : statePanel}
+            </div>
           </Dock>
         ) : (
           <Split size={300} min={240} storageKey="vm-left" label="access sequence">
@@ -293,7 +386,15 @@ export default function VirtualMemory() {
   );
 }
 
-function Toolbar({ mode, setMode, children }: { mode: "x86" | "simple"; setMode: (m: "x86" | "simple") => void; children?: ReactNode }) {
+function Toolbar({
+  mode,
+  setMode,
+  children,
+}: {
+  mode: "x86" | "simple";
+  setMode: (m: "x86" | "simple") => void;
+  children?: ReactNode;
+}) {
   return (
     <div className="ws-toolbar">
       <span className="ws-title">
@@ -340,7 +441,8 @@ function BitField({ va }: { va: bigint }) {
               {name} = {value}
             </b>
             <span className="dim">
-              bits {47 - fields.slice(0, i).reduce((n, f) => n + f[2], 0)}–{48 - fields.slice(0, i + 1).reduce((n, f) => n + f[2], 0)}
+              bits {47 - fields.slice(0, i).reduce((n, f) => n + f[2], 0)}–
+              {48 - fields.slice(0, i + 1).reduce((n, f) => n + f[2], 0)}
             </span>
           </div>
         ))}

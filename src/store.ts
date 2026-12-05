@@ -69,7 +69,12 @@ export function updateLesson(id: string, update: (p: LessonProgress) => Partial<
   });
 }
 
-export type AssemblyLine = { address: string; instruction: string; bytes?: string | null; line?: number | null };
+export type AssemblyLine = {
+  address: string;
+  instruction: string;
+  bytes?: string | null;
+  line?: number | null;
+};
 export type CompiledTrace = {
   trace: (TraceFrame & { memory?: { base: string; bytes: string } | null })[];
   assembly: AssemblyLine[];

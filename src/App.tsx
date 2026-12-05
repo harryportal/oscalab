@@ -1,14 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  ChevronDown,
-  Cpu,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Search,
-  Settings,
-  X,
-} from "lucide-react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Cpu, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, X } from "lucide-react";
 import ErrorBoundary from "./ErrorBoundary";
 import { GROUPS, PAGES, SECTIONS, page as pageInfo, type NavPage } from "./nav";
 import { renderPage } from "./pages";
@@ -34,7 +25,13 @@ function useHashRoute() {
 
 type Result = { key: string; title: string; detail: string; kind: string; icon: typeof Cpu; go: () => void };
 
-function CommandPalette({ onClose, navigate }: { onClose: () => void; navigate: (id: PageId, p?: string) => void }) {
+function CommandPalette({
+  onClose,
+  navigate,
+}: {
+  onClose: () => void;
+  navigate: (id: PageId, p?: string) => void;
+}) {
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -69,7 +66,10 @@ function CommandPalette({ onClose, navigate }: { onClose: () => void; navigate: 
         score: query ? searchScore(query, g.term, g.definition) * 0.8 : 0,
       })),
     ];
-    return all.filter((r) => r.score > 0).sort((a, b) => b.score - a.score).slice(0, 14);
+    return all
+      .filter((r) => r.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 14);
   }, [query, navigate]);
   const choose = (r: Result | undefined) => {
     if (!r) return;
@@ -267,7 +267,9 @@ export default function App() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
-  const filtered = filter ? PAGES.filter((p) => searchScore(filter, p.title, p.keywords ?? "", p.description) > 0) : PAGES;
+  const filtered = filter
+    ? PAGES.filter((p) => searchScore(filter, p.title, p.keywords ?? "", p.description) > 0)
+    : PAGES;
   const collapsed = settings.sidebarCollapsed;
   const toggleGroup = (g: string) =>
     settingsStore.set((s) => ({
@@ -290,7 +292,9 @@ export default function App() {
   const conn = { checking: "checking", online: "backend online", offline: "backend offline" }[backend.status];
   return (
     <BackendContext.Provider value={backend}>
-      <div className={"studio" + (collapsed ? " sidebar-collapsed" : "") + (mobileOpen ? " mobile-open" : "")}>
+      <div
+        className={"studio" + (collapsed ? " sidebar-collapsed" : "") + (mobileOpen ? " mobile-open" : "")}
+      >
         <a
           className="skip-link"
           href="#studio-main"
@@ -395,11 +399,15 @@ export default function App() {
                 >
                   <LabActiveContext.Provider value={id === page}>
                     <ErrorBoundary title={info.title}>
-                      {info.layout === "page" ? (
-                        <div className="page-container">{renderPage(id, navigate, id === page ? param : null)}</div>
-                      ) : (
-                        renderPage(id, navigate, id === page ? param : null)
-                      )}
+                      <Suspense fallback={<div className="page-loading" role="status">Loading {info.title}…</div>}>
+                        {info.layout === "page" ? (
+                          <div className="page-container">
+                            {renderPage(id, navigate, id === page ? param : null)}
+                          </div>
+                        ) : (
+                          renderPage(id, navigate, id === page ? param : null)
+                        )}
+                      </Suspense>
                     </ErrorBoundary>
                   </LabActiveContext.Provider>
                 </section>

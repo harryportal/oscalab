@@ -1,21 +1,24 @@
-import BranchLab from "./BranchLab";
-import CoherenceLab from "./CoherenceLab";
-import OooWorkspace from "./OooWorkspace";
-import MultiCore from "./MultiCore";
-import Motherboard from "./Motherboard";
-import DeepCpu from "./DeepCpu";
+import { lazy } from "react";
 import UnifiedCpu from "./UnifiedCpu";
-import Workbench from "./Workbench";
-import CpuExplorer from "./CpuExplorer";
-import VirtualMemory from "./VirtualMemory";
-import Insights from "./Insights";
-import Learn from "./Learn";
 import { Home, Experiments } from "./Home";
 import { Concepts, Exercises, Reference } from "./Library";
 import { Race, Scheduling } from "./OsLabs";
 import { useCompiledTrace } from "./store";
 import { PageHeader, Unavailable } from "./workspace";
 import type { PageId } from "./ui-logic";
+
+// Heavy workspaces (CodeMirror, large SVGs, engines) load on first visit.
+const BranchLab = lazy(() => import("./BranchLab"));
+const CoherenceLab = lazy(() => import("./CoherenceLab"));
+const OooWorkspace = lazy(() => import("./OooWorkspace"));
+const MultiCore = lazy(() => import("./MultiCore"));
+const Motherboard = lazy(() => import("./Motherboard"));
+const DeepCpu = lazy(() => import("./DeepCpu"));
+const Workbench = lazy(() => import("./Workbench"));
+const CpuExplorer = lazy(() => import("./CpuExplorer"));
+const VirtualMemory = lazy(() => import("./VirtualMemory"));
+const Insights = lazy(() => import("./Insights"));
+const Learn = lazy(() => import("./Learn"));
 
 type Go = (id: PageId, param?: string) => void;
 
