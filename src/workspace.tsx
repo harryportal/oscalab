@@ -231,6 +231,7 @@ export function usePlayer({
   disabled?: boolean;
 }) {
   const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
   const active = useLabActive();
   const { speed } = useSettings();
   const latest = useRef({ position, onChange });
@@ -257,16 +258,18 @@ export function usePlayer({
       if (action === "toggle") {
         if (max === 0) return;
         if (!playing && position >= max) onChange(0);
+        setPaused(playing);
         setPlaying((v) => !v);
         return;
       }
       setPlaying(false);
+      setPaused(false);
       onChange(applyAction(position, max, action));
     },
     [disabled, playing, position, max, onChange],
   );
   usePlaybackKeys(act, keyboard && !disabled);
-  return { playing, act, stop: () => setPlaying(false) };
+  return { playing, paused, act, stop: () => (setPlaying(false), setPaused(false)) };
 }
 
 /** The global execution toolbar group: start/back/run-pause/step/end, speed, position and status. */
@@ -301,7 +304,7 @@ export function ExecControls({
         </button>
         <button className="tb-btn primary" title="Run / pause (Space)" disabled={off} onClick={() => act("toggle")}>
           {playing ? <Pause size={14} /> : <Play size={14} />}
-          {playing ? "Pause" : position > 0 && position < max ? "Resume" : "Run"}
+          {playing ? "Pause" : player.paused && position < max ? "Resume" : "Run"}
         </button>
         <button className="tb-btn icon" title={`Step forward (→)`} aria-label={`Next ${unit}`} disabled={off || position >= max} onClick={() => act("next")}>
           <StepForward size={15} />

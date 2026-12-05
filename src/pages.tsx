@@ -6,9 +6,10 @@ import DeepCpu from "./DeepCpu";
 import UnifiedCpu from "./UnifiedCpu";
 import Workbench from "./Workbench";
 import CpuExplorer from "./CpuExplorer";
+import VirtualMemory from "./VirtualMemory";
 import { Home, Experiments } from "./Home";
 import { Concepts, Exercises, Reference } from "./Library";
-import { Race, Scheduling, SimpleTranslation } from "./OsLabs";
+import { Race, Scheduling } from "./OsLabs";
 import { useCompiledTrace } from "./store";
 import { PageHeader, Unavailable } from "./workspace";
 import type { PageId } from "./ui-logic";
@@ -70,7 +71,7 @@ export function renderPage(id: PageId, go: Go, param: string | null) {
     case "multicore":
       return <MultiCore />;
     case "vm":
-      return <SimpleTranslation />;
+      return <VirtualMemory />;
     case "race":
       return <Race />;
     case "scheduling":
