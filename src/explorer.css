@@ -19,7 +19,6 @@
   transform-origin: 0 0;
   display: grid;
   align-content: center;
-  padding: 18px;
 }
 .explorer-svg {
   width: 100%;
@@ -152,13 +151,11 @@
 }
 .explorer-die {
   position: relative;
-  max-width: 1200px;
-  margin: auto;
+  width: 100%;
 }
 .explorer-die img {
   width: 100%;
   display: block;
-  border-radius: var(--radius-lg);
   user-select: none;
 }
 .explorer-overlay {

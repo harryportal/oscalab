@@ -85,7 +85,7 @@ export function Home({ go }: { go: Go }) {
                 <p.icon size={16} /> {p.title}
               </span>
               <p>{p.description}</p>
-              <FidelityBadges items={p.fidelity} />
+              <FidelityBadges items={p.fidelity} compact />
             </button>
           );
         })}
@@ -184,7 +184,7 @@ export function Experiments({ go }: { go: Go }) {
                   <p.icon size={16} /> {p.title}
                 </span>
                 <p>{p.description}</p>
-                <FidelityBadges items={p.fidelity} />
+                <FidelityBadges items={p.fidelity} compact />
               </button>
             ))}
           </div>

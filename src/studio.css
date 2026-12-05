@@ -687,20 +687,27 @@ button.pill:hover {
   gap: 12px;
 }
 .card {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  align-content: start;
   text-align: left;
-  padding: 14px 4px;
-  border-radius: 0;
-  border: 0;
-  border-top: 1px solid var(--border-default);
-  background: transparent;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
   color: var(--text-primary);
   min-width: 0;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 button.card:hover {
-  background: var(--bg-elevated);
+  background: var(--bg-hover);
+  border-color: var(--border-default);
+}
+.card .badges {
+  margin-top: auto;
+  padding-top: 4px;
 }
 .card-head {
   display: flex;

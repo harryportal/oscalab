@@ -192,20 +192,15 @@
 }
 .dc-stage-canvas {
   background: var(--bg-inset);
-  height: clamp(330px, 41vw, 575px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 20px;
+  overflow: auto;
 }
+/* Matches the 1672×941 die image so the canvas has no empty bands. */
 .dc-die {
   width: 100%;
-  aspect-ratio: 1.75;
-  max-height: 100%;
+  aspect-ratio: 1672 / 941;
   position: relative;
-  border: 1px solid var(--border-default);
   transition: transform 0.2s;
+  transform-origin: center;
   background: var(--bg-elevated);
 }
 .dc-die img {
