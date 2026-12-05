@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Clock, Code2, Cpu } from "lucide-react";
+import { BookOpen, Clock, Code2, Cpu } from "lucide-react";
 import { GROUPS, PAGES, page as pageInfo } from "./nav";
 import { LESSONS } from "./lessons";
 import { useProgress, useRecent } from "./store";
@@ -65,9 +65,6 @@ export function Home({ go }: { go: Go }) {
 
       <div className="section-title">
         <h2>Featured experiments</h2>
-        <button className="link-button" onClick={() => go("experiments")}>
-          All experiments <ArrowRight size={12} />
-        </button>
       </div>
       <div className="card-grid">
         {FEATURED.map((id) => {
