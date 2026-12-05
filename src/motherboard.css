@@ -2,9 +2,6 @@
   max-width: 1600px;
   margin: auto;
 }
-.board-page .board-canvas {
-  min-height: max(560px, calc(100vh - 290px));
-}
 .board-heading {
   display: flex;
   justify-content: space-between;
@@ -42,7 +39,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   gap: 17px;
-  align-items: stretch;
+  align-items: start;
 }
 .board-stage {
   min-width: 0;
@@ -98,24 +95,19 @@
   padding: 0 4px;
 }
 .board-canvas {
-  flex: 1;
-  min-height: 610px;
   overflow: auto;
-  display: grid;
-  place-items: center;
   background: var(--bg-inset);
-  container-type: size;
+  container-type: inline-size;
 }
-/* Largest box with the artwork's aspect ratio that fits the canvas. */
+/* The canvas takes its height from the artwork, so the image always fills it edge to edge. */
 .board-art {
   position: relative;
-  width: min(100cqw, 100cqh * 820 / 660);
+  width: 100cqw;
   aspect-ratio: 820/660;
   transition: transform 0.2s ease;
   transform-origin: center;
 }
 .board-art.photo {
-  width: min(100cqw, 100cqh * 1.5);
   aspect-ratio: 3 / 2;
 }
 .motherboard-svg {
@@ -407,9 +399,6 @@
   .board-inspector {
     padding: 16px;
   }
-  .board-canvas {
-    min-height: 530px;
-  }
   .board-label {
     font-size: 8px;
   }
@@ -442,13 +431,6 @@
   }
   .board-toolbar > div {
     flex-wrap: wrap;
-  }
-  .board-canvas {
-    min-height: 350px;
-  }
-  .board-art {
-    width: 100%;
-    min-width: 420px;
   }
   .board-stage-footer {
     flex-direction: column;
