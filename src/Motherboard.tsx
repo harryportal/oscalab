@@ -528,7 +528,7 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
       <PageHeader
         eyebrow="Hardware"
         title="Motherboard Explorer"
-        description="Select a component to see what it does and how the operating system interacts with it. Selecting the CPU opens the CPU Architecture Explorer."
+        description="Select a component to see its role. The CPU opens the Architecture Explorer."
         fidelity={["illustrative"]}
       />
       <div className="board-workspace">

@@ -726,7 +726,7 @@ export default function DeepCpu({
           <PageHeader
             eyebrow="CPU Architecture"
             title="CPU Deep Dive"
-            description="Guided scenarios on an illustrative CPU die. Select any component to learn what it does and watch the active data path illuminate as each event executes."
+            description="Guided scenarios on an illustrative die. Select a component to see what it does."
             fidelity={["illustrative"]}
           />
           <div className="dc-stats">

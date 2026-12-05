@@ -15,7 +15,7 @@ export function Concepts({ go }: { go: Go }) {
       <PageHeader
         eyebrow="Learning"
         title="OSTEP concepts"
-        description="The concept map of Operating Systems: Three Easy Pieces, plus the hardware topics OS Lab adds. Concepts without an experiment are marked as planned."
+        description="OSTEP concepts plus hardware topics. Concepts without an experiment are marked planned."
         fidelity={["reference"]}
       />
       <div className="concept-grid">
@@ -155,7 +155,7 @@ export function Exercises({ go }: { go: Go }) {
       <PageHeader
         eyebrow="Learning"
         title="Exercises"
-        description="Open-ended exercises from every lesson. Mark them done when you are satisfied with your answer; progress is stored in this browser only."
+        description="Exercises from every lesson. Progress is stored in this browser."
         actions={
           <span className="tb-readout">
             {done} / {total} marked done

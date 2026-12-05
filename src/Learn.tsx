@@ -133,7 +133,7 @@ export default function Learn({
             </label>
           ))}
           <p className="dim" style={{ fontSize: 11 }}>
-            Ticks are your own record; OS Lab does not check them automatically.
+            Ticks are not checked.
           </p>
         </section>
         <section className="lesson-box">

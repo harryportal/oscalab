@@ -29,7 +29,7 @@ function UnifiedPage({ go }: { go: Go }) {
       <PageHeader
         eyebrow="CPU Architecture"
         title="Unified Execution"
-        description="Your most recent compiled trace, replayed through a simulated multicore with reorder buffers, a cache hierarchy and a time-slice scheduler."
+        description="Your latest trace on a simulated multicore with ROB, caches and a scheduler."
         fidelity={["emulated", "simulated"]}
         actions={
           compiled && (
@@ -43,11 +43,11 @@ function UnifiedPage({ go }: { go: Go }) {
         <UnifiedCpu trace={compiled.trace} />
       ) : (
         <Unavailable title="No compiled trace yet">
-          Unified Execution replays a real instruction trace. Compile a program in{" "}
+          Compile in{" "}
           <button className="link-button" onClick={() => go("codecpu")}>
             C++ to CPU
           </button>{" "}
-          first; the trace is shared with this page.
+          first.
         </Unavailable>
       )}
     </>

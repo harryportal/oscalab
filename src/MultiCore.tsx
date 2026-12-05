@@ -65,7 +65,7 @@ export default function MultiCore() {
       <PageHeader
         eyebrow="Memory & Concurrency"
         title="Multicore & Scheduling"
-        description="All cores advance on every simulated clock tick. Follow in-flight instructions, run-queue dispatch, quantum preemption and a coherent shared cache line. Select a core to inspect it."
+        description="Every core advances each tick. Select a core to inspect it."
         fidelity={["simulated"]}
       />
       <div className="mc-toolbar">

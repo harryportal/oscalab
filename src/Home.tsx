@@ -18,22 +18,7 @@ import type { PageId } from "./ui-logic";
 
 type Go = (id: PageId, param?: string) => void;
 
-const FEATURED: { id: PageId; blurb: string }[] = [
-  {
-    id: "codecpu",
-    blurb:
-      "Compile C++ with Clang, then step the real instructions with registers, stack memory and a linked pipeline view.",
-  },
-  {
-    id: "ooo",
-    blurb: "Rename, issue and retire micro-ops cycle by cycle; select any µop to see its dependencies.",
-  },
-  { id: "vm", blurb: "Decompose x86-64 addresses, walk four page-table levels and watch the TLB fill." },
-  {
-    id: "coherence",
-    blurb: "Drive MESI transitions across private caches and inspect every bus transaction.",
-  },
-];
+const FEATURED: PageId[] = ["codecpu", "ooo", "vm", "coherence"];
 
 export function Home({ go }: { go: Go }) {
   const recent = useRecent().filter((p) => p !== "home");
@@ -45,12 +30,11 @@ export function Home({ go }: { go: Go }) {
     <>
       <section className="home-hero">
         <div className="home-hero-text">
-          <div className="eyebrow">OS LAB STUDIO</div>
-          <h1>A workbench for operating systems and CPU architecture.</h1>
+          <div className="eyebrow">OS Lab Studio</div>
+          <h1>Operating systems and CPU architecture, step by step.</h1>
           <p>
-            Compile real C++ and follow it through registers, memory and an out-of-order pipeline. Explore
-            schedulers, page tables and cache coherence in deterministic simulators. Every view states whether
-            its data is real, emulated or simulated.
+            Compile C++ and trace it through registers, memory and the pipeline. Every view is labelled real,
+            emulated or simulated.
           </p>
           <div className="lab-actions" style={{ marginTop: 18 }}>
             <button className="tb-btn primary" onClick={() => go("codecpu")}>
@@ -69,7 +53,7 @@ export function Home({ go }: { go: Go }) {
             </span>
             {backend.status === "offline" && (
               <span>
-                Start it with <code>./start.sh</code> to compile C++.
+                Run <code>./start.sh</code> to compile C++.
               </span>
             )}
           </div>
@@ -93,14 +77,14 @@ export function Home({ go }: { go: Go }) {
         </button>
       </div>
       <div className="card-grid">
-        {FEATURED.map(({ id, blurb }) => {
+        {FEATURED.map((id) => {
           const p = pageInfo(id);
           return (
             <button key={id} className="card" onClick={() => go(id)}>
               <span className="card-head">
                 <p.icon size={16} /> {p.title}
               </span>
-              <p>{blurb}</p>
+              <p>{p.description}</p>
               <FidelityBadges items={p.fidelity} />
             </button>
           );
@@ -140,10 +124,9 @@ export function Home({ go }: { go: Go }) {
         <div>
           <div className="section-title">
             <h2>Recently used</h2>
-            <span>Stored in this browser</span>
           </div>
           <div className="list-panel">
-            {recent.length === 0 && <div className="nav-empty">Experiments you open will appear here.</div>}
+            {recent.length === 0 && <div className="nav-empty">Nothing opened yet.</div>}
             {recent.map((id) => {
               const p = pageInfo(id);
               return (
@@ -187,7 +170,7 @@ export function Experiments({ go }: { go: Go }) {
       <PageHeader
         eyebrow="Experiments"
         title="All experiments"
-        description="Each experiment lists its execution model. Real compilation and emulation come from the local backend; everything else is a deterministic educational simulation."
+        description="Real and emulated views use the local backend; the rest are simulations."
       />
       {GROUPS.filter((g) => g !== "Studio").map((g) => (
         <div key={g}>

@@ -56,7 +56,7 @@ export const PAGES: NavPage[] = [
   {
     id: "home",
     title: "Overview",
-    description: "Start here: featured experiments, recent work and learning progress.",
+    description: "Featured experiments, recent work and lesson progress.",
     group: "Studio",
     section: "workbench",
     icon: Home,
@@ -66,7 +66,7 @@ export const PAGES: NavPage[] = [
   {
     id: "experiments",
     title: "All experiments",
-    description: "Every experiment, grouped by topic, with its execution model.",
+    description: "Every experiment, by topic.",
     group: "Studio",
     section: "experiments",
     icon: LayoutGrid,
@@ -76,7 +76,7 @@ export const PAGES: NavPage[] = [
   {
     id: "insights",
     title: "Performance & Insights",
-    description: "Execution metrics from the simulators, clearly labelled by source.",
+    description: "Metrics from your trace and the simulators.",
     group: "Studio",
     section: "workbench",
     icon: BarChart3,
@@ -87,7 +87,7 @@ export const PAGES: NavPage[] = [
   {
     id: "codecpu",
     title: "C++ to CPU",
-    description: "Compile real C++, step through its instructions, registers, memory and pipeline.",
+    description: "Compile C++ and step through its instructions.",
     group: "CPU Architecture",
     section: "workbench",
     icon: Code2,
@@ -98,7 +98,7 @@ export const PAGES: NavPage[] = [
   {
     id: "unified",
     title: "Unified Execution",
-    description: "Replay your compiled trace through a simulated multicore with ROB and caches.",
+    description: "Replay your trace on a simulated multicore.",
     group: "CPU Architecture",
     section: "workbench",
     icon: Workflow,
@@ -109,7 +109,7 @@ export const PAGES: NavPage[] = [
   {
     id: "ooo",
     title: "Out-of-Order CPU",
-    description: "Register renaming, reservation, issue and in-order retirement, cycle by cycle.",
+    description: "Renaming, issue and retirement, cycle by cycle.",
     group: "CPU Architecture",
     section: "experiments",
     icon: Shuffle,
@@ -120,7 +120,7 @@ export const PAGES: NavPage[] = [
   {
     id: "branch",
     title: "Branch Prediction",
-    description: "A 2-bit saturating predictor against an outcome sequence you control.",
+    description: "A 2-bit predictor on outcomes you choose.",
     group: "CPU Architecture",
     section: "experiments",
     icon: GitFork,
@@ -131,7 +131,7 @@ export const PAGES: NavPage[] = [
   {
     id: "cpu",
     title: "CPU Deep Dive",
-    description: "Guided pipeline scenarios on an illustrative CPU die: loads, misses, branches, interrupts.",
+    description: "Guided pipeline scenarios on an illustrative die.",
     group: "CPU Architecture",
     section: "experiments",
     icon: BrainCircuit,
@@ -142,7 +142,7 @@ export const PAGES: NavPage[] = [
   {
     id: "coherence",
     title: "Cache Coherence",
-    description: "MESI states, bus transactions and invalidations across private L1 caches.",
+    description: "MESI states and bus traffic across L1 caches.",
     group: "Memory & Concurrency",
     section: "experiments",
     icon: Network,
@@ -153,7 +153,7 @@ export const PAGES: NavPage[] = [
   {
     id: "multicore",
     title: "Multicore & Scheduling",
-    description: "Cores, pipelines, run queue, quantum preemption and a coherent shared line.",
+    description: "Cores, run queue and preemption.",
     group: "Memory & Concurrency",
     section: "experiments",
     icon: LayoutGrid,
@@ -164,7 +164,7 @@ export const PAGES: NavPage[] = [
   {
     id: "vm",
     title: "Virtual Memory",
-    description: "x86-64 four-level page walks, the TLB and page faults, plus a simple 8-bit example.",
+    description: "Page walks, the TLB and page faults.",
     group: "Memory & Concurrency",
     section: "experiments",
     icon: MemoryStick,
@@ -175,7 +175,7 @@ export const PAGES: NavPage[] = [
   {
     id: "race",
     title: "Synchronisation",
-    description: "Two threads, one counter: watch an interleaving lose an update.",
+    description: "Two threads lose an update to one counter.",
     group: "Memory & Concurrency",
     section: "experiments",
     icon: GitBranch,
@@ -186,7 +186,7 @@ export const PAGES: NavPage[] = [
   {
     id: "scheduling",
     title: "CPU Scheduling",
-    description: "FCFS, SJF and Round Robin on one CPU with three processes.",
+    description: "FCFS, SJF and Round Robin on one CPU.",
     group: "Memory & Concurrency",
     section: "experiments",
     icon: Timer,
@@ -197,7 +197,7 @@ export const PAGES: NavPage[] = [
   {
     id: "board",
     title: "Motherboard Explorer",
-    description: "An interactive desktop board: CPU, memory, chipset, PCIe, storage and firmware.",
+    description: "CPU, memory, chipset, PCIe and storage.",
     group: "Hardware",
     section: "hardware",
     icon: CircuitBoard,
@@ -208,7 +208,7 @@ export const PAGES: NavPage[] = [
   {
     id: "explorer",
     title: "CPU Architecture Explorer",
-    description: "Pan and zoom an illustrative die: cores, functional units, caches and fabric.",
+    description: "Pan and zoom a four-core die.",
     group: "Hardware",
     section: "hardware",
     icon: Cpu,
@@ -219,7 +219,7 @@ export const PAGES: NavPage[] = [
   {
     id: "learn",
     title: "Guided Lessons",
-    description: "OSTEP-based lessons with predictions, exercises and a live experiment.",
+    description: "OSTEP lessons with predictions and exercises.",
     group: "Learning",
     section: "learn",
     icon: GraduationCap,
@@ -229,7 +229,7 @@ export const PAGES: NavPage[] = [
   {
     id: "exercises",
     title: "Exercises",
-    description: "All lesson exercises and your progress on them.",
+    description: "All lesson exercises and your progress.",
     group: "Learning",
     section: "learn",
     icon: Dumbbell,
@@ -239,7 +239,7 @@ export const PAGES: NavPage[] = [
   {
     id: "concepts",
     title: "OSTEP Concepts",
-    description: "The concept map from Operating Systems: Three Easy Pieces and where to explore each idea.",
+    description: "OSTEP concepts and where to explore them.",
     group: "Learning",
     section: "learn",
     icon: BookOpen,
@@ -249,7 +249,7 @@ export const PAGES: NavPage[] = [
   {
     id: "reference",
     title: "Reference",
-    description: "Glossary, execution models and what each simulator does and does not model.",
+    description: "Glossary, execution models and shortcuts.",
     group: "Learning",
     section: "reference",
     icon: Library,

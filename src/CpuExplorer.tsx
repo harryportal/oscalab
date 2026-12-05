@@ -498,10 +498,7 @@ export default function CpuExplorer({ go }: { go: Go }) {
                       </ol>
                     </>
                   ) : (
-                    <Unavailable title="No path selected">
-                      Choose an execution path in the toolbar to highlight the conceptual data flow on core{" "}
-                      {core}.
-                    </Unavailable>
+                    <Unavailable title="No path selected">Choose an execution path in the toolbar.</Unavailable>
                   )}
                 </section>
                 <section className="insp-section">

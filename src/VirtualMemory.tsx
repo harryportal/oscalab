@@ -155,10 +155,7 @@ export default function VirtualMemory() {
   const walkPanel = (
     <Dock title="Translation" meta={current ? `access ${pos} of ${max}` : "step to translate"}>
       {!current || !t ? (
-        <Unavailable title="Nothing translated yet">
-          Press Run or → to translate the accesses in order. Each one consults the TLB first and walks the
-          page tables on a miss.
-        </Unavailable>
+        <Unavailable title="Nothing translated yet">Press Run or → to translate each access.</Unavailable>
       ) : (
         <>
           <BitField va={t.va} />

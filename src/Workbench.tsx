@@ -259,9 +259,7 @@ export default function Workbench() {
           <AssemblyTable rows={assembly} current={frame?.rip} related={relatedRips} onSelect={selectAddress} />
         ) : (
           <div className="dock-body">
-            <Unavailable title="No assembly yet">
-              Compile to see Clang's real machine code with bytes and source lines.
-            </Unavailable>
+            <Unavailable title="No assembly yet">Compile to see the machine code.</Unavailable>
           </div>
         )
       ) : left === "diag" ? (
@@ -360,9 +358,7 @@ export default function Workbench() {
       onTab={setRight}
     >
       {!frame ? (
-        <Unavailable title="Nothing selected">
-          Compile, then step or click any instruction to inspect it.
-        </Unavailable>
+        <Unavailable title="Nothing selected">Compile, then step or click an instruction.</Unavailable>
       ) : right === "inspect" ? (
         <>
           <section className="insp-section">
@@ -437,9 +433,8 @@ export default function Workbench() {
           </section>
           <section className="insp-section">
             <h4>Physical registers</h4>
-            <Unavailable title="Not modelled for real traces">
-              The trace contains architectural registers only. Renaming to physical registers is shown in the
-              Out-of-Order CPU experiment.
+            <Unavailable title="Not in real traces">
+              Traces record architectural registers only. See Out-of-Order CPU for renaming.
             </Unavailable>
           </section>
         </>
@@ -554,13 +549,10 @@ function EmptyWorkbench({
     <div className="wb-empty">
       <Cpu size={28} />
       <h3>{busy ? "Compiling and tracing…" : "Compile to start"}</h3>
-      <p>
-        Clang compiles the source on the left; the backend then executes the real machine code one instruction
-        at a time and records registers and stack memory. Every view here is driven by that trace.
-      </p>
+      <p>Clang compiles the source; the backend records registers and stack memory at every instruction.</p>
       {backend === "offline" ? (
         <Unavailable title="Backend offline">
-          Start it with <code>./start.sh</code> (or <code>python3 backend/server.py</code>).
+          Run <code>./start.sh</code>.
         </Unavailable>
       ) : (
         <button className="tb-btn" onClick={onCompile} disabled={busy}>
@@ -734,10 +726,7 @@ function DependencyView({
   const width = 18 + Math.min(lanes.reduce((m, l) => Math.max(m, l), 0) + 1, 14) * 10;
   return (
     <div className="deps">
-      <p className="dim deps-note">
-        Read-after-write register dependencies derived from the captured trace. Memory dependencies are not
-        drawn.
-      </p>
+      <p className="dim deps-note">Register read-after-write dependencies. Memory dependencies are not shown.</p>
       <div className="deps-body" style={{ height: rows.length * ROW }}>
         <svg width={width} height={rows.length * ROW} className="deps-svg" aria-hidden="true">
           {edges.map((e, k) => {
@@ -792,10 +781,7 @@ function MemoryView({
   const shown = view === "after" && next?.memory ? next.memory : frame.memory;
   if (!shown)
     return (
-      <Unavailable title="No memory snapshot">
-        This backend did not capture stack memory for this step. Restart it with the current version to enable
-        the memory inspector.
-      </Unavailable>
+      <Unavailable title="No memory snapshot">Restart the backend to capture stack memory.</Unavailable>
     );
   const base = Number.parseInt(shown.base, 16);
   const bytes = shown.bytes.match(/../g) ?? [];
@@ -932,9 +918,6 @@ function Statistics({
             <dd key={k + "d"}>{v}</dd>,
           ])}
         </dl>
-        <p className="dim" style={{ marginTop: 8, fontSize: 11, lineHeight: 1.5 }}>
-          Cache levels come from the educational unified model, not hardware counters.
-        </p>
       </section>
     </>
   );
@@ -1006,10 +989,7 @@ function EventStream({
       </div>
       <div className="ev-list" ref={list} style={{ position: "relative" }}>
         {!events.length && (
-          <div className="dock-body dim">
-            Events appear after compiling. Each is a stage of a real instruction projected onto the
-            illustrative pipeline.
-          </div>
+          <div className="dock-body dim">Events appear after compiling.</div>
         )}
         {visible.map(({ e, i }) => (
           <button

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { BarChart3, Code2, Cpu, GitFork, LayoutGrid, Shuffle } from "lucide-react";
+import { Code2, LayoutGrid, Shuffle } from "lucide-react";
 import { analyzeInstruction } from "./trace-to-cpu";
 import { DEFAULT_PROGRAM, simulate as simulateOoo, units } from "./ooo-engine";
 import { simulateBranches } from "./cpu-systems-engine";
@@ -113,11 +113,11 @@ function CompiledInsights({ go }: { go: Go }) {
   if (!compiled || !data)
     return (
       <Unavailable title="No compiled program yet">
-        These metrics come from your latest compilation. Open{" "}
+        Compile in{" "}
         <button className="link-button" onClick={() => go("codecpu")}>
           C++ to CPU
         </button>{" "}
-        and compile; the trace is shared with this page.
+        first.
       </Unavailable>
     );
   return (
@@ -142,9 +142,7 @@ function CompiledInsights({ go }: { go: Go }) {
           />
         </div>
         <BarChart data={Object.entries(data.mix).map(([label, value]) => ({ label, value }))} />
-        <p className="insight-note">
-          Counted from the real instruction trace ({compiled.backend ?? "local backend"}).
-        </p>
+        <p className="insight-note">Source: {compiled.backend ?? "local backend"}.</p>
       </section>
       <section className="insight-card">
         <header>
@@ -171,10 +169,7 @@ function CompiledInsights({ go }: { go: Go }) {
           }))}
           unit="cycles"
         />
-        <p className="insight-note">
-          The unified educational model replays {replicas} independent cop{replicas > 1 ? "ies" : "y"} of the
-          trace. Extra cores only help when there are more replicas to run. Not hardware cycles.
-        </p>
+        <p className="insight-note">Extra cores only help when there are more replicas to run.</p>
       </section>
       <section className="insight-card">
         <header>
@@ -189,10 +184,7 @@ function CompiledInsights({ go }: { go: Go }) {
           <Metric label="DRAM requests" value={data.base.final.dramRequests} />
           <Metric label="Unresolved addresses" value={data.unknown} hint="not modelled" />
         </div>
-        <p className="insight-note">
-          Levels are where the model found each inferred line (cold misses go to DRAM). Real hit rates require
-          hardware counters.
-        </p>
+        <p className="insight-note">Level where the model found each line; cold misses go to DRAM.</p>
       </section>
       <section className="insight-card">
         <header>
@@ -207,10 +199,7 @@ function CompiledInsights({ go }: { go: Go }) {
           }))}
           unit="retired"
         />
-        <p className="insight-note">
-          With {replicas} replica{replicas > 1 ? "s" : ""}, idle cores retire nothing; raise the replica count
-          to load them.
-        </p>
+        <p className="insight-note">Idle cores retire nothing; add replicas to load them.</p>
       </section>
     </div>
   );
@@ -246,8 +235,7 @@ function OooInsights() {
           unit="cycles"
         />
         <p className="insight-note">
-          Default 7-µop program, ROB 8. Widths 3 and 4 finish in the same number of cycles: beyond that the
-          dependency chain (MUL → ADD → ADD) and unit latencies limit speed-up, not the front end.
+          Default program, ROB 8. Past width 3, the MUL → ADD → ADD chain limits speed-up.
         </p>
       </section>
       <section className="insight-card">
@@ -263,7 +251,7 @@ function OooInsights() {
           max={100}
           format={(v) => `${v}%`}
         />
-        <p className="insight-note">Busy cycles from issue to completion divided by total cycles.</p>
+        <p className="insight-note">Busy cycles ÷ total cycles.</p>
       </section>
     </div>
   );
@@ -296,8 +284,7 @@ function BranchInsights() {
       </header>
       <BarChart data={rows} max={100} format={(v) => `${v}%`} />
       <p className="insight-note">
-        Starting from Weak not taken. Alternating patterns defeat a single 2-bit counter; real predictors use
-        history to catch them.
+        Starts weakly not taken. Alternating patterns defeat a single 2-bit counter.
       </p>
     </section>
   );
@@ -334,10 +321,7 @@ function MulticoreInsights() {
         data={rows.map((r) => ({ label: r.label, value: r.cycles, note: `${r.coherence} coherence msgs` }))}
         unit="cycles"
       />
-      <p className="insight-note">
-        Six threads sharing one cache line, quantum 5. More cores finish sooner but generate more coherence
-        transactions on the shared line.
-      </p>
+      <p className="insight-note">Six threads, one shared line, quantum 5.</p>
     </section>
   );
 }
@@ -349,7 +333,7 @@ export default function Insights({ go }: { go: Go }) {
       <PageHeader
         eyebrow="Workbench"
         title="Performance & Insights"
-        description="Metrics from OS Lab's execution sources. Counts from the real trace are labelled Emulated; cycles, IPC, cache levels and predictor accuracy come from educational simulators and are never hardware measurements."
+        description="Trace counts are emulated; cycles, IPC and cache levels are simulated."
         fidelity={["emulated", "simulated"]}
       />
       <div className="tabs" role="tablist" style={{ marginBottom: 16 }}>
@@ -378,15 +362,10 @@ export default function Insights({ go }: { go: Go }) {
       </div>
       <div className="insight-grid">
         <Unavailable title="Hardware performance counters">
-          Real cycle counts, cache misses and branch mispredictions need PMU access (e.g. Linux perf). The
-          macOS backend emulates instructions in Unicorn, which has no timing, so OS Lab does not report them.
+          Needs PMU access (e.g. Linux perf). Unicorn emulation has no timing.
         </Unavailable>
-        <Unavailable title="Power and frequency">Not measured or modelled by any OS Lab engine.</Unavailable>
+        <Unavailable title="Power and frequency">Not modelled.</Unavailable>
       </div>
-      <p className="insight-note" style={{ marginTop: 16 }}>
-        <BarChart3 size={12} /> <Cpu size={12} /> <GitFork size={12} /> Open any experiment to explore these
-        numbers interactively.
-      </p>
     </>
   );
 }

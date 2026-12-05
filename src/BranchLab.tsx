@@ -92,8 +92,7 @@ export default function BranchLab() {
         </select>
       </label>
       <p className="dim" style={{ fontSize: 11, lineHeight: 1.6, marginTop: 12 }}>
-        One 2-bit saturating counter for a single branch. Modern predictors use many counters indexed by
-        address and global history, plus target buffers; none of that is modelled.
+        One 2-bit counter for one branch. History and target buffers are not modelled.
       </p>
     </Dock>
   );

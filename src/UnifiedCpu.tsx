@@ -138,17 +138,10 @@ export default function UnifiedCpu({ trace, keyboard = true }: { trace: TraceFra
       </Panel>
       <ModelNotes title="What is real and what is simulated?">
         <p>
-          Instruction bytes and architectural registers come from Clang + Unicorn/ptrace. ROB state,
-          dependencies, cycle timings, cache hits and core placement are <strong>simulated</strong>.
+          Real: instruction bytes and architectural registers. <strong>Simulated</strong>: ROB, timing, caches
+          and core placement.
         </p>
-        <p>
-          Additional replicas replay independent copies of the captured trace; they are not native threads. A
-          simplified time-slice scheduler switches only after draining a core's in-flight instructions.
-        </p>
-        <p>
-          Memory references are inferred only when simple bracketed addressing can be resolved from the trace;
-          other accesses are shown as unknown and not counted. No hardware performance counters are used.
-        </p>
+        <p>Replicas are copies of the trace, not threads. Unresolved memory addresses are shown as unknown.</p>
       </ModelNotes>
     </div>
   );

@@ -261,7 +261,7 @@ export default function OooWorkspace() {
               <span className="dim">No loads in flight.</span>
             )}
             <p className="dim" style={{ fontSize: 11, marginTop: 6 }}>
-              The teaching ISA has no stores, so there is no store queue or memory disambiguation to model.
+              No stores in this ISA, so no store queue.
             </p>
           </section>
         </>
@@ -647,10 +647,7 @@ function ReservationStations({
           </section>
         );
       })}
-      <p className="dim rs-note">
-        The engine issues at most one µop per unit class per cycle and up to the dispatch width overall.
-        Waiting µops are those dispatched but not yet issued.
-      </p>
+      <p className="dim rs-note">One µop per unit class per cycle, up to the dispatch width.</p>
     </div>
   );
 }
@@ -749,10 +746,7 @@ function OooDependencies({
   const byPhys = new Map(final.entries.map((e) => [e.physical, e]));
   return (
     <div className="dock-body">
-      <p className="dim deps-note">
-        True (read-after-write) dependencies after renaming. Each arrow is a physical register a µop waits
-        for.
-      </p>
+      <p className="dim deps-note">Read-after-write dependencies after renaming.</p>
       <div className="dep-cards">
         {final.entries.map((e) => {
           const from = e.deps.map((d) => byPhys.get(d)).filter((x): x is Entry => !!x);

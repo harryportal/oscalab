@@ -63,7 +63,7 @@ function Scheduling() {
           </>
         }
         title="CPU Scheduling"
-        description="One CPU. Three processes. Who gets to run, and for how long?"
+        description="Three processes share one CPU."
         status={{ label: "LIVE SIMULATION", tone: "live" }}
       />
       <div className="lab-layout">
@@ -271,7 +271,7 @@ function Race() {
           </>
         }
         title="Race Conditions"
-        description="Two threads. One shared counter. A surprising result."
+        description="Two threads increment one shared counter."
         status={{ label: "LIVE SIMULATION", tone: "live" }}
       />
       <div className="lab-layout">
@@ -383,7 +383,7 @@ function Memory() {
           </>
         }
         title="Address Translation"
-        description="How does a virtual address find its way into physical RAM?"
+        description="Translate an 8-bit virtual address to a physical one."
         status={{ label: "LIVE SIMULATION", tone: "live" }}
       />
       <div className="lab-layout">
