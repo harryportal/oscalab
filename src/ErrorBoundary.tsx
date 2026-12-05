@@ -31,7 +31,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
           </span>
         </div>
         <p className="aside-copy">
-          This panel hit an unexpected error while simulating or rendering the trace. The rest of the lab is
+          This panel hit an unexpected error while simulating or rendering. The rest of OS Lab Studio is
           unaffected.
         </p>
         <pre style={{ color: "#ff9f9f", whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: 0 }}>
