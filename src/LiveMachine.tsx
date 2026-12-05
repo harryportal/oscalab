@@ -207,26 +207,23 @@ export default function LiveMachine() {
       <div className="machine-top">
         <div>
           <div className="machine-kicker">
-            <Activity size={14} /> LIVE SYSTEM TRACE / DETERMINISTIC TEACHING MODEL
+            <Activity size={14} /> System trace · illustrative
           </div>
-          <h2>Watch the machine execute.</h2>
-          <p>
-            Step through CPU execution, cache misses, DRAM reads, device interrupts, and a thread context
-            switch. The highlighted routes show conceptual data flow, not literal PCB traces.
-          </p>
+          <h2>Watch the machine execute</h2>
+          <p>CPU execution, cache misses, DRAM reads, a device interrupt and a context switch.</p>
         </div>
         <div className="machine-status">
           <span className={playing ? "machine-led running" : "machine-led"} />
-          {playing ? "RUNNING" : "PAUSED"}{" "}
+          {playing ? "Running" : "Paused"}{" "}
           <small>
-            EVENT {index + 1} / {events.length}
+            Event {index + 1} / {events.length}
           </small>
         </div>
       </div>
       <div className="machine-layout">
         <div className="machine-visual">
           <div className="machine-visual-top">
-            <span>HARDWARE ACTIVITY MAP</span>
+            <span>Hardware activity</span>
             <label>
               <input type="checkbox" checked={paths} onChange={(e) => setPaths(e.target.checked)} /> Show
               routes
@@ -240,26 +237,26 @@ export default function LiveMachine() {
           >
             <defs>
               <pattern id="machine-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                <path d="M24 0H0V24" fill="none" stroke="#35524b" strokeWidth=".5" />
+                <path d="M24 0H0V24" fill="none" stroke="#2c2c2c" strokeWidth=".5" />
               </pattern>
               <linearGradient id="machine-cpu" x1="0" x2="1" y1="0" y2="1">
-                <stop stopColor="#6c8582" />
-                <stop offset="1" stopColor="#253c40" />
+                <stop stopColor="#3a3a3a" />
+                <stop offset="1" stopColor="#232323" />
               </linearGradient>
             </defs>
-            <rect width="780" height="440" rx="10" fill="#0c1a1b" />
+            <rect width="780" height="440" rx="4" fill="#101010" />
             <rect width="780" height="440" fill="url(#machine-grid)" opacity=".8" />
             <rect
               x="32"
               y="30"
               width="715"
               height="377"
-              rx="17"
-              fill="#142b28"
-              stroke="#4e7b68"
-              strokeWidth="3"
+              rx="6"
+              fill="#1a1a1a"
+              stroke="#414141"
+              strokeWidth="2"
             />
-            <g opacity=".35" stroke="#5eaa87" fill="none">
+            <g opacity=".35" stroke="#5a5a5a" fill="none">
               {Array.from({ length: 17 }, (_, i) => (
                 <path key={i} d={`M${50 + i * 39} 45 v${30 + (i % 4) * 11} h${20 + (i % 3) * 13}`} />
               ))}
@@ -270,35 +267,35 @@ export default function LiveMachine() {
                 y="77"
                 width="315"
                 height="242"
-                rx="13"
-                fill="#0d1a1d"
-                stroke="#9caaa3"
-                strokeWidth="7"
+                rx="6"
+                fill="#141414"
+                stroke="#5a5a5a"
+                strokeWidth="4"
               />
               <rect
                 x="102"
                 y="94"
                 width="281"
                 height="208"
-                rx="8"
+                rx="4"
                 fill="url(#machine-cpu)"
-                stroke="#cadbd0"
-                strokeWidth="2"
+                stroke="#8c8c8c"
+                strokeWidth="1.5"
               />
-              <text x="242" y="120" textAnchor="middle" fill="#e7f8ee" fontSize="14" fontWeight="700">
-                CPU PACKAGE
+              <text x="242" y="120" textAnchor="middle" fill="#f2f2f2" fontSize="14" fontWeight="600">
+                CPU package
               </text>
-              <text x="242" y="138" textAnchor="middle" fill="#c0d2ce" fontSize="10">
-                ONE PHYSICAL CORE · TWO THREADS
+              <text x="242" y="138" textAnchor="middle" fill="#a5a5a5" fontSize="10">
+                One core · two threads
               </text>
               <rect
                 x="125"
                 y="157"
                 width="114"
                 height="79"
-                rx="7"
-                fill={event.thread === "T1" ? "#214e6c" : "#25383e"}
-                stroke={event.thread === "T1" ? "#78bfff" : "#617e7e"}
+                rx="3"
+                fill={event.thread === "T1" ? "#0b2f5c" : "#262626"}
+                stroke={event.thread === "T1" ? "#2b8eff" : "#5a5a5a"}
                 strokeWidth="2"
               />
               <rect
@@ -306,26 +303,26 @@ export default function LiveMachine() {
                 y="157"
                 width="114"
                 height="79"
-                rx="7"
-                fill={event.thread === "T2" ? "#1c5947" : "#25383e"}
-                stroke={event.thread === "T2" ? "#65f3b4" : "#617e7e"}
+                rx="3"
+                fill={event.thread === "T2" ? "#0b2f5c" : "#262626"}
+                stroke={event.thread === "T2" ? "#2b8eff" : "#5a5a5a"}
                 strokeWidth="2"
               />
-              <text x="182" y="188" textAnchor="middle" fill="#e5f2f6" fontSize="17" fontWeight="700">
+              <text x="182" y="188" textAnchor="middle" fill="#f2f2f2" fontSize="17" fontWeight="600">
                 T1
               </text>
-              <text x="182" y="207" textAnchor="middle" fill="#c3d6dc" fontSize="10">
-                {event.thread === "T1" ? "EXECUTING" : "SAVED / READY"}
+              <text x="182" y="207" textAnchor="middle" fill="#a5a5a5" fontSize="10">
+                {event.thread === "T1" ? "Executing" : "Saved / ready"}
               </text>
-              <text x="308" y="188" textAnchor="middle" fill="#e5f2f6" fontSize="17" fontWeight="700">
+              <text x="308" y="188" textAnchor="middle" fill="#f2f2f2" fontSize="17" fontWeight="600">
                 T2
               </text>
-              <text x="308" y="207" textAnchor="middle" fill="#c3d6dc" fontSize="10">
-                {event.thread === "T2" ? "EXECUTING" : "READY / SAVED"}
+              <text x="308" y="207" textAnchor="middle" fill="#a5a5a5" fontSize="10">
+                {event.thread === "T2" ? "Executing" : "Ready / saved"}
               </text>
-              <rect x="125" y="249" width="240" height="37" rx="5" fill="#172b31" stroke="#6d9294" />
-              <text x="245" y="272" textAnchor="middle" fill="#a5e3e7" fontSize="12">
-                L1 / L2 / LLC CACHE
+              <rect x="125" y="249" width="240" height="37" rx="3" fill="#1e1e1e" stroke="#5a5a5a" />
+              <text x="245" y="272" textAnchor="middle" fill="#d0d0d0" fontSize="12">
+                L1 / L2 / LLC cache
               </text>
             </g>
             <g>
@@ -334,10 +331,10 @@ export default function LiveMachine() {
                 y="72"
                 width="215"
                 height="137"
-                rx="8"
-                fill="#101e22"
-                stroke="#819b8c"
-                strokeWidth="3"
+                rx="4"
+                fill="#181818"
+                stroke="#5a5a5a"
+                strokeWidth="2"
               />
               {[0, 1, 2, 3].map((i) => (
                 <g key={i}>
@@ -346,17 +343,17 @@ export default function LiveMachine() {
                     y="87"
                     width="33"
                     height="107"
-                    rx="3"
-                    fill="#1c3534"
-                    stroke="#6caa88"
+                    rx="2"
+                    fill="#262626"
+                    stroke="#5a5a5a"
                   />
-                  <rect x={505 + i * 48} y="97" width="23" height="16" fill="#0b1819" />
-                  <rect x={505 + i * 48} y="123" width="23" height="16" fill="#0b1819" />
-                  <rect x={505 + i * 48} y="149" width="23" height="16" fill="#0b1819" />
+                  <rect x={505 + i * 48} y="97" width="23" height="16" fill="#121212" />
+                  <rect x={505 + i * 48} y="123" width="23" height="16" fill="#121212" />
+                  <rect x={505 + i * 48} y="149" width="23" height="16" fill="#121212" />
                 </g>
               ))}
-              <text x="589" y="224" textAnchor="middle" fill="#b2dfc4" fontSize="13">
-                DDR MEMORY
+              <text x="589" y="224" textAnchor="middle" fill="#d0d0d0" fontSize="13">
+                DDR memory
               </text>
             </g>
             <g>
@@ -365,15 +362,15 @@ export default function LiveMachine() {
                 y="275"
                 width="214"
                 height="76"
-                rx="7"
-                fill="#1b3130"
-                stroke="#80a18e"
-                strokeWidth="3"
+                rx="4"
+                fill="#1e1e1e"
+                stroke="#5a5a5a"
+                strokeWidth="2"
               />
-              <rect x="491" y="287" width="51" height="49" fill="#0d191b" />
-              <rect x="551" y="287" width="51" height="49" fill="#0d191b" />
-              <rect x="611" y="287" width="51" height="49" fill="#0d191b" />
-              <text x="587" y="371" textAnchor="middle" fill="#b2dfc4" fontSize="13">
+              <rect x="491" y="287" width="51" height="49" fill="#121212" />
+              <rect x="551" y="287" width="51" height="49" fill="#121212" />
+              <rect x="611" y="287" width="51" height="49" fill="#121212" />
+              <text x="587" y="371" textAnchor="middle" fill="#d0d0d0" fontSize="13">
                 NVMe SSD / PCIe
               </text>
             </g>
@@ -399,7 +396,7 @@ export default function LiveMachine() {
               </g>
             )}
             {paths && (event.path === "ram" || event.path === "storage" || event.path === "interrupt") && (
-              <circle r="7" fill={event.path === "interrupt" ? "#f7c878" : "#7df6c3"}>
+              <circle r="6" fill={event.path === "interrupt" ? "#d9b44a" : "#2b8eff"}>
                 <animateMotion
                   dur="1.5s"
                   repeatCount="indefinite"
@@ -413,8 +410,8 @@ export default function LiveMachine() {
                 />
               </circle>
             )}
-            <text x="390" y="425" textAnchor="middle" fill="#83a99b" fontSize="11">
-              SIMPLIFIED LOGICAL ROUTES · NOT PHYSICAL BUS WIRING
+            <text x="390" y="425" textAnchor="middle" fill="#8c8c8c" fontSize="11">
+              Logical routes, not physical wiring
             </text>
           </svg>
           <div className="machine-controls">
@@ -452,41 +449,41 @@ export default function LiveMachine() {
             onChange={(e) => go(Number(e.target.value))}
           />
           <div className="machine-ticks">
-            <span>START</span>
-            <span>CPU + CACHE</span>
-            <span>I/O INTERRUPT</span>
-            <span>CONTEXT SWITCH</span>
+            <span>Start</span>
+            <span>CPU + cache</span>
+            <span>I/O interrupt</span>
+            <span>Context switch</span>
           </div>
         </div>
         <div className="machine-inspect">
           <div className="machine-event-label">
-            <Zap size={15} /> CURRENT EVENT <span>#{String(index + 1).padStart(2, "0")}</span>
+            <Zap size={15} /> Current event <span>#{String(index + 1).padStart(2, "0")}</span>
           </div>
           <h3>{event.title}</h3>
           <p>{event.detail}</p>
           <div className="machine-metrics">
             <div>
-              <span>RUNNING THREAD</span>
-              <strong>{event.thread} / CORE 0</strong>
+              <span>Thread</span>
+              <strong>{event.thread} / core 0</strong>
             </div>
             <div>
-              <span>CPU REGISTERS / CONTEXT</span>
+              <span>Registers / context</span>
               <strong>{event.register}</strong>
             </div>
             <div>
-              <span>CACHE</span>
+              <span>Cache</span>
               <strong>{event.cache}</strong>
             </div>
             <div>
-              <span>MEMORY</span>
+              <span>Memory</span>
               <strong>{event.memory}</strong>
             </div>
             <div>
-              <span>INTERRUPT</span>
+              <span>Interrupt</span>
               <strong>{event.irq}</strong>
             </div>
           </div>
-          <div className="machine-event-label">RECENT EVENTS</div>
+          <div className="machine-event-label">Recent events</div>
           <div className="machine-history">
             {history.map((e, i) => (
               <button key={index - i} onClick={() => go(index - i)}>
@@ -498,10 +495,7 @@ export default function LiveMachine() {
         </div>
       </div>
       <div className="machine-disclaimer">
-        <strong>Accuracy note:</strong> This is a deterministic conceptual demonstration, not an emulator or
-        real-time hardware monitor. The scenario deliberately shows an I/O completion followed by a scheduling
-        decision; interrupts do not inherently force context switches. CPU caches, memory controllers and
-        interrupt routing are largely internal to chips, not visible on the motherboard surface.
+        Illustrative, not an emulator. Interrupts do not by themselves force a context switch.
       </div>
     </section>
   );

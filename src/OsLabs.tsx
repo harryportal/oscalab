@@ -10,15 +10,16 @@ import {
   Layers,
   MemoryStick,
   Settings2,
-  Sparkles,
   Terminal,
 } from "lucide-react";
-import { LabHeader, Playback } from "./ui";
+import { Playback } from "./ui";
+import { PageHeader } from "./workspace";
 
+// Categorical series colours, muted to sit on the neutral palette.
 const processes = [
-  { id: "P1", burst: 7, color: "#6e8fff" },
-  { id: "P2", burst: 4, color: "#45d5ae" },
-  { id: "P3", burst: 5, color: "#f5b65c" },
+  { id: "P1", burst: 7, color: "#6a9fd8" },
+  { id: "P2", burst: 4, color: "#7fb89a" },
+  { id: "P3", burst: 5, color: "#c9a45c" },
 ];
 type Slot = { pid: number; remaining: number };
 function makeSchedule(algorithm: string, quantum: number): Slot[] {
@@ -56,21 +57,17 @@ function Scheduling() {
   const switches = elapsed.reduce((n, s, i) => n + (i > 0 && elapsed[i - 1].pid !== s.pid ? 1 : 0), 0);
   return (
     <>
-      <LabHeader
-        eyebrow={
-          <>
-            VIRTUALIZATION <span>/</span> CHAPTER 7
-          </>
-        }
+      <PageHeader
+        eyebrow="Virtualization · Chapter 7"
         title="CPU Scheduling"
         description="Three processes share one CPU."
-        status={{ label: "LIVE SIMULATION", tone: "live" }}
+        fidelity={["simulated"]}
       />
       <div className="lab-layout">
         <div className="main-panel">
           <div className="panel-title">
             <span>
-              <Cpu size={17} /> CPU EXECUTION
+              <Cpu size={17} /> CPU execution
             </span>
             <span className="mono dim">
               {tick} / {schedule.length} ms
@@ -79,14 +76,14 @@ function Scheduling() {
           <div className="cpu-visual">
             <div className="chip">
               <Cpu size={38} />
-              <small>CPU CORE 0</small>
+              <small>Core 0</small>
             </div>
             <div className="cpu-detail">
-              <div className="tiny">CURRENTLY {active === null ? "IDLE" : "RUNNING"}</div>
-              <strong style={{ color: active === null ? "#7b8298" : processes[active].color }}>
+              <div className="tiny">{active === null ? "Idle" : "Running"}</div>
+              <strong style={{ color: active === null ? "var(--text-muted)" : processes[active].color }}>
                 {active === null ? "—" : processes[active].id}
               </strong>
-              <span>{active === null ? "All processes completed" : "Executing process instructions"}</span>
+              <span>{active === null ? "All processes finished" : "Executing"}</span>
             </div>
             <div className="pulse-bars">
               {Array.from({ length: 13 }, (_, i) => (
@@ -101,7 +98,7 @@ function Scheduling() {
             </div>
           </div>
           <div className="section-label">
-            EXECUTION TIMELINE <span>Each cell = 1ms</span>
+            Timeline <span>1 cell = 1 ms</span>
           </div>
           <div className="timeline">
             {processes.map((p, i) => (
@@ -133,7 +130,7 @@ function Scheduling() {
           <div className="panel">
             <div className="panel-title">
               <span>
-                <Settings2 size={16} /> CONFIGURATION
+                <Settings2 size={16} /> Configuration
               </span>
             </div>
             <label className="field-label">Scheduling algorithm</label>
@@ -168,7 +165,7 @@ function Scheduling() {
               <span>6ms</span>
             </div>
             <div className="divider" />
-            <div className="field-label">PROCESS WORKLOAD</div>
+            <div className="field-label">Workload</div>
             {processes.map((p, i) => (
               <div className="process-row" key={p.id}>
                 <span className="proc-dot" style={{ background: p.color }} />
@@ -182,7 +179,7 @@ function Scheduling() {
           <div className="panel">
             <div className="panel-title">
               <span>
-                <Activity size={16} /> METRICS
+                <Activity size={16} /> Metrics
               </span>
             </div>
             <div className="metric">
@@ -197,20 +194,20 @@ function Scheduling() {
               <span>CPU utilization</span>
               <b>{tick === 0 ? "—" : "100%"}</b>
             </div>
-            <div className="footnote">*Process-to-process transitions; switch overhead is not modeled.</div>
+            <div className="footnote">*Switch overhead is not modelled.</div>
           </div>
         </div>
       </div>
       <Explainer
-        title="What's happening?"
+        title="This step"
         text={
           tick === 0
-            ? "All three processes arrive at t = 0. Step forward to watch the scheduler assign the CPU."
+            ? "All three processes arrive at t = 0."
             : tick === schedule.length
-              ? "All processes have finished. Change the algorithm or quantum and compare the execution order."
-              : `${processes[active!].id} is next to run at t = ${tick} ms. ${algorithm === "Round Robin" ? "Round Robin cycles through ready processes, giving each up to one time quantum." : algorithm === "Shortest Job First" ? "Shortest Job First selects the shortest available job." : "FCFS runs jobs in arrival order until they finish."}`
+              ? "All processes finished. Change the algorithm or quantum to compare."
+              : `${processes[active!].id} runs at t = ${tick} ms. ${algorithm === "Round Robin" ? "Round Robin gives each ready process up to one quantum." : algorithm === "Shortest Job First" ? "SJF picks the shortest available job." : "FCFS runs jobs in arrival order."}`
         }
-        takeaway="Try a 1ms quantum, then 6ms. How does the number of context switches change?"
+        takeaway="Compare a 1 ms and a 6 ms quantum. How do context switches change?"
       />
     </>
   );
@@ -264,30 +261,26 @@ function Race() {
   const state = tick ? steps[tick - 1] : null;
   return (
     <>
-      <LabHeader
-        eyebrow={
-          <>
-            CONCURRENCY <span>/</span> CHAPTER 26
-          </>
-        }
+      <PageHeader
+        eyebrow="Concurrency · Chapter 26"
         title="Race Conditions"
         description="Two threads increment one shared counter."
-        status={{ label: "LIVE SIMULATION", tone: "live" }}
+        fidelity={["illustrative"]}
       />
       <div className="lab-layout">
         <div className="main-panel">
           <div className="panel-title">
             <span>
-              <Code2 size={17} /> INSTRUCTION INTERLEAVING
+              <Code2 size={17} /> Interleaving
             </span>
-            <span className="mono dim">STEP {tick} / 6</span>
+            <span className="mono dim">Step {tick} / 6</span>
           </div>
           <div className="thread-grid">
             {[0, 1].map((i) => (
               <div className={"thread-card " + (state?.thread === i ? "thread-active" : "")} key={i}>
                 <div className="thread-top">
-                  <span className="proc-dot" style={{ background: i ? "#45d5ae" : "#6e8fff" }} /> THREAD{" "}
-                  {i + 1} {state?.thread === i && <span className="running">EXECUTING</span>}
+                  <span className="proc-dot" style={{ background: processes[i].color }} /> Thread {i + 1}{" "}
+                  {state?.thread === i && <span className="running">Executing</span>}
                 </div>
                 <div className="register">
                   r{i + 1} <strong>{state?.registers[i] ?? "—"}</strong>
@@ -297,24 +290,24 @@ function Race() {
             ))}
           </div>
           <div className="shared-box">
-            <div className="tiny">SHARED MEMORY</div>
+            <div className="tiny">Shared memory</div>
             <div>
               counter <strong>{state?.counter ?? 0}</strong>
             </div>
             <small>
-              Expected after both increments: <b>2</b>
+              Expected: <b>2</b>
             </small>
           </div>
           <div className="section-label">
-            INSTRUCTION TRACE <span>Step or press →</span>
+            Trace <span>Step or press →</span>
           </div>
           <div className="trace">
             {steps.map((s, i) => (
               <div className={"trace-line " + (i < tick ? "done" : "") + (i === tick ? " next" : "")} key={i}>
                 <span>{i < tick ? <Check size={13} /> : String(i + 1).padStart(2, "0")}</span>
-                <b style={{ color: s.thread ? "#45d5ae" : "#6e8fff" }}>T{s.thread + 1}</b>
+                <b style={{ color: processes[s.thread].color }}>T{s.thread + 1}</b>
                 <code>{s.op}</code>
-                {i === 1 && <em>CONTEXT SWITCH</em>}
+                {i === 1 && <em>context switch</em>}
               </div>
             ))}
           </div>
@@ -324,7 +317,7 @@ function Race() {
           <div className="panel">
             <div className="panel-title">
               <span>
-                <Terminal size={16} /> SOURCE CODE
+                <Terminal size={16} /> Source
               </span>
             </div>
             <pre className="code">
@@ -334,33 +327,28 @@ function Race() {
               {"\n"}counter++;
             </pre>
             <div className="divider" />
-            <p className="aside-copy">
-              The increment looks like one operation in C++, but this simplified execution model breaks it
-              into load, add, and store instructions.
-            </p>
+            <p className="aside-copy">One C++ statement becomes load, add and store.</p>
           </div>
           <div className="panel">
             <div className="panel-title">
               <span>
-                <CircleHelp size={16} /> THE PROBLEM
+                <CircleHelp size={16} /> The problem
               </span>
             </div>
             <p className="aside-copy">
-              The two threads can both read the old value before either stores a new one. Without
-              synchronization, the final value depends on the interleaving.
+              Both threads can read the old value before either stores. Without a lock, the result depends on
+              the interleaving.
             </p>
             <div className={"result " + (tick === 6 ? "bad" : "")}>
-              {tick === 6
-                ? "⚠ Lost update: actual 1, expected 2"
-                : "Execute all six steps to reveal the bug."}
+              {tick === 6 ? "Lost update: got 1, expected 2" : "Run all six steps."}
             </div>
           </div>
         </div>
       </div>
       <Explainer
-        title="What's happening?"
-        text={state?.note ?? "Both threads are ready. Each intends to increment the same shared counter."}
-        takeaway="Try explaining why a mutex around the entire read-modify-write operation prevents this race."
+        title="This step"
+        text={state?.note ?? "Both threads are ready to increment the counter."}
+        takeaway="Why does a mutex around the read-modify-write prevent this?"
       />
     </>
   );
@@ -376,27 +364,23 @@ function Memory() {
   const binary = (n: number) => n.toString(2).padStart(8, "0");
   return (
     <>
-      <LabHeader
-        eyebrow={
-          <>
-            VIRTUALIZATION <span>/</span> CHAPTERS 15–18
-          </>
-        }
+      <PageHeader
+        eyebrow="Virtualization · Chapters 15–18"
         title="Address Translation"
         description="Translate an 8-bit virtual address to a physical one."
-        status={{ label: "LIVE SIMULATION", tone: "live" }}
+        fidelity={["simulated"]}
       />
       <div className="lab-layout">
         <div className="main-panel">
           <div className="panel-title">
             <span>
-              <MemoryStick size={17} /> ADDRESS TRANSLATION
+              <MemoryStick size={17} /> Address translation
             </span>
-            <span className="mono dim">8-BIT TOY SYSTEM</span>
+            <span className="mono dim">8-bit toy system</span>
           </div>
           <div className="address-control">
             <div>
-              <span className="tiny">VIRTUAL ADDRESS</span>
+              <span className="tiny">Virtual address</span>
               <strong>{showBinary ? binary(address) : address}</strong>
             </div>
             <button onClick={() => setShowBinary((v) => !v)}>
@@ -417,21 +401,21 @@ function Memory() {
           </div>
           <div className="split-address">
             <div>
-              <span>VIRTUAL PAGE NUMBER</span>
+              <span>Virtual page number</span>
               <strong>{vpn}</strong>
               <small>Upper 2 bits</small>
             </div>
             <div>
-              <span>PAGE OFFSET</span>
+              <span>Page offset</span>
               <strong>{offset}</strong>
               <small>Lower 6 bits</small>
             </div>
           </div>
           <div className="flow-arrow">
-            <ArrowRight size={18} /> PAGE TABLE LOOKUP <ArrowRight size={18} />
+            <ArrowRight size={18} /> Page table lookup <ArrowRight size={18} />
           </div>
           <div className="section-label">
-            PAGE TABLE <span>VPN → PFN</span>
+            Page table <span>VPN → PFN</span>
           </div>
           <div className="page-table">
             {mapping.map((frame, i) => (
@@ -439,12 +423,12 @@ function Memory() {
                 <span>Virtual page {i}</span>
                 <ArrowRight size={15} />
                 <b>Physical frame {frame}</b>
-                {vpn === i && <span className="mapped">MATCH</span>}
+                {vpn === i && <span className="mapped">match</span>}
               </div>
             ))}
           </div>
           <div className="physical">
-            <div className="tiny">PHYSICAL ADDRESS</div>
+            <div className="tiny">Physical address</div>
             <strong>{showBinary ? binary(physical) : physical}</strong>
             <span>
               Frame {pfn} × 64 + offset {offset} = {physical}
@@ -455,7 +439,7 @@ function Memory() {
           <div className="panel">
             <div className="panel-title">
               <span>
-                <Settings2 size={16} /> SYSTEM CONFIGURATION
+                <Settings2 size={16} /> Configuration
               </span>
             </div>
             <div className="metric">
@@ -476,14 +460,13 @@ function Memory() {
             </div>
             <div className="divider" />
             <p className="aside-copy">
-              This is an intentionally small, fully mapped example. Real systems have much larger address
-              spaces, page-table hierarchies, TLBs, and page faults.
+              A tiny, fully mapped example. Real systems add multi-level tables, TLBs and page faults.
             </p>
           </div>
           <div className="panel">
             <div className="panel-title">
               <span>
-                <Layers size={16} /> PHYSICAL FRAMES
+                <Layers size={16} /> Physical frames
               </span>
             </div>
             {[0, 1, 2, 3].map((f) => (
@@ -497,9 +480,9 @@ function Memory() {
         </div>
       </div>
       <Explainer
-        title="What's happening?"
-        text={`Virtual address ${address} splits into page ${vpn} and offset ${offset}. The page table maps virtual page ${vpn} to physical frame ${pfn}. The offset stays the same, giving physical address ${physical}.`}
-        takeaway="Move the address across a page boundary (63 → 64). Notice how the offset resets and the physical frame changes."
+        title="This step"
+        text={`Address ${address} = page ${vpn}, offset ${offset}. Page ${vpn} maps to frame ${pfn}, so the physical address is ${physical}.`}
+        takeaway="Cross a page boundary (63 → 64). The offset resets and the frame changes."
       />
     </>
   );
@@ -507,14 +490,11 @@ function Memory() {
 function Explainer({ title, text, takeaway }: { title: string; text: string; takeaway: string }) {
   return (
     <div className="explain">
-      <div className="explain-icon">
-        <Sparkles size={19} />
-      </div>
       <div>
         <h3>{title}</h3>
         <p>{text}</p>
         <div className="challenge">
-          <b>TRY THIS</b> {takeaway}
+          <b>Try:</b> {takeaway}
         </div>
       </div>
     </div>

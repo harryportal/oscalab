@@ -32,7 +32,7 @@ export default function UnifiedCpu({ trace, keyboard = true }: { trace: TraceFra
     setters = [setCores, setThreads, setWidth, setQuantum];
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <Panel title="SIMULATED CPU / CACHE / MULTICORE" icon={<Cpu size={16} />} meta="EDUCATIONAL MODEL">
+      <Panel title="Simulated CPU, caches and cores" icon={<Cpu size={16} />} meta="Simulated">
         <div className="field-row">
           {CONFIG.map(([name, choices], i) => (
             <Field key={name} label={name}>
@@ -112,7 +112,7 @@ export default function UnifiedCpu({ trace, keyboard = true }: { trace: TraceFra
             )}
           </div>
         </Panel>
-        <Panel title="MEMORY HIERARCHY" icon={<MemoryStick size={15} />}>
+        <Panel title="Memory hierarchy" icon={<MemoryStick size={15} />}>
           <StatGrid
             items={[
               ["Core L1", `${core?.l1.length ?? 0} / 4`],
@@ -124,7 +124,7 @@ export default function UnifiedCpu({ trace, keyboard = true }: { trace: TraceFra
           />
         </Panel>
       </div>
-      <Panel title="EVENT LOG" icon={<Layers size={15} />} meta={`CYCLE ${now.cycle}`}>
+      <Panel title="Event log" icon={<Layers size={15} />} meta={`Cycle ${now.cycle}`}>
         <div className="kv-list">
           {now.events.map((e, i) => (
             <div key={i}>{e}</div>

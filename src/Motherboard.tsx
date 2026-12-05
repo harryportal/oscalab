@@ -156,9 +156,9 @@ function BoardSvg({
     >
       <defs>
         <linearGradient id="pcb" x1="0" x2="1" y1="0" y2="1">
-          <stop stopColor="#243d37" />
-          <stop offset=".52" stopColor="#152d2a" />
-          <stop offset="1" stopColor="#0b1c1e" />
+          <stop stopColor="#2a2a2a" />
+          <stop offset=".52" stopColor="#202020" />
+          <stop offset="1" stopColor="#171717" />
         </linearGradient>
         <linearGradient id="metal" x1="0" x2="1" y1="0" y2="1">
           <stop stopColor="#d4d9d3" />
@@ -175,7 +175,7 @@ function BoardSvg({
           <feDropShadow dx="0" dy="9" stdDeviation="10" floodColor="#000" floodOpacity=".6" />
         </filter>
         <pattern id="fibers" width="13" height="13" patternUnits="userSpaceOnUse">
-          <path d="M0 0H13M0 0V13" stroke="#a4e6bf" strokeWidth=".3" opacity=".13" />
+          <path d="M0 0H13M0 0V13" stroke="#ffffff" strokeWidth=".3" opacity=".06" />
         </pattern>
         <pattern id="pins" width="8" height="8" patternUnits="userSpaceOnUse">
           <circle cx="3" cy="3" r="1" fill="#b8a97a" opacity=".6" />
@@ -185,14 +185,14 @@ function BoardSvg({
         <path
           d="M72 16H744Q760 16 760 32V611Q760 628 744 628H72Q56 628 56 612V33Q56 16 72 16Z"
           fill="url(#pcb)"
-          stroke="#45695b"
+          stroke="#414141"
           strokeWidth="3"
         />
         <path
           d="M72 16H744Q760 16 760 32V611Q760 628 744 628H72Q56 628 56 612V33Q56 16 72 16Z"
           fill="url(#fibers)"
         />
-        <path d="M80 40H735V606H80Z" fill="none" stroke="#5d9478" strokeWidth="1" opacity=".24" />
+        <path d="M80 40H735V606H80Z" fill="none" stroke="#8c8c8c" strokeWidth="1" opacity=".2" />
       </g>
       {[
         [85, 43],
@@ -203,16 +203,16 @@ function BoardSvg({
         [731, 320],
       ].map(([x, y], i) => (
         <g key={i}>
-          <circle cx={x} cy={y} r="9" fill="#071012" stroke="#678576" strokeWidth="2" />
-          <circle cx={x} cy={y} r="4" fill="#334842" />
+          <circle cx={x} cy={y} r="9" fill="#101010" stroke="#5a5a5a" strokeWidth="2" />
+          <circle cx={x} cy={y} r="4" fill="#333333" />
         </g>
       ))}
-      <g fill="none" stroke="#65bd90" strokeWidth="1.1">
+      <g fill="none" stroke="#8c8c8c" strokeWidth="1.1">
         {traces.map((t, i) => (
           <path key={i} d={t.d} opacity={t.opacity} />
         ))}
       </g>
-      <g opacity=".25" fill="none" stroke="#89c7a6" strokeWidth="1">
+      <g opacity=".25" fill="none" stroke="#a5a5a5" strokeWidth="1">
         {Array.from({ length: 20 }, (_, i) => (
           <path key={i} d={`M${300 + i * 4} 115 V${130 + (i % 5) * 5} H${590 + i * 2} V${145 + i * 5}`} />
         ))}
@@ -293,10 +293,10 @@ function BoardSvg({
           CPU
         </text>
         <text x="395" y="249" fill="#304244" fontSize="9" textAnchor="middle">
-          MULTI-CORE PROCESSOR
+          Multi-core processor
         </text>
         <text x="395" y="267" fill="#34494a" fontSize="8" textAnchor="middle">
-          LGA SOCKET
+          LGA socket
         </text>
         <path d="M289 142V358M500 142V358" stroke="#e3e5d6" strokeWidth="4" />
         <rect className="hit" x="278" y="137" width="230" height="225" rx="8" />
@@ -391,7 +391,7 @@ function BoardSvg({
           PCH
         </text>
         <text x="557" y="523" fill="#819e96" fontSize="8" textAnchor="middle">
-          CHIPSET
+          Chipset
         </text>
         <rect className="hit" x="489" y="449" width="136" height="125" rx="5" />
       </g>
@@ -450,7 +450,7 @@ function BoardSvg({
       </g>
       <g fill="#b7c5ae" opacity=".65" fontSize="8" fontFamily="monospace">
         <text x="116" y="330">
-          AUDIO CODEC
+          Audio codec
         </text>
         <text x="291" y="377">
           M.2_1 / PCIe 4.0
@@ -535,7 +535,7 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
         <div className="board-stage">
           <div className="board-toolbar">
             <span>
-              <span className="online-dot" /> MOTHERBOARD · TOP VIEW
+              <span className="online-dot" /> Motherboard · top view
             </span>
             <div>
               <button className={photoreal ? "tool-active" : ""} onClick={() => setPhotoreal((v) => !v)}>
@@ -623,21 +623,21 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
               title="Zoom into the CPU and inspect live execution"
             >
               <Cpu size={20} />
-              <span>ZOOM INTO CPU</span>
+              <span>Zoom into CPU</span>
               <ArrowRight size={16} />
             </button>
           )}
           <div className="board-stage-footer">
-            <span>ILLUSTRATIVE ATX BOARD · COMPONENT PLACEMENT VARIES BY MODEL</span>
+            <span>Illustrative ATX board</span>
             <span>
-              CLICK A COMPONENT TO INSPECT <ArrowRight size={13} />
+              Click a component to inspect <ArrowRight size={13} />
             </span>
           </div>
         </div>
         <div className="board-inspector">
           <div className="inspector-heading">
             <span>
-              <Info size={15} /> COMPONENT INSPECTOR
+              <Info size={15} /> Component
             </span>
             <span>
               0{parts.findIndex((p) => p.id === selected) + 1} / 0{parts.length}
@@ -645,7 +645,7 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
           </div>
           <div className="inspector-icon">
             <Cpu size={25} />
-            <span>HARDWARE / {selected.toUpperCase()}</span>
+            <span>Hardware · {current.name}</span>
           </div>
           <h2>{current.name}</h2>
           <div className="inspector-sub">{current.sub}</div>
@@ -663,9 +663,9 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
               <Play size={16} /> Open {pageInfo(current.lab).title} <ArrowRight size={16} />
             </button>
           ) : (
-            <div className="inspector-soon">Interactive lesson coming in a later release</div>
+            <div className="inspector-soon">Lesson planned</div>
           )}
-          <div className="inspector-parts-title">SELECT ANOTHER COMPONENT</div>
+          <div className="inspector-parts-title">Other components</div>
           <div className="inspector-parts">
             {parts.map((p) => (
               <button
@@ -682,12 +682,9 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
       </div>
       <div className="bridge-entry">
         <div>
-          <span className="eyebrow">HARDWARE → EXECUTION</span>
-          <h2>Follow an instruction through the machine.</h2>
-          <p>
-            Zoom into the CPU, step through a program, and watch the corresponding components on the
-            motherboard respond.
-          </p>
+          <span className="eyebrow">Hardware → execution</span>
+          <h2>Follow an instruction through the machine</h2>
+          <p>Step a program in the CPU and see which board components respond.</p>
         </div>
         <button className="inspector-launch" onClick={() => setImmersive(true)}>
           <Cpu size={17} /> Enter connected CPU lab <ArrowRight size={16} />
@@ -703,7 +700,7 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
         >
           <div className="machine-overlay-top">
             <div>
-              <span className="eyebrow">OS LAB / CONNECTED MACHINE</span>
+              <span className="eyebrow">Connected machine</span>
               <h2>
                 Inside the machine <span>· Live execution</span>
               </h2>
@@ -715,8 +712,8 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
           <div className="machine-linked-grid">
             <div className="machine-hardware">
               <div className="machine-hardware-heading">
-                <strong>MOTHERBOARD / HARDWARE PATH</strong>
-                <span>EVENT {String(machineEvent.step).padStart(2, "0")}</span>
+                <strong>Motherboard path</strong>
+                <span>Event {String(machineEvent.step).padStart(2, "0")}</span>
               </div>
               <div className="machine-photo">
                 <img src="/motherboard-photo.png" alt="Illustrative ATX motherboard with CPU and DRAM" />
@@ -755,25 +752,22 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
               </div>
               <div className="machine-live-readout">
                 <div>
-                  <small>EXECUTING THREAD</small>
+                  <small>Thread</small>
                   <strong>{machineEvent.thread}</strong>
                 </div>
                 <div>
-                  <small>PRIVILEGE</small>
-                  <strong>{machineEvent.mode.toUpperCase()}</strong>
+                  <small>Privilege</small>
+                  <strong>{machineEvent.mode}</strong>
                 </div>
                 <div>
-                  <small>ACTIVE UNIT</small>
-                  <strong>{machineEvent.focus.toUpperCase()}</strong>
+                  <small>Active unit</small>
+                  <strong>{machineEvent.focus}</strong>
                 </div>
               </div>
               <div className="machine-event-description">
                 <strong>{machineEvent.phase}</strong>
                 <p>{machineEvent.bus}</p>
-                <small>
-                  Highlighted paths show conceptual communication, not measured electrical signals. CPU
-                  pipeline stages and timing are illustrative.
-                </small>
+                <small>Paths are conceptual; timing is illustrative.</small>
               </div>
             </div>
             <div className="machine-cpu-pane">
@@ -785,18 +779,15 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
       <div className="board-note">
         <Layers size={17} />
         <p>
-          <strong>How realistic is this?</strong> Photo view is an AI-generated illustrative motherboard
-          image; diagram view is a schematic model. Neither represents a particular product or a
-          circuit-accurate design. Components and relationships are educational; signal paths are conceptual,
-          not physical trace routing. Actual CPU scheduling and address translation happen inside the
-          processor and operating system, not visibly on the PCB.
+          <strong>How realistic is this?</strong> The photo is AI-generated and the diagram is a schematic;
+          neither is a real product. Signal paths are conceptual.
         </p>
       </div>
       <div className="board-journey">
         <div>
-          <span className="eyebrow">GO DEEPER</span>
+          <span className="eyebrow">Go deeper</span>
           <h2>From hardware to operating systems</h2>
-          <p>Start at a physical component, then dive into the software mechanism that makes it useful.</p>
+          <p>Start at a component, then open the mechanism that uses it.</p>
         </div>
         <div className="board-journey-cards">
           <button onClick={() => openLab("scheduling")}>

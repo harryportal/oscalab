@@ -4,7 +4,12 @@ import { advanceMachine, createMachine, validateMachine, type Machine } from "./
 import "./multicore.css";
 import { PageHeader } from "./workspace";
 import { useLabActive, usePlaybackKeys } from "./ui";
-const palette: { [k: string]: string } = { M: "#fb8b71", E: "#e9bd66", S: "#6baaf8", I: "#647083" };
+const palette: { [k: string]: string } = {
+  M: "var(--danger-text)",
+  E: "var(--warning-text)",
+  S: "var(--success-text)",
+  I: "var(--text-muted)",
+};
 export default function MultiCore() {
   const [coreCount, setCoreCount] = useState(4),
     [threadCount, setThreadCount] = useState(6),
@@ -144,7 +149,7 @@ export default function MultiCore() {
       <div className="mc-layout">
         <section className="mc-machine">
           <div className="mc-section-title">
-            <Cpu size={17} /> CPU PACKAGE <small>select a core to inspect</small>
+            <Cpu size={17} /> CPU package <small>Select a core to inspect</small>
           </div>
           <div className="mc-die">
             <div className="mc-coregrid">
@@ -155,11 +160,11 @@ export default function MultiCore() {
                   onClick={() => setSelected(c.id)}
                 >
                   <div className="mc-corehead">
-                    <b>CORE {c.id}</b>
-                    <span>{c.running ?? "IDLE"}</span>
+                    <b>Core {c.id}</b>
+                    <span>{c.running ?? "Idle"}</span>
                   </div>
                   <div className="mc-pipeline">
-                    {["FETCH", "DECODE", "EXECUTE", "RETIRE"].map((stage, i) => (
+                    {["Fetch", "Decode", "Execute", "Retire"].map((stage, i) => (
                       <span
                         key={stage}
                         className={c.stages[i] ? "hot" : ""}
@@ -170,18 +175,18 @@ export default function MultiCore() {
                     ))}
                   </div>
                   <div className="mc-l1">
-                    <span>L1D / LINE X</span>
+                    <span>L1D · line X</span>
                     <strong className={`mc-state state-${c.cache.state}`}>{c.cache.state}</strong>
                   </div>
                   <div className="mc-cacheval">
                     {c.cache.state === "I" ? "Invalid" : `Value ${c.cache.value}`}
                   </div>
-                  <div className="mc-l2">PRIVATE L2 · ABSTRACTED</div>
+                  <div className="mc-l2">Private L2 (abstracted)</div>
                 </button>
               ))}
             </div>
             <div className="mc-fabric">
-              <span>COHERENCE FABRIC / SIMULATED TRANSFERS</span>
+              <span>Coherence fabric</span>
               <div className="mc-fabricline" />
               <strong>
                 {m.transfers.length
@@ -192,13 +197,13 @@ export default function MultiCore() {
             <div className="mc-llc">
               <Layers size={20} />
               <div>
-                <b>SHARED L3 / LAST-LEVEL CACHE</b>
-                <small>Cache line X · last written-back value</small>
+                <b>Shared L3</b>
+                <small>Line X · last written-back value</small>
               </div>
               <strong>{m.llc}</strong>
             </div>
             <div className="mc-controller">
-              MEMORY CONTROLLER <span>⇄</span> DRAM (BACKING VALUE): <b>{m.memory}</b>
+              Memory controller <span>⇄</span> DRAM: <b>{m.memory}</b>
             </div>
           </div>
           <div className="mc-controls">
@@ -245,13 +250,13 @@ export default function MultiCore() {
               <b>
                 Cycle {m.cycle} · {finished ? "Workload complete" : "Parallel execution"}
               </b>
-              <p>{m.events.join(" · ") || "Press Cycle +1 to advance all cores together."}</p>
+              <p>{m.events.join(" · ") || "Press Cycle +1 to advance."}</p>
             </div>
           </div>
         </section>
         <aside className="mc-inspect">
           <div className="mc-inspector">
-            <div className="mc-section-title">CORE {selectedCore.id} / LIVE INSPECTOR</div>
+            <div className="mc-section-title">Core {selectedCore.id}</div>
             <div className="mc-metric">
               <span>OS thread</span>
               <b>{selectedCore.running ?? "Idle"}</b>
@@ -284,7 +289,7 @@ export default function MultiCore() {
             ))}
           </div>
           <div className="mc-inspector">
-            <div className="mc-section-title">OS RUN QUEUE</div>
+            <div className="mc-section-title">Run queue</div>
             <div className="mc-metric">
               <span>Waiting</span>
               <b>{m.queue.join(" → ") || "Empty"}</b>
@@ -301,7 +306,7 @@ export default function MultiCore() {
             ))}
           </div>
           <div className="mc-inspector">
-            <div className="mc-section-title">SYSTEM COUNTERS</div>
+            <div className="mc-section-title">System counters</div>
             <div className="mc-metric">
               <span>Retired instructions</span>
               <b>{m.completed}</b>
@@ -325,28 +330,24 @@ export default function MultiCore() {
               ))}
             </div>
             {errors.length > 0 && (
-              <p style={{ color: "#fb8b71" }}>Invariant violation: {errors.join(", ")}</p>
+              <p style={{ color: "var(--danger-text)" }}>Invariant violation: {errors.join(", ")}</p>
             )}
           </div>
           <div className="mc-inspector">
-            <div className="mc-section-title">CYCLE EVENT LOG</div>
+            <div className="mc-section-title">Event log</div>
             <div className="mc-log">
               {m.log.length ? (
                 m.log.map((x, i) => <div key={i}>{x}</div>)
               ) : (
-                <div>Step forward to start the simulation.</div>
+                <div>Step forward to start.</div>
               )}
             </div>
           </div>
         </aside>
       </div>
       <div className="mc-disclaimer">
-        <b>Model fidelity:</b> Each tick advances all cores, with a four-stage in-order pipeline and
-        simplified execution latencies. Threads are dispatched by a real simulated ready queue, with
-        quantum-based preemption at drained pipeline boundaries. A single cache line uses MESI-inspired
-        coherence and writeback; L2 is illustrated but not separately timed. This is a deterministic
-        educational simulator, not a cycle-accurate x86/Arm microarchitecture, hardware emulator, or real
-        concurrent execution on your host CPU.
+        Four-stage in-order pipelines, a ready queue with quantum preemption, and MESI on one cache line. Not
+        cycle accurate.
       </div>
     </div>
   );

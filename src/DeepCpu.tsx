@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Activity,
-  ArrowRight,
   BrainCircuit,
   ChevronRight,
   Cpu,
@@ -731,20 +730,20 @@ export default function DeepCpu({
           />
           <div className="dc-stats">
             <div>
-              <small>CORE MODEL</small>
+              <small>Core model</small>
               <strong>Superscalar · Out-of-order</strong>
             </div>
             <div>
-              <small>EXECUTION</small>
+              <small>Execution</small>
               <strong>Speculative + in-order retirement</strong>
             </div>
             <div>
-              <small>MEMORY</small>
+              <small>Memory</small>
               <strong>L1 → L2 → LLC → DRAM</strong>
             </div>
             <div>
-              <small>MODEL TYPE</small>
-              <strong>Educational · Not cycle accurate</strong>
+              <small>Model</small>
+              <strong>Not cycle accurate</strong>
             </div>
           </div>
         </>
@@ -753,7 +752,7 @@ export default function DeepCpu({
         {!embedded && (
           <>
             <label>
-              EXPERIMENT{" "}
+              Scenario{" "}
               <select
                 value={scenario}
                 onChange={(x) => {
@@ -784,7 +783,7 @@ export default function DeepCpu({
           <SkipBack size={17} />
         </button>
         <button
-          className="dc-primary"
+          className={embedded ? undefined : "dc-primary"}
           onClick={() => {
             if (finished) setStep(0);
             setPlaying((v) => !v);
@@ -815,7 +814,7 @@ export default function DeepCpu({
           <RotateCcw size={16} />
         </button>
         <label className="dc-speed">
-          SPEED{" "}
+          Speed{" "}
           <select value={speed} onChange={(x) => setSpeed(Number(x.target.value))}>
             <option value={1500}>0.5×</option>
             <option value={900}>1×</option>
@@ -830,7 +829,7 @@ export default function DeepCpu({
         <section className="dc-stage">
           <div className="dc-section-title">
             <span>
-              <Cpu size={16} /> CPU DIE EXPLORER
+              <Cpu size={16} /> CPU die
             </span>
             <div>
               <button className={photo ? "chosen" : ""} onClick={() => setPhoto(true)}>
@@ -881,13 +880,13 @@ export default function DeepCpu({
           <div className="dc-stage-footer">
             <span>
               <span className="dc-dot" />{" "}
-              {event ? `ACTIVE: ${unitInfo[active].name.toUpperCase()}` : "SELECT A REGION TO EXPLORE"}
+              {event ? `Active: ${unitInfo[active].name}` : "Select a region to explore"}
             </span>
-            <span>ZOOM {Math.round(zoom * 100)}% · ILLUSTRATIVE DIE</span>
+            <span>Zoom {Math.round(zoom * 100)}%</span>
           </div>
           <div className="dc-path">
-            <span>ACTIVE DATA / CONTROL PATH</span>
-            <strong>{event?.path ?? "Press Play or Step to begin execution"}</strong>
+            <span>Active data / control path</span>
+            <strong>{event?.path ?? "Press Play or step to begin."}</strong>
             <div className="dc-flow-track">
               <i style={{ width: `${(step / program.events.length) * 100}%` }} />
             </div>
@@ -896,9 +895,9 @@ export default function DeepCpu({
         <aside className="dc-inspector">
           <div className="dc-section-title">
             <span>
-              <Info size={16} /> COMPONENT INSPECTOR
+              <Info size={16} /> Component
             </span>
-            <small>{selectedInfo.category.toUpperCase()}</small>
+            <small>{selectedInfo.category}</small>
           </div>
           <div className="dc-inspector-body">
             <div className="dc-icon-big">
@@ -907,16 +906,16 @@ export default function DeepCpu({
             <h2>{selectedInfo.name}</h2>
             <p>{selectedInfo.description}</p>
             <div className="dc-divider" />
-            <div className="dc-small-title">EXECUTION SNAPSHOT</div>
+            <div className="dc-small-title">Execution snapshot</div>
             <div className="dc-registers">
               {(
                 event?.snapshot ?? [
-                  ["THREAD", event?.thread ?? "T1"],
-                  ["MODE", event?.mode ?? "User"],
+                  ["Thread", event?.thread ?? "T1"],
+                  ["Mode", event?.mode ?? "User"],
                   ["RIP", "0x" + (event?.rip ?? 0x1000).toString(16).toUpperCase()],
                   ["RAX", String(event?.rax ?? 5)],
                   ["RBX", String(event?.rbx ?? 3)],
-                  ["CACHE", event?.cache ?? "—"],
+                  ["Cache", event?.cache ?? "—"],
                 ]
               ).map(([k, v]) => (
                 <div key={k}>
@@ -926,7 +925,7 @@ export default function DeepCpu({
               ))}
             </div>
             <div className="dc-divider" />
-            <div className="dc-small-title">IN-FLIGHT MICRO-OPERATIONS</div>
+            <div className="dc-small-title">In-flight µops</div>
             <div className="dc-queue">
               {event?.queue.length ? (
                 event.queue.map((q, i) => (
@@ -936,12 +935,11 @@ export default function DeepCpu({
                   </div>
                 ))
               ) : (
-                <span>No µops displayed at this event.</span>
+                <span>None at this event.</span>
               )}
             </div>
             <div className="dc-note">
-              <Info size={15} /> This is a generic conceptual model. Real AMD, Intel and Arm processors differ
-              in die layout, pipeline structure, caches and execution units.
+              <Info size={15} /> Generic model. Real AMD, Intel and Arm cores differ.
             </div>
           </div>
         </aside>
@@ -950,7 +948,7 @@ export default function DeepCpu({
         <section className="dc-events">
           <div className="dc-section-title">
             <span>
-              <Layers size={16} /> EXECUTION TIMELINE
+              <Layers size={16} /> Timeline
             </span>
             <span>{program.subtitle}</span>
           </div>
@@ -977,22 +975,17 @@ export default function DeepCpu({
         <section className="dc-explanation">
           <div className="dc-section-title">
             <span>
-              <BrainCircuit size={16} /> UNDERSTAND THIS STEP
+              <BrainCircuit size={16} /> This step
             </span>
-            <span>{event ? "EVENT " + step : "READY"}</span>
+            <span>{event ? "Event " + step : "Ready"}</span>
           </div>
           <div className="dc-explain-content">
-            <span className="dc-eyebrow">
-              {event ? unitInfo[event.unit].category : "SELECT AN EXPERIMENT"}
-            </span>
+            <span className="dc-eyebrow">{event ? unitInfo[event.unit].category : "Not started"}</span>
             <h2>{event?.name ?? program.title}</h2>
-            <p>
-              {event?.description ??
-                program.subtitle + " Press Play or Step to follow the microarchitecture one event at a time."}
-            </p>
+            <p>{event?.description ?? program.subtitle}</p>
             <div className="dc-code" ref={codeList}>
               <div>
-                INSTRUCTION STREAM <span>{program.codeLabel ?? "ILLUSTRATIVE ASSEMBLY"}</span>
+                Instruction stream <span>{program.codeLabel ?? "Illustrative assembly"}</span>
               </div>
               {program.code.map((line, i) => (
                 <code key={i} className={event?.line === i ? "current" : undefined}>
@@ -1001,18 +994,12 @@ export default function DeepCpu({
                 </code>
               ))}
             </div>
-            <div className="dc-explain-tip">
-              <ArrowRight size={16} /> Click any timeline event to jump to its state, or select a region on
-              the silicon image to inspect its role.
-            </div>
           </div>
         </section>
       </div>
       {!embedded && (
         <div className="dc-disclaimer">
-          The photorealistic die image is AI-generated and does not represent a real product or a physically
-          accurate floorplan. The overlay maps functional blocks conceptually. Timing, memory behavior,
-          execution paths and instruction states are teaching examples, not measurements of actual hardware.
+          The die image is AI-generated and not a real floorplan. Timings and paths are teaching examples.
         </div>
       )}
     </div>
