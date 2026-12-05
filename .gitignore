@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.venv/
+.run/
+__pycache__/
+*.pyc
+tsconfig.tsbuildinfo
+.DS_Store

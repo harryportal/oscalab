@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^npx tsc -b 2>&1 \\| tail -30; echo \"exit: \\$\\{pipestatus\\[1\\]\\}\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}
