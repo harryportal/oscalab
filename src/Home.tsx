@@ -1,14 +1,4 @@
-import {
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  Circle,
-  Clock,
-  Code2,
-  Cpu,
-  MemoryStick,
-  Network,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Clock, Code2, Cpu } from "lucide-react";
 import { GROUPS, PAGES, page as pageInfo } from "./nav";
 import { LESSONS } from "./lessons";
 import { useProgress, useRecent } from "./store";
@@ -21,11 +11,14 @@ type Go = (id: PageId, param?: string) => void;
 const FEATURED: PageId[] = ["codecpu", "ooo", "vm", "coherence"];
 
 export function Home({ go }: { go: Go }) {
-  const recent = useRecent().filter((p) => p !== "home");
+  const recent = useRecent()
+    .filter((p) => p !== "home" && p !== "experiments")
+    .slice(0, 3);
   const progress = useProgress();
   const backend = useBackend();
   const last = LESSONS.find((l) => l.id === progress.last);
-  const started = LESSONS.filter((l) => progress.lessons[l.id]);
+  const done = LESSONS.filter((l) => progress.lessons[l.id]?.completed).length;
+  const next = last && !progress.lessons[last.id]?.completed ? last : LESSONS.find((l) => !progress.lessons[l.id]?.completed);
   return (
     <>
       <section className="home-hero">
@@ -91,75 +84,40 @@ export function Home({ go }: { go: Go }) {
         })}
       </div>
 
-      <div className="home-columns">
-        <div>
+      {(next || recent.length > 0) && (
+        <>
           <div className="section-title">
-            <h2>Continue learning</h2>
-            <span>
-              {started.length
-                ? `${started.filter((l) => progress.lessons[l.id].completed).length} of ${LESSONS.length} complete`
-                : "No lessons started yet"}
-            </span>
+            <h2>Pick up where you left off</h2>
           </div>
-          <div className="list-panel">
-            {LESSONS.map((l) => {
-              const state = progress.lessons[l.id];
-              return (
-                <button key={l.id} className="list-row" onClick={() => go("learn", l.id)}>
-                  {state?.completed ? (
-                    <CheckCircle2 size={15} color="var(--success)" />
-                  ) : (
-                    <Circle size={15} color={state ? "var(--accent-primary)" : "var(--text-muted)"} />
-                  )}
-                  <span>
-                    {l.title}
-                    <small>{l.chapter}</small>
-                  </span>
-                  <ArrowRight size={13} />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <div>
-          <div className="section-title">
-            <h2>Recently used</h2>
-          </div>
-          <div className="list-panel">
-            {recent.length === 0 && <div className="nav-empty">Nothing opened yet.</div>}
+          <div className="resume-row">
+            {next && (
+              <button className="card" onClick={() => go("learn", next.id)}>
+                <span className="card-head">
+                  <BookOpen size={16} /> {next.title}
+                </span>
+                <p>{next.chapter}</p>
+                <span className="resume-meta">
+                  Lesson · {done} of {LESSONS.length} complete
+                </span>
+              </button>
+            )}
             {recent.map((id) => {
               const p = pageInfo(id);
               return (
-                <button key={id} className="list-row" onClick={() => go(id)}>
-                  <Clock size={14} color="var(--text-muted)" />
-                  <span>
-                    {p.title}
-                    <small>{p.group}</small>
+                <button key={id} className="card" onClick={() => go(id)}>
+                  <span className="card-head">
+                    <p.icon size={16} /> {p.title}
                   </span>
-                  <ArrowRight size={13} />
+                  <p>{p.description}</p>
+                  <span className="resume-meta">
+                    <Clock size={12} /> Recently opened
+                  </span>
                 </button>
               );
             })}
           </div>
-          <div className="section-title">
-            <h2>Jump to a topic</h2>
-          </div>
-          <div className="topic-grid">
-            {(
-              [
-                ["CPU execution", Code2, "codecpu"],
-                ["Memory", MemoryStick, "vm"],
-                ["Concurrency", Network, "race"],
-                ["OS concepts", BookOpen, "concepts"],
-              ] as const
-            ).map(([label, Icon, id]) => (
-              <button key={id} className="topic" onClick={() => go(id)}>
-                <Icon size={16} /> {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+        </>
+      )}
     </>
   );
 }
