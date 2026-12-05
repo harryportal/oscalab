@@ -12,6 +12,8 @@ import tempfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+from source_map import parse_objdump
+
 HOST = '127.0.0.1'
 PORT = int(os.environ.get('OSLAB_PORT', '8765'))
 MAX_SOURCE = 6000
@@ -29,6 +31,15 @@ def ptrace(req, pid, addr=0, data=0):
     if value == -1 and ctypes.get_errno():
         raise OSError(ctypes.get_errno(), os.strerror(ctypes.get_errno()))
     return value
+
+def read_stack(pid, rsp, size=128):
+    """Stack window around RSP (incl. red zone) from a ptrace-stopped child; None if unreadable."""
+    start=(rsp-64)&~0xF
+    try:
+        with open(f'/proc/{pid}/mem','rb',buffering=0) as mem:
+            return {'base':hex(start),'bytes':os.pread(mem.fileno(),size,start).hex()}
+    except OSError:
+        return None
 
 def compile_trace(source, a, b, c, optimization, mode="function"):
     if not isinstance(source, str) or len(source) > MAX_SOURCE:
@@ -72,23 +83,16 @@ def compile_trace(source, a, b, c, optimization, mode="function"):
         if not match:
             return {'error':'Could not locate target symbol','diagnostics':'Ensure the target function is defined and not removed by optimization.'}
         start=int(match.group(1),16)
-        dis=subprocess.check_output(['objdump','-d','-C','--no-show-raw-insn',str(exe)],text=True,timeout=3)
-        lines=dis.splitlines()
-        ins={}
-        inside=False
-        for line in lines:
-            if f'<{target}>:' in line:
-                inside=True
-                continue
-            if inside and re.match(r'^\s*[0-9a-f]+\s+<',line):
-                break
-            if inside:
-                m=re.match(r'^\s*([0-9a-f]+):\s+(.+?)\s*$',line)
-                if m: ins[int(m.group(1),16)]=m.group(2)
+        # Intel syntax: the frontend's memory-operand parser expects [base+disp] operands.
+        dis=subprocess.check_output(['objdump','-d','-l','-C','-M','intel',str(exe)],text=True,timeout=3)
+        parsed=parse_objdump(dis,target)
+        ins={start+x['offset']:x['text'] for x in parsed}
+        meta={start+x['offset']:x for x in parsed}
         if not ins:
             return {'error':'No disassembly for compute()'}
+        assembly=[{'address':hex(k),'instruction':v,'bytes':meta[k]['bytes'],'line':meta[k]['line']} for k,v in ins.items()]
         if platform.system()!='Linux' or platform.machine() not in ('x86_64','AMD64'):
-            return {'error':'Native instruction tracing requires Linux x86-64','assembly':[{'address':hex(k),'instruction':v} for k,v in ins.items()]}
+            return {'error':'Native instruction tracing requires Linux x86-64','assembly':assembly}
         trace=[]
         pid=os.fork()
         if pid==0:
@@ -123,7 +127,7 @@ def compile_trace(source, a, b, c, optimization, mode="function"):
                 addr=regs.rip
                 if addr not in ins:
                     break
-                trace.append({'step':i,'rip':hex(addr),'instruction':ins[addr], 'registers':{k:hex(getattr(regs,k)) for k in ('rax','rbx','rcx','rdx','rdi','rsi','rsp','rbp','rip','eflags')}})
+                trace.append({'step':i,'rip':hex(addr),'instruction':ins[addr], 'registers':{k:hex(getattr(regs,k)) for k in ('rax','rbx','rcx','rdx','rdi','rsi','rsp','rbp','rip','eflags')},'memory':read_stack(pid,regs.rsp)})
                 ptrace(PTRACE_SINGLESTEP,pid)
                 _,status=os.waitpid(pid,0)
                 if not os.WIFSTOPPED(status):
@@ -132,13 +136,13 @@ def compile_trace(source, a, b, c, optimization, mode="function"):
                     break
             if trace:
                 ptrace(PTRACE_GETREGS,pid,0,ctypes.addressof(regs))
-                trace.append({'step':len(trace),'rip':hex(regs.rip),'instruction':'[after final step]','registers':{k:hex(getattr(regs,k)) for k in ('rax','rbx','rcx','rdx','rdi','rsi','rsp','rbp','rip','eflags')}})
+                trace.append({'step':len(trace),'rip':hex(regs.rip),'instruction':'[after final step]','registers':{k:hex(getattr(regs,k)) for k in ('rax','rbx','rcx','rdx','rdi','rsi','rsp','rbp','rip','eflags')},'memory':read_stack(pid,regs.rsp)})
         finally:
             try: os.kill(pid,signal.SIGKILL)
             except ProcessLookupError: pass
             try: os.waitpid(pid,0)
             except ChildProcessError: pass
-        return {'assembly':[{'address':hex(k),'instruction':v} for k,v in ins.items()], 'trace':trace,'diagnostics':result.stderr[-2000:],'truncated':len(trace)>=MAX_STEPS,'compiler':'clang++','optimization':optimization,'mode':mode,'target':target,'microarchitecture':build_microarchitecture(trace)}
+        return {'assembly':assembly, 'trace':trace,'diagnostics':result.stderr[-2000:],'truncated':len(trace)>=MAX_STEPS,'compiler':'clang++','optimization':optimization,'mode':mode,'target':target,'microarchitecture':build_microarchitecture(trace),'executionBackend':'Clang ELF + ptrace single-stepping (Linux x86-64)'}
 
 
 def classify_instruction(instruction):

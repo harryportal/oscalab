@@ -8,6 +8,16 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from source_map import parse_objdump
+
+STACK_WINDOW = 128
+
+
+def stack_window(rsp, stack_base, stack_size):
+    """16-byte aligned window around RSP; covers the red zone used by leaf functions."""
+    start = max(stack_base, (rsp - 64) & ~0xF)
+    return start, min(STACK_WINDOW, stack_base + stack_size - start)
+
 
 def extract_macho_function(blob, symbol='_Z7computeiii'):
     """Return the function's actual machine bytes from a 64-bit Mach-O object.
@@ -99,7 +109,7 @@ def emulate_function(source, a, b, c, optimization, max_steps=600):
         obj = Path(tmp) / 'experiment.o'
         cpp.write_text(source)
         cmd = ['clang++', '-target', 'x86_64-apple-macos11.0', '-std=c++20',
-               f'-O{optimization}', '-c', '-fno-stack-protector', '-fno-exceptions',
+               f'-O{optimization}', '-g', '-c', '-fno-stack-protector', '-fno-exceptions',
                '-fno-rtti', '-fno-inline', str(cpp), '-o', str(obj)]
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=8)
         if result.returncode:
@@ -123,21 +133,36 @@ def emulate_function(source, a, b, c, optimization, max_steps=600):
             uc.reg_write(reg, value & 0xffffffffffffffff)
         uc.reg_write(UC_X86_REG_RIP, code_base)
         cs = Cs(CS_ARCH_X86, CS_MODE_64)
-        decoded = {i.address: f'{i.mnemonic} {i.op_str}'.strip() for i in cs.disasm(code, code_base)}
+        instructions = list(cs.disasm(code, code_base))
+        decoded = {i.address: f'{i.mnemonic} {i.op_str}'.strip() for i in instructions}
+        lines = {}
+        try:
+            dump = subprocess.run(['objdump', '-d', '-l', '--no-show-raw-insn', str(obj)],
+                                  capture_output=True, text=True, timeout=5).stdout
+            lines = {code_base + x['offset']: x['line'] for x in parse_objdump(dump, '__Z7computeiii')}
+        except (OSError, subprocess.SubprocessError):
+            pass  # Source mapping is optional; the trace is still valid without it.
         # A function-only emulator has no OS/runtime. Reject instructions that
         # escape the supported execution model before running any user code.
         forbidden = {'call', 'syscall', 'sysenter', 'int', 'int3', 'iret',
                      'iretq', 'hlt', 'in', 'out', 'wrmsr', 'rdmsr'}
-        if any(i.mnemonic in forbidden for i in cs.disasm(code, code_base)):
+        if any(i.mnemonic in forbidden for i in instructions):
             return {'error': 'Unsupported instruction in compiled function',
                     'diagnostics': 'Calls, system instructions, and interrupts need a full runtime.'}
-        assembly = [{'address': hex(addr), 'instruction': ins} for addr, ins in decoded.items()]
+        assembly = [{'address': hex(i.address), 'instruction': decoded[i.address], 'bytes': i.bytes.hex(' '),
+                     'line': lines.get(i.address)} for i in instructions]
         regs = {'rax': UC_X86_REG_RAX, 'rbx': UC_X86_REG_RBX, 'rcx': UC_X86_REG_RCX,
                 'rdx': UC_X86_REG_RDX, 'rdi': UC_X86_REG_RDI, 'rsi': UC_X86_REG_RSI,
                 'rsp': UC_X86_REG_RSP, 'rbp': UC_X86_REG_RBP, 'rip': UC_X86_REG_RIP,
                 'eflags': UC_X86_REG_EFLAGS}
         trace = []
         completed = False
+
+        def snapshot(step, rip, instruction):
+            start, size = stack_window(uc.reg_read(UC_X86_REG_RSP), stack_base, stack_size)
+            memory = {'base': hex(start), 'bytes': bytes(uc.mem_read(start, size)).hex()} if size > 0 else None
+            return {'step': step, 'rip': hex(rip), 'instruction': instruction,
+                    'registers': {k: hex(uc.reg_read(v)) for k, v in regs.items()}, 'memory': memory}
         for step in range(max_steps):
             rip = uc.reg_read(UC_X86_REG_RIP)
             if rip == sentinel:
@@ -146,17 +171,14 @@ def emulate_function(source, a, b, c, optimization, max_steps=600):
             if rip not in decoded:
                 return {'error': 'Execution left the compiled function',
                         'diagnostics': f'RIP={hex(rip)}; only self-contained functions are supported.'}
-            trace.append({'step': step, 'rip': hex(rip), 'instruction': decoded[rip],
-                          'registers': {k: hex(uc.reg_read(v)) for k, v in regs.items()}})
+            trace.append(snapshot(step, rip, decoded[rip]))
             try:
                 uc.emu_start(rip, sentinel, count=1)
             except UcError as exc:
                 return {'error': 'Emulation stopped', 'diagnostics': str(exc)}
         if uc.reg_read(UC_X86_REG_RIP) == sentinel:
             completed = True
-        trace.append({'step': len(trace), 'rip': hex(uc.reg_read(UC_X86_REG_RIP)),
-                      'instruction': '[after final step]',
-                      'registers': {k: hex(uc.reg_read(v)) for k, v in regs.items()}})
+        trace.append(snapshot(len(trace), uc.reg_read(UC_X86_REG_RIP), '[after final step]'))
         return {'assembly': assembly, 'trace': trace, 'diagnostics': result.stderr[-2000:],
                 'truncated': not completed, 'compiler': 'clang++', 'optimization': optimization,
                 'mode': 'function', 'target': 'compute(int, int, int)',
