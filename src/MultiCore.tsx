@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Activity, Cpu, Play, Pause, RotateCcw, StepForward, StepBack, Info, Layers } from "lucide-react";
+import { Cpu, Play, Pause, RotateCcw, StepForward, StepBack, Info, Layers } from "lucide-react";
 import { advanceMachine, createMachine, validateMachine, type Machine } from "./multicore-engine";
 import "./multicore.css";
+import { PageHeader } from "./workspace";
 import { useLabActive, usePlaybackKeys } from "./ui";
 const palette: { [k: string]: string } = { M: "#fb8b71", E: "#e9bd66", S: "#6baaf8", I: "#647083" };
 export default function MultiCore() {
@@ -61,19 +62,12 @@ export default function MultiCore() {
   });
   return (
     <div className="mc-page">
-      <div className="mc-heading">
-        <div>
-          <div className="eyebrow">MICROARCHITECTURE / CYCLE-STEPPED SYSTEM</div>
-          <h1>Multicore execution engine</h1>
-          <p>
-            All cores advance on every simulated clock tick. Follow in-flight instructions, scheduler
-            dispatch, cache coherence and shared memory.
-          </p>
-        </div>
-        <span className="mc-live">
-          <Activity size={15} /> PARALLEL CYCLE MODEL
-        </span>
-      </div>
+      <PageHeader
+        eyebrow="Memory & Concurrency"
+        title="Multicore & Scheduling"
+        description="All cores advance on every simulated clock tick. Follow in-flight instructions, run-queue dispatch, quantum preemption and a coherent shared cache line. Select a core to inspect it."
+        fidelity={["simulated"]}
+      />
       <div className="mc-toolbar">
         <label>
           CPU cores{" "}

@@ -1,4 +1,5 @@
-import CpuSystemsLab from "./CpuSystemsLab";
+import BranchLab from "./BranchLab";
+import CoherenceLab from "./CoherenceLab";
 import OooWorkspace from "./OooWorkspace";
 import MultiCore from "./MultiCore";
 import Motherboard from "./Motherboard";
@@ -63,9 +64,9 @@ export function renderPage(id: PageId, go: Go, param: string | null) {
     case "ooo":
       return <OooWorkspace />;
     case "branch":
-      return <CpuSystemsLab />;
+      return <BranchLab />;
     case "coherence":
-      return <CpuSystemsLab />;
+      return <CoherenceLab />;
     case "cpu":
       return <DeepCpu />;
     case "multicore":

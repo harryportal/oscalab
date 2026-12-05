@@ -19,6 +19,7 @@ import "./deep-cpu.css";
 import { useLabActive, usePlaybackKeys } from "./ui";
 import { applyAction } from "./ui-logic";
 import type { CpuEvent as Event, CpuProgram, Unit } from "./trace-to-cpu";
+import { PageHeader } from "./workspace";
 
 export const unitInfo: Record<Unit, { name: string; description: string; category: string }> = {
   fetch: {
@@ -722,21 +723,12 @@ export default function DeepCpu({
     <div className={"deepcpu" + (embedded ? " deepcpu-embedded" : "")}>
       {!embedded && (
         <>
-          <div className="dc-head">
-            <div>
-              <div className="eyebrow">SILICON EXPLORER / MODERN CPU MICROARCHITECTURE</div>
-              <h1>
-                Inside a modern processor<span>.</span>
-              </h1>
-              <p>
-                Explore the silicon, then step through the execution engine. Select any component to learn
-                what it does and watch the active data path illuminate.
-              </p>
-            </div>
-            <div className="dc-tag">
-              <span className="dc-dot" /> INTERACTIVE ARCHITECTURE MODEL
-            </div>
-          </div>
+          <PageHeader
+            eyebrow="CPU Architecture"
+            title="CPU Deep Dive"
+            description="Guided scenarios on an illustrative CPU die. Select any component to learn what it does and watch the active data path illuminate as each event executes."
+            fidelity={["illustrative"]}
+          />
           <div className="dc-stats">
             <div>
               <small>CORE MODEL</small>
