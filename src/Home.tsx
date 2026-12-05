@@ -17,7 +17,7 @@ export function Home({ go }: { go: Go }) {
       <section className="home-hero">
         <div className="home-hero-text">
           <div className="eyebrow">OS Lab Studio</div>
-          <h1>Operating systems and CPU architecture, step by step.</h1>
+          <h1>Operating Systems and CPU Architecture Lab</h1>
           <div className="lab-actions" style={{ marginTop: 18 }}>
             <button className="tb-btn primary" onClick={() => go("codecpu")}>
               <Code2 size={14} /> Open C++ workbench
