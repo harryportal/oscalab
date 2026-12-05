@@ -20,7 +20,7 @@ import { useLabActive, usePlaybackKeys } from "./ui";
 import { applyAction } from "./ui-logic";
 import type { CpuEvent as Event, CpuProgram, Unit } from "./trace-to-cpu";
 
-const unitInfo: Record<Unit, { name: string; description: string; category: string }> = {
+export const unitInfo: Record<Unit, { name: string; description: string; category: string }> = {
   fetch: {
     name: "Instruction fetch / L1I",
     category: "Front end",

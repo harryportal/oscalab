@@ -1,0 +1,232 @@
+.explorer-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+.explorer-viewport {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  cursor: grab;
+  touch-action: none;
+  background:
+    radial-gradient(circle at 50% 45%, #13202f 0%, #0b1018 70%),
+    var(--bg-primary);
+}
+.explorer-viewport.dragging {
+  cursor: grabbing;
+}
+.explorer-stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  display: grid;
+  align-content: center;
+  padding: 18px;
+}
+.explorer-svg {
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 140px);
+  user-select: none;
+}
+.explorer-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font: 10.5px var(--font-mono);
+  color: var(--text-muted);
+  background: #0b1018cc;
+  padding: 3px 8px;
+  border-radius: 5px;
+  pointer-events: none;
+}
+.explorer-inspector {
+  border-left: 1px solid var(--border-default);
+  min-height: 0;
+}
+.die-outline {
+  fill: #0e1621;
+  stroke: #2a3b52;
+  stroke-width: 2;
+}
+.explorer-svg text {
+  font: 11px var(--font-mono);
+  fill: #b8c7da;
+  pointer-events: none;
+}
+.core-frame rect {
+  fill: #111c2a;
+  stroke: #31455f;
+  stroke-width: 1.5;
+}
+.core-frame.on rect {
+  stroke: var(--accent-primary);
+  stroke-width: 2.5;
+}
+.core-frame .core-title {
+  font-weight: 600;
+  fill: #e2ecf8;
+  letter-spacing: 1px;
+}
+.explorer-svg .blk text {
+  font-size: 10px;
+}
+.blk {
+  cursor: pointer;
+}
+.blk rect {
+  fill: #172537;
+  stroke: #2d4360;
+  stroke-width: 1;
+  transition: fill 0.15s, stroke 0.15s;
+}
+.blk:hover rect {
+  fill: #1e3350;
+}
+.blk:focus-visible {
+  outline: none;
+}
+.blk:focus-visible rect,
+.blk.sel rect {
+  stroke: var(--accent-cyan);
+  stroke-width: 2;
+}
+.blk.onpath rect {
+  fill: #12324a;
+}
+.blk.active rect {
+  fill: #0f4c5c;
+  stroke: var(--accent-cyan);
+  stroke-width: 2.5;
+}
+.blk.l1 rect,
+.blk.l2 rect {
+  fill: #1a2433;
+}
+.shared.interconnect rect {
+  fill: none;
+  stroke: #3b5676;
+  stroke-width: 6;
+  stroke-dasharray: 2 6;
+}
+.shared.interconnect.sel rect,
+.shared.interconnect.active rect {
+  stroke: var(--accent-cyan);
+}
+.shared.llc > rect:first-child {
+  fill: #141f2e;
+}
+.shared .slice {
+  fill: #1c2c42;
+  stroke: #2d4360;
+}
+.ring-stub {
+  stroke: #3b5676;
+  stroke-width: 4;
+  stroke-dasharray: 2 6;
+}
+.path-line {
+  fill: none;
+  stroke: var(--accent-cyan);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.path-dot circle {
+  fill: #0b1018;
+  stroke: var(--accent-cyan);
+  stroke-width: 1.5;
+}
+.path-dot.now circle {
+  fill: var(--accent-cyan);
+}
+.path-dot text {
+  font: 600 10px var(--font-mono) !important;
+  text-anchor: middle;
+  fill: #e0fbff !important;
+}
+.path-dot.now text {
+  fill: #062029 !important;
+}
+.explorer-die {
+  position: relative;
+  max-width: 1200px;
+  margin: auto;
+}
+.explorer-die img {
+  width: 100%;
+  display: block;
+  border-radius: 10px;
+  user-select: none;
+}
+.explorer-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.die-core rect {
+  fill: #3b82f610;
+  stroke: #7cb2ff88;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  cursor: pointer;
+}
+.die-core.on rect {
+  fill: #22d3ee1c;
+  stroke: var(--accent-cyan);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+.die-core text {
+  font: 13px var(--font-mono);
+  fill: #e2ecf8;
+  paint-order: stroke;
+  stroke: #000a;
+  stroke-width: 3px;
+}
+.explorer-name {
+  font-size: 17px;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+.explorer-text {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  font-size: var(--text-md);
+  margin: 0 0 6px;
+}
+.path-steps {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-sm);
+}
+.path-steps button {
+  background: none;
+  border: 0;
+  padding: 2px 4px;
+  color: var(--text-secondary);
+  text-align: left;
+  border-radius: 4px;
+}
+.path-steps li.done button {
+  color: var(--text-muted);
+}
+.path-steps li.now button {
+  color: #e0fbff;
+  background: #0f4c5c;
+}
+@media (max-width: 1100px) {
+  .explorer-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(360px, 1fr) auto;
+  }
+  .explorer-inspector {
+    border-left: 0;
+    border-top: 1px solid var(--border-default);
+    max-height: 45vh;
+  }
+}

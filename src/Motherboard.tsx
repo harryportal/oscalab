@@ -5,6 +5,8 @@ import LiveMachine from "./LiveMachine";
 import CpuLab from "./DeepCpu";
 import { useCallback } from "react";
 import "./machine-bridge.css";
+import { page as pageInfo } from "./nav";
+import { PageHeader } from "./workspace";
 export type BoardLab = import("./ui-logic").PageId;
 type Part = {
   id: string;
@@ -26,7 +28,7 @@ const parts: Part[] = [
     detail:
       "The CPU contains cores, registers, caches and execution units. The operating system schedules threads onto logical CPUs, handles interrupts and coordinates context switches. The package sits in a socket under a cooler on a real machine.",
     connection: "Explore scheduling and how the OS shares processor time.",
-    lab: "scheduling",
+    lab: "explorer",
     x: 396,
     y: 250,
   },
@@ -523,22 +525,12 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
   const current = parts.find((p) => p.id === selected)!;
   return (
     <div className="board-page">
-      <div className="board-heading">
-        <div>
-          <div className="eyebrow">
-            HARDWARE EXPLORER <span>/</span> INTERACTIVE SYSTEM BOARD
-          </div>
-          <h1>Inside the machine.</h1>
-          <p>
-            Explore a desktop motherboard. Select a component to see what it does—and how the operating system
-            interacts with it.
-          </p>
-        </div>
-        <div className="board-live">
-          <span className="online-dot" /> SYSTEM ONLINE{" "}
-          <span className="board-live-sub">ATX / CONCEPT MODEL</span>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Hardware"
+        title="Motherboard Explorer"
+        description="Select a component to see what it does and how the operating system interacts with it. Selecting the CPU opens the CPU Architecture Explorer."
+        fidelity={["illustrative"]}
+      />
       <div className="board-workspace">
         <div className="board-stage">
           <div className="board-toolbar">
@@ -668,7 +660,7 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
           </div>
           {current.lab ? (
             <button className="inspector-launch" onClick={() => openLab(current.lab!)}>
-              <Play size={16} /> Open interactive simulation <ArrowRight size={16} />
+              <Play size={16} /> Open {pageInfo(current.lab).title} <ArrowRight size={16} />
             </button>
           ) : (
             <div className="inspector-soon">Interactive lesson coming in a later release</div>

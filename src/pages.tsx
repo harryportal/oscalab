@@ -5,6 +5,7 @@ import Motherboard from "./Motherboard";
 import DeepCpu from "./DeepCpu";
 import UnifiedCpu from "./UnifiedCpu";
 import Workbench from "./Workbench";
+import CpuExplorer from "./CpuExplorer";
 import { Home, Experiments } from "./Home";
 import { Concepts, Exercises, Reference } from "./Library";
 import { Race, Scheduling, SimpleTranslation } from "./OsLabs";
@@ -77,7 +78,7 @@ export function renderPage(id: PageId, go: Go, param: string | null) {
     case "board":
       return <Motherboard openLab={go} />;
     case "explorer":
-      return <DeepCpu />;
+      return <CpuExplorer go={go} />;
     case "learn":
       return <Concepts go={go} />;
     case "exercises":
