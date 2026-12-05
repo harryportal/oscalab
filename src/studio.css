@@ -709,19 +709,6 @@ button.card:hover {
   margin-top: auto;
   padding-top: 4px;
 }
-.resume-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-}
-.resume-meta {
-  margin-top: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
 .card-head {
   display: flex;
   align-items: center;

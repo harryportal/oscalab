@@ -1,7 +1,7 @@
-import { BookOpen, Clock, Code2, Cpu } from "lucide-react";
+import { BookOpen, Code2, Cpu } from "lucide-react";
 import { GROUPS, PAGES, page as pageInfo } from "./nav";
 import { LESSONS } from "./lessons";
-import { useProgress, useRecent } from "./store";
+import { useProgress } from "./store";
 import { useBackend } from "./ui";
 import { FidelityBadges, PageHeader } from "./workspace";
 import type { PageId } from "./ui-logic";
@@ -11,14 +11,9 @@ type Go = (id: PageId, param?: string) => void;
 const FEATURED: PageId[] = ["codecpu", "ooo", "vm", "coherence"];
 
 export function Home({ go }: { go: Go }) {
-  const recent = useRecent()
-    .filter((p) => p !== "home" && p !== "experiments")
-    .slice(0, 3);
   const progress = useProgress();
   const backend = useBackend();
   const last = LESSONS.find((l) => l.id === progress.last);
-  const done = LESSONS.filter((l) => progress.lessons[l.id]?.completed).length;
-  const next = last && !progress.lessons[last.id]?.completed ? last : LESSONS.find((l) => !progress.lessons[l.id]?.completed);
   return (
     <>
       <section className="home-hero">
@@ -80,41 +75,6 @@ export function Home({ go }: { go: Go }) {
           );
         })}
       </div>
-
-      {(next || recent.length > 0) && (
-        <>
-          <div className="section-title">
-            <h2>Pick up where you left off</h2>
-          </div>
-          <div className="resume-row">
-            {next && (
-              <button className="card" onClick={() => go("learn", next.id)}>
-                <span className="card-head">
-                  <BookOpen size={16} /> {next.title}
-                </span>
-                <p>{next.chapter}</p>
-                <span className="resume-meta">
-                  Lesson · {done} of {LESSONS.length} complete
-                </span>
-              </button>
-            )}
-            {recent.map((id) => {
-              const p = pageInfo(id);
-              return (
-                <button key={id} className="card" onClick={() => go(id)}>
-                  <span className="card-head">
-                    <p.icon size={16} /> {p.title}
-                  </span>
-                  <p>{p.description}</p>
-                  <span className="resume-meta">
-                    <Clock size={12} /> Recently opened
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </>
-      )}
     </>
   );
 }
