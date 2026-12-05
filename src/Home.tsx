@@ -45,10 +45,6 @@ export function Home({ go }: { go: Go }) {
             <img src="/cpu-die-photo.png" alt="" />
             <span>CPU die · illustrative</span>
           </button>
-          <button className="home-visual" tabIndex={-1} onClick={() => go("board")}>
-            <img src="/motherboard-photo.png" alt="" />
-            <span>Motherboard · illustrative</span>
-          </button>
         </div>
       </section>
     </>
