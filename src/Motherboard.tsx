@@ -589,7 +589,7 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
             </div>
           </div>
           <div className="board-canvas">
-            <div className="board-art" style={{ transform: `scale(${zoom})` }}>
+            <div className={"board-art" + (photoreal ? " photo" : "")} style={{ transform: `scale(${zoom})` }}>
               {photoreal ? (
                 <div className="board-photo-wrap">
                   <div className="board-photo-frame">

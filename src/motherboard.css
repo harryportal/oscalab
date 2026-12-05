@@ -104,13 +104,19 @@
   display: grid;
   place-items: center;
   background: var(--bg-inset);
+  container-type: size;
 }
+/* Largest box with the artwork's aspect ratio that fits the canvas. */
 .board-art {
   position: relative;
-  width: min(100%, 850px);
+  width: min(100cqw, 100cqh * 820 / 660);
   aspect-ratio: 820/660;
   transition: transform 0.2s ease;
   transform-origin: center;
+}
+.board-art.photo {
+  width: min(100cqw, 100cqh * 1.5);
+  aspect-ratio: 3 / 2;
 }
 .motherboard-svg {
   display: block;
@@ -472,9 +478,8 @@
 /* Sized to the photo's aspect ratio so hotspot percentages stay on the image. */
 .board-photo-frame {
   position: relative;
-  aspect-ratio: 3 / 2;
-  width: min(100%, calc((100vh - 260px) * 1.5));
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
 }
 .board-photo-hotspots {
   position: absolute;
