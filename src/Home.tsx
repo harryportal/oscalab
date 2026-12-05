@@ -125,7 +125,7 @@ export function Home({ go }: { go: Go }) {
                   {state?.completed ? (
                     <CheckCircle2 size={15} color="var(--success)" />
                   ) : (
-                    <Circle size={15} color={state ? "var(--accent-cyan)" : "var(--text-muted)"} />
+                    <Circle size={15} color={state ? "var(--accent-primary)" : "var(--text-muted)"} />
                   )}
                   <span>
                     {l.title}

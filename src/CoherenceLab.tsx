@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, ListTree, Network, Search } from "lucide-react";
 import CodeEditor from "./CodeEditor";
 import { EXAMPLES, simulateCoherence, type Frame } from "./cpu-systems-engine";
-import { Dock, ExecControls, FidelityBadges, Split, Unavailable, useNarrow, usePlayer } from "./workspace";
+import { BottomPanel, Dock, ExecControls, FidelityBadges, Split, Unavailable, useNarrow, usePlayer } from "./workspace";
 import "./coherence.css";
 
 const STATE_NAME = { M: "Modified", E: "Exclusive", S: "Shared", I: "Invalid" } as const;
@@ -359,14 +359,7 @@ export default function CoherenceLab() {
             </div>
           </Dock>
         ) : (
-          <Split
-            direction="vertical"
-            size={170}
-            min={100}
-            fixed="last"
-            storageKey="coh-bottom"
-            label="event stream"
-          >
+          <BottomPanel size={170} min={100} storageKey="coh-bottom" label="event stream">
             <Split size={300} min={240} storageKey="coh-left" label="program column">
               {programPanel}
               <Split size={340} min={260} fixed="last" storageKey="coh-right" label="inspector column">
@@ -375,7 +368,7 @@ export default function CoherenceLab() {
               </Split>
             </Split>
             {eventsPanel}
-          </Split>
+          </BottomPanel>
         )}
       </div>
     </div>

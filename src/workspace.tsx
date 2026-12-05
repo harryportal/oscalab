@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { ChevronFirst, ChevronLast, Pause, Play, RotateCcw, StepBack, StepForward } from "lucide-react";
+import { ChevronDown, ChevronFirst, ChevronLast, ChevronUp, Pause, Play, RotateCcw, StepBack, StepForward } from "lucide-react";
 import { FIDELITY_LABEL, type Fidelity } from "./nav";
 import { settingsStore, useSettings } from "./store";
 import { useLabActive, usePlaybackKeys } from "./ui";
@@ -36,6 +36,7 @@ export function Split({
   fixed = "first",
   storageKey,
   label,
+  collapsedSize,
   children,
 }: {
   direction?: "horizontal" | "vertical";
@@ -44,6 +45,8 @@ export function Split({
   fixed?: "first" | "last";
   storageKey?: string;
   label: string;
+  /** When set, the fixed pane is pinned to this size and the divider is hidden. */
+  collapsedSize?: number;
   children: [React.ReactNode, React.ReactNode];
 }) {
   const [size, setSize] = useState(() => readSize(storageKey, initial));
@@ -74,7 +77,7 @@ export function Split({
     setSize(clamp(fixed === "first" ? offset : total - offset));
   };
   const step = (delta: number) => setSize((s) => clamp(s + (fixed === "first" ? delta : -delta)));
-  const style = { [vertical ? "height" : "width"]: size, flex: "none" } as React.CSSProperties;
+  const style = { [vertical ? "height" : "width"]: collapsedSize ?? size, flex: "none" } as React.CSSProperties;
   const [a, b] = children;
   return (
     <div ref={container} className={"split" + (vertical ? " vertical" : "")}>
@@ -87,6 +90,7 @@ export function Split({
       <button
         type="button"
         className={"split-handle" + (dragging ? " dragging" : "")}
+        hidden={collapsedSize !== undefined}
         role="separator"
         aria-orientation={vertical ? "horizontal" : "vertical"}
         aria-label={`Resize ${label}`}
@@ -115,6 +119,57 @@ export function Split({
 }
 
 export type DockTab<T extends string> = { id: T; label: string };
+/** Extra controls a parent injects into the head of the next Dock down the tree. */
+const DockAction = createContext<React.ReactNode>(null);
+
+/** Main content above a bottom panel that collapses to its header; the open state persists. */
+export function BottomPanel({
+  storageKey,
+  size,
+  min,
+  label,
+  children,
+}: {
+  storageKey: string;
+  size: number;
+  min: number;
+  label: string;
+  children: [React.ReactNode, React.ReactNode];
+}) {
+  const key = `oslab.open.${storageKey}`;
+  const [open, setOpen] = useState(() => localStorage.getItem(key) === "true");
+  useEffect(() => localStorage.setItem(key, String(open)), [key, open]);
+  const [main, panel] = children;
+  return (
+    <Split
+      direction="vertical"
+      size={size}
+      min={min}
+      fixed="last"
+      storageKey={storageKey}
+      label={label}
+      collapsedSize={open ? undefined : 41}
+    >
+      {main}
+      <DockAction.Provider
+        value={
+          <button
+            className="tb-btn icon dock-toggle"
+            aria-expanded={open}
+            aria-label={open ? `Collapse ${label}` : `Expand ${label}`}
+            title={open ? `Collapse ${label}` : `Expand ${label}`}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
+          </button>
+        }
+      >
+        {panel}
+      </DockAction.Provider>
+    </Split>
+  );
+}
+
 /** A titled (optionally tabbed) region of a workspace. */
 export function Dock<T extends string>({
   title,
@@ -135,6 +190,7 @@ export function Dock<T extends string>({
   flush?: boolean;
   children: React.ReactNode;
 }) {
+  const action = useContext(DockAction);
   return (
     <section className="dock" aria-label={title ?? tabs?.find((t) => t.id === tab)?.label}>
       <div className="dock-head" role={tabs ? "tablist" : undefined}>
@@ -156,8 +212,11 @@ export function Dock<T extends string>({
           </button>
         ))}
         {meta !== undefined && <span className="dock-meta">{meta}</span>}
+        {action && <span className="dock-actions">{action}</span>}
       </div>
-      <div className={"dock-body" + (flush ? " flush" : "")}>{children}</div>
+      <div className={"dock-body" + (flush ? " flush" : "")}>
+        <DockAction.Provider value={null}>{children}</DockAction.Provider>
+      </div>
     </section>
   );
 }
@@ -285,6 +344,7 @@ export function ExecControls({
   onReset,
   status,
   disabled,
+  runPrimary = true,
 }: {
   player: ReturnType<typeof usePlayer>;
   position: number;
@@ -293,6 +353,8 @@ export function ExecControls({
   onReset?: () => void;
   status?: { label: string; tone?: "idle" | "running" | "error" };
   disabled?: boolean;
+  /** False when another toolbar button is the screen's primary action. */
+  runPrimary?: boolean;
 }) {
   const settings = useSettings();
   const { act, playing } = player;
@@ -319,7 +381,7 @@ export function ExecControls({
           <StepBack size={15} />
         </button>
         <button
-          className="tb-btn primary"
+          className={"tb-btn" + (runPrimary ? " primary" : "")}
           title="Run / pause (Space)"
           disabled={off}
           onClick={() => act("toggle")}

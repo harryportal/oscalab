@@ -23,11 +23,12 @@
   white-space: nowrap;
 }
 .lesson-nav button:hover {
-  background: var(--bg-hover);
+  background: var(--bg-elevated);
 }
 .lesson-nav button[aria-current="page"] {
-  background: #17304f;
-  color: #e6f0ff;
+  background: var(--sel);
+  color: var(--text-primary);
+  box-shadow: inset 2px 0 0 var(--sel-edge);
 }
 .lesson {
   font-size: 14px;
@@ -35,18 +36,17 @@
   color: var(--text-secondary);
 }
 .lesson .eyebrow {
-  font: 600 10.5px var(--font-mono);
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
+  font-size: var(--text-md);
 }
 .lesson h1 {
-  font-size: 21px;
+  font-size: 22px;
+  font-weight: 500;
   color: var(--text-primary);
   margin: 6px 0;
-  letter-spacing: -0.3px;
 }
 .lesson h2 {
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 500;
   color: var(--text-primary);
   margin: 20px 0 6px;
 }
@@ -59,37 +59,36 @@
 .lesson-code {
   margin: 8px 0 12px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--bg-inset);
   border: 1px solid var(--border-subtle);
   font: 12px/1.6 var(--font-mono);
-  color: #cfe3ff;
+  color: var(--text-primary);
   overflow-x: auto;
 }
 .lesson-box {
   margin: 16px 0;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
-  background: var(--bg-elevated);
+  padding: 12px 0;
+  border-top: 1px solid var(--border-default);
 }
 .lesson-box h3 {
   display: flex;
   align-items: center;
   gap: 7px;
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--text-lg);
+  font-weight: 500;
   color: var(--text-primary);
 }
 .lesson-box h3 svg {
-  color: var(--accent-cyan);
+  color: var(--text-muted);
 }
 .lesson-box ul {
   margin: 0;
   padding-left: 18px;
 }
 .lesson-box.predict {
-  border-color: #33527a;
+  border-top-color: var(--border-strong);
 }
 .lesson-options {
   display: grid;
@@ -98,35 +97,36 @@
 }
 .lesson-options button {
   padding: 8px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border-default);
-  background: var(--bg-panel);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-control);
+  background: transparent;
   color: var(--text-primary);
   text-align: left;
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 .lesson-options button:hover {
-  border-color: #3a5a82;
+  background: var(--bg-hover);
 }
 .lesson-options button[aria-checked="true"] {
-  border-color: var(--accent-primary);
+  border-color: var(--sel-edge);
+  background: var(--sel);
 }
 .lesson-options button.right {
-  border-color: #1f6b52;
-  background: #0f2a22;
+  border-color: var(--success);
+  background: var(--success-soft);
 }
 .lesson-options button.wrong {
-  border-color: #6b2d3a;
+  border-color: var(--danger);
   background: var(--danger-soft);
 }
 .lesson-feedback {
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 .lesson-feedback.right {
-  color: #a7f3d0;
+  color: var(--success-text);
 }
 .lesson-feedback.wrong {
-  color: #fecdd3;
+  color: var(--danger-text);
 }
 .lesson-check {
   display: flex;

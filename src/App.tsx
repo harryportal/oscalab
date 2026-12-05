@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Cpu, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, X } from "lucide-react";
+import { Cpu, Search, Settings, X } from "lucide-react";
 import ErrorBoundary from "./ErrorBoundary";
-import { GROUPS, PAGES, SECTIONS, page as pageInfo, type NavPage } from "./nav";
+import { PAGES, SECTIONS, page as pageInfo } from "./nav";
 import { renderPage } from "./pages";
 import { LESSONS } from "./lessons";
 import { GLOSSARY } from "./reference-data";
@@ -123,7 +123,7 @@ function CommandPalette({
               onMouseEnter={() => setIndex(i)}
               onClick={() => choose(r)}
             >
-              <r.icon size={16} color="var(--accent-cyan)" />
+              <r.icon size={16} color="var(--text-muted)" />
               <span style={{ minWidth: 0 }}>
                 {r.title}
                 <small>{r.detail.length > 110 ? r.detail.slice(0, 110) + "…" : r.detail}</small>
@@ -226,10 +226,8 @@ export default function App() {
   const { page, param, navigate } = useHashRoute();
   const settings = useSettings();
   const backend = useBackendStatus(`${BACKEND_URL}/api/health`);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [palette, setPalette] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [filter, setFilter] = useState("");
   // Visited pages stay mounted (hidden) so switching away does not discard their state.
   const [visited, setVisited] = useState<PageId[]>(() => [page]);
   if (!visited.includes(page)) setVisited([...visited, page]);
@@ -239,7 +237,9 @@ export default function App() {
   useEffect(() => {
     document.title = `${current.title} · OS Lab Studio`;
     pushRecent(page);
-    setMobileOpen(false);
+    document
+      .querySelector(".studio-subnav [aria-current='page'], .studio-sections [aria-current='true']")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (first.current) first.current = false;
     else {
       main.current?.scrollTo({ top: 0 });
@@ -256,45 +256,18 @@ export default function App() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPalette((v) => !v);
-      } else if ((e.metaKey || e.ctrlKey) && e.key === "\\") {
-        e.preventDefault();
-        settingsStore.set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed }));
       } else if (e.key === "Escape") {
-        setMobileOpen(false);
         setSettingsOpen(false);
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
-  const filtered = filter
-    ? PAGES.filter((p) => searchScore(filter, p.title, p.keywords ?? "", p.description) > 0)
-    : PAGES;
-  const collapsed = settings.sidebarCollapsed;
-  const toggleGroup = (g: string) =>
-    settingsStore.set((s) => ({
-      collapsedGroups: s.collapsedGroups.includes(g)
-        ? s.collapsedGroups.filter((x) => x !== g)
-        : [...s.collapsedGroups, g],
-    }));
-  const navLink = (p: NavPage) => (
-    <button
-      key={p.id}
-      className="nav-link"
-      aria-current={p.id === page ? "page" : undefined}
-      title={collapsed ? p.title : undefined}
-      onClick={() => navigate(p.id)}
-    >
-      <p.icon size={15} />
-      <span>{p.title}</span>
-    </button>
-  );
+  const sectionPages = PAGES.filter((p) => p.section === current.section);
   const conn = { checking: "checking", online: "backend online", offline: "backend offline" }[backend.status];
   return (
     <BackendContext.Provider value={backend}>
-      <div
-        className={"studio" + (collapsed ? " sidebar-collapsed" : "") + (mobileOpen ? " mobile-open" : "")}
-      >
+      <div className="studio">
         <a
           className="skip-link"
           href="#studio-main"
@@ -305,88 +278,59 @@ export default function App() {
         >
           Skip to content
         </a>
-        <header className="studio-top">
-          <button
-            className="icon-button mobile-only"
-            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((v) => !v)}
-          >
-            {mobileOpen ? <X size={17} /> : <Menu size={17} />}
-          </button>
-          <button className="studio-brand" onClick={() => navigate("home")} aria-label="OS Lab Studio home">
-            <span className="studio-brand-mark">
-              <Cpu size={16} />
-            </span>
-            <span className="studio-brand-text">
-              OS Lab <small>Studio</small>
-            </span>
-          </button>
-          <nav className="studio-sections" aria-label="Sections">
-            {SECTIONS.map((s) => (
-              <button key={s.id} aria-current={current.section === s.id} onClick={() => navigate(s.landing)}>
-                {s.title}
+        <header className="studio-head">
+          <div className="studio-top">
+            <button className="studio-brand" onClick={() => navigate("home")} aria-label="OS Lab Studio home">
+              <span className="studio-brand-mark">
+                <Cpu size={20} />
+              </span>
+              <span className="studio-brand-text">
+                OS Lab<small>Studio</small>
+              </span>
+            </button>
+            <div className="studio-top-right">
+              <button className="studio-search" onClick={() => setPalette(true)} aria-label="Search (Ctrl+K)">
+                <Search size={15} />
+                <span>Search experiments, lessons, glossary</span>
+                <kbd>⌘K</kbd>
               </button>
-            ))}
-          </nav>
-          <div className="studio-top-right">
-            <button className="studio-search" onClick={() => setPalette(true)} aria-label="Search (Ctrl+K)">
-              <Search size={14} />
-              <span>Search…</span>
-              <kbd>⌘K</kbd>
-            </button>
-            <button
-              className={"conn " + backend.status}
-              title={`Local tracing backend at ${BACKEND_URL}. Click to re-check.`}
-              onClick={() => void backend.recheck()}
-            >
-              <i /> {conn}
-            </button>
-            <button className="icon-button" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
-              <Settings size={16} />
-            </button>
+              <button
+                className={"conn " + backend.status}
+                title={`Local tracing backend at ${BACKEND_URL}. Click to re-check.`}
+                aria-label={conn}
+                onClick={() => void backend.recheck()}
+              >
+                <i /> <span>{conn}</span>
+              </button>
+              <button className="icon-button" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
+                <Settings size={17} />
+              </button>
+            </div>
+          </div>
+          <div className="studio-nav">
+            <nav className="studio-sections" aria-label="Sections">
+              {SECTIONS.map((s) => (
+                <button key={s.id} aria-current={current.section === s.id} onClick={() => navigate(s.landing)}>
+                  {s.title}
+                </button>
+              ))}
+            </nav>
+            {sectionPages.length > 1 && (
+              <nav className="studio-subnav" aria-label="Pages in this section">
+                {sectionPages.map((p) => (
+                  <button
+                    key={p.id}
+                    aria-current={p.id === page ? "page" : undefined}
+                    onClick={() => navigate(p.id)}
+                  >
+                    {p.id === "experiments" ? "All" : p.title}
+                  </button>
+                ))}
+              </nav>
+            )}
           </div>
         </header>
-        <div className="studio-body">
-          <aside className="studio-sidebar" aria-label="Experiments">
-            <div className="sidebar-filter">
-              <input
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                placeholder="Filter experiments"
-                aria-label="Filter experiments"
-              />
-            </div>
-            <nav className="sidebar-scroll">
-              {GROUPS.map((g) => {
-                const items = filtered.filter((p) => p.group === g);
-                if (!items.length) return null;
-                const open = !!filter || collapsed || !settings.collapsedGroups.includes(g);
-                return (
-                  <div className="nav-group" key={g}>
-                    <button className="nav-group-head" aria-expanded={open} onClick={() => toggleGroup(g)}>
-                      <ChevronDown size={12} /> {g}
-                    </button>
-                    {open && items.map(navLink)}
-                  </div>
-                );
-              })}
-              {filtered.length === 0 && <div className="nav-empty">No experiments match.</div>}
-            </nav>
-            <div className="sidebar-foot">
-              <span>OS LAB STUDIO · 0.2</span>
-              <button
-                className="icon-button"
-                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                title={`${collapsed ? "Expand" : "Collapse"} sidebar (Ctrl+\\)`}
-                onClick={() => settingsStore.set({ sidebarCollapsed: !collapsed })}
-              >
-                {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
-              </button>
-            </div>
-          </aside>
-          <div className="scrim" onClick={() => setMobileOpen(false)} />
-          <main className="studio-main" id="studio-main" ref={main} tabIndex={-1}>
+        <main className="studio-main" id="studio-main" ref={main} tabIndex={-1}>
             {visited.map((id) => {
               const info = pageInfo(id);
               return (
@@ -413,8 +357,7 @@ export default function App() {
                 </section>
               );
             })}
-          </main>
-        </div>
+        </main>
         {palette && <CommandPalette onClose={() => setPalette(false)} navigate={navigate} />}
         {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
       </div>

@@ -41,14 +41,14 @@ const theme = EditorView.theme(
   {
     "&": {
       height: "100%",
-      backgroundColor: "var(--bg-inset)",
+      backgroundColor: "var(--bg-panel)",
       color: "var(--text-primary)",
       fontSize: "13px",
     },
     ".cm-scroller": { fontFamily: "var(--font-mono)", lineHeight: "1.6" },
-    ".cm-content": { caretColor: "#7cb2ff", padding: "8px 0" },
+    ".cm-content": { caretColor: "var(--text-primary)", padding: "8px 0" },
     ".cm-gutters": {
-      backgroundColor: "var(--bg-inset)",
+      backgroundColor: "var(--bg-panel)",
       color: "var(--text-muted)",
       border: "none",
       borderRight: "1px solid var(--border-subtle)",
@@ -56,25 +56,26 @@ const theme = EditorView.theme(
     ".cm-lineNumbers .cm-gutterElement": { padding: "0 10px 0 12px", cursor: "pointer" },
     ".cm-activeLineGutter": { backgroundColor: "transparent", color: "var(--text-secondary)" },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
-      backgroundColor: "#1e3a5f !important",
+      backgroundColor: "var(--sel) !important",
     },
-    ".cm-exec-line": { backgroundColor: "#173a63", boxShadow: "inset 3px 0 0 #3b82f6" },
-    ".cm-related-line": { backgroundColor: "#13283c", boxShadow: "inset 3px 0 0 #22d3ee66" },
+    ".cm-exec-line": { backgroundColor: "var(--sel)", boxShadow: "inset 2px 0 0 var(--sel-edge)" },
+    ".cm-related-line": { boxShadow: "inset 2px 0 0 var(--border-strong)" },
     "&.cm-focused": { outline: "none" },
-    ".cm-matchingBracket": { backgroundColor: "#24415f", color: "inherit" },
+    ".cm-matchingBracket": { backgroundColor: "var(--bg-hover)", color: "inherit" },
   },
   { dark: true },
 );
+// Deliberately muted: code is read alongside data views, so syntax colour stays in the background.
 const highlight = HighlightStyle.define([
-  { tag: [t.keyword, t.controlKeyword, t.modifier], color: "#c792ea" },
-  { tag: [t.typeName, t.standard(t.typeName)], color: "#7dd3fc" },
-  { tag: [t.number, t.bool], color: "#fbbf24" },
-  { tag: [t.string, t.character], color: "#86efac" },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: "#64748b", fontStyle: "italic" },
-  { tag: [t.function(t.variableName), t.function(t.definition(t.variableName))], color: "#93c5fd" },
-  { tag: [t.processingInstruction, t.meta], color: "#f472b6" },
-  { tag: [t.operator, t.punctuation], color: "#94a3b8" },
-  { tag: t.variableName, color: "#e2e8f0" },
+  { tag: [t.keyword, t.controlKeyword, t.modifier], color: "#9db8e0" },
+  { tag: [t.typeName, t.standard(t.typeName)], color: "#9db8e0" },
+  { tag: [t.number, t.bool], color: "#d8c28f" },
+  { tag: [t.string, t.character], color: "#a9c7a4" },
+  { tag: [t.comment, t.lineComment, t.blockComment], color: "#7a7a7a", fontStyle: "italic" },
+  { tag: [t.function(t.variableName), t.function(t.definition(t.variableName))], color: "#ffffff" },
+  { tag: [t.processingInstruction, t.meta], color: "#a5a5a5" },
+  { tag: [t.operator, t.punctuation], color: "#a5a5a5" },
+  { tag: t.variableName, color: "#e6e6e6" },
 ]);
 
 export default function CodeEditor({

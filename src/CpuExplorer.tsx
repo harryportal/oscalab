@@ -231,7 +231,7 @@ export default function CpuExplorer({ go }: { go: Go }) {
           <Eye size={13} /> Focus core {core}
         </button>
         <span className="sep" />
-        <Route size={14} color="var(--accent-cyan)" />
+        <Route size={14} color="var(--text-muted)" />
         <select
           className="tb-select"
           aria-label="Execution path"

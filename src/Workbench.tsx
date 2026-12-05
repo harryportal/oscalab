@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Code2, Cpu, Filter, Hammer, ListTree, Search } from "lucide-react";
+import { AlertTriangle, Cpu, Filter, Hammer, ListTree, Search } from "lucide-react";
 import CodeEditor from "./CodeEditor";
 import DeepCpu from "./DeepCpu";
 import UnifiedCpu from "./UnifiedCpu";
@@ -9,7 +9,7 @@ import { analyzeInstruction, dependencyGraph, traceToCpuProgram, type Unit } fro
 import { BACKEND_URL, LabActiveContext, useBackend, useLabActive } from "./ui";
 import { changedKeys } from "./ui-logic";
 import { simulateTrace } from "./unified-engine";
-import { Dock, ExecControls, FidelityBadges, Split, Unavailable, useNarrow, usePlayer } from "./workspace";
+import { BottomPanel, Dock, ExecControls, FidelityBadges, Split, Unavailable, useNarrow, usePlayer } from "./workspace";
 import "./workbench.css";
 
 type MicroEntry = {
@@ -60,7 +60,7 @@ const isInstr = (f?: { instruction: string }) => !!f && !f.instruction.startsWit
 
 type CenterTab = "pipeline" | "die" | "rob" | "deps";
 type RightTab = "inspect" | "memory" | "stats";
-type LeftTab = "asm" | "diag";
+type LeftTab = "source" | "asm" | "diag";
 
 export default function Workbench() {
   const backend = useBackend();
@@ -76,7 +76,7 @@ export default function Workbench() {
   const [step, setStep] = useState(0);
   const [center, setCenter] = useState<CenterTab>("pipeline");
   const [right, setRight] = useState<RightTab>("inspect");
-  const [left, setLeft] = useState<LeftTab>("asm");
+  const [left, setLeft] = useState<LeftTab>("source");
   const [mobileTab, setMobileTab] = useState<"source" | "exec" | "state" | "events">("source");
   const frames = result?.trace ?? [];
   const assembly = result?.assembly ?? [];
@@ -113,7 +113,7 @@ export default function Workbench() {
       }
       setResult(data);
       setStep(0);
-      setLeft("asm");
+      setLeft((l) => (l === "diag" ? "source" : l));
       traceStore.set({
         compiled: {
           trace: data.trace ?? [],
@@ -187,41 +187,44 @@ export default function Workbench() {
 
   // ---------- Panels ----------
   const sourcePanel = (
-    <Split direction="vertical" size={300} min={120} fixed="last" storageKey="wb-left" label="assembly panel">
-      <Dock
-        title="Source"
-        icon={<Code2 size={13} />}
-        meta={
-          <span className="wb-src-opts">
-            <select
-              className="tb-select"
-              aria-label="Program kind"
-              value={mode}
-              onChange={(e) => {
-                const m = e.target.value as "function" | "program";
-                setMode(m);
-                setSource(m === "function" ? DEFAULT : PROGRAM);
-              }}
-            >
-              <option value="function">compute(a, b, c)</option>
-              <option value="program" disabled={backend.info ? !backend.info.standalone : false}>
-                main(){backend.info && !backend.info.standalone ? " — Linux only" : ""}
-              </option>
-            </select>
-            <select
-              className="tb-select"
-              aria-label="Optimisation level"
-              value={optimization}
-              onChange={(e) => setOptimization(e.target.value)}
-            >
-              <option value="0">-O0</option>
-              <option value="1">-O1</option>
-              <option value="2">-O2</option>
-            </select>
-          </span>
-        }
-        flush
-      >
+    <Dock
+      tabs={[
+        { id: "source" as LeftTab, label: "Source" },
+        { id: "asm" as LeftTab, label: `Assembly${assembly.length ? ` · ${assembly.length}` : ""}` },
+        { id: "diag" as LeftTab, label: error ? "Diagnostics ●" : "Diagnostics" },
+      ]}
+      tab={left}
+      onTab={setLeft}
+      flush
+    >
+      <div className="dock-fill wb-source" hidden={left !== "source"}>
+        <div className="wb-src-bar">
+          <select
+            className="tb-select"
+            aria-label="Program kind"
+            value={mode}
+            onChange={(e) => {
+              const m = e.target.value as "function" | "program";
+              setMode(m);
+              setSource(m === "function" ? DEFAULT : PROGRAM);
+            }}
+          >
+            <option value="function">compute(a, b, c)</option>
+            <option value="program" disabled={backend.info ? !backend.info.standalone : false}>
+              main(){backend.info && !backend.info.standalone ? " — Linux only" : ""}
+            </option>
+          </select>
+          <select
+            className="tb-select"
+            aria-label="Optimisation level"
+            value={optimization}
+            onChange={(e) => setOptimization(e.target.value)}
+          >
+            <option value="0">-O0</option>
+            <option value="1">-O1</option>
+            <option value="2">-O2</option>
+          </select>
+        </div>
         <div className="wb-editor">
           <CodeEditor
             label="C++ source"
@@ -250,46 +253,31 @@ export default function Workbench() {
             <span className="dim">Arguments in edi, esi, edx</span>
           </div>
         )}
-      </Dock>
-      <Dock
-        tabs={[
-          { id: "asm" as LeftTab, label: `Assembly${assembly.length ? ` · ${assembly.length}` : ""}` },
-          { id: "diag" as LeftTab, label: error ? "Diagnostics ●" : "Diagnostics" },
-        ]}
-        tab={left}
-        onTab={setLeft}
-        flush
-      >
-        {left === "asm" ? (
-          assembly.length ? (
-            <AssemblyTable
-              rows={assembly}
-              current={frame?.rip}
-              related={relatedRips}
-              onSelect={selectAddress}
-            />
-          ) : (
-            <div className="dock-body">
-              <Unavailable title="No assembly yet">
-                Compile to see Clang's real machine code with bytes and source lines.
-              </Unavailable>
-            </div>
-          )
+      </div>
+      {left === "asm" ? (
+        assembly.length ? (
+          <AssemblyTable rows={assembly} current={frame?.rip} related={relatedRips} onSelect={selectAddress} />
         ) : (
           <div className="dock-body">
-            {error ? (
-              <pre className="alert" role="alert">
-                {error}
-              </pre>
-            ) : result?.diagnostics ? (
-              <pre className="wb-pre">{result.diagnostics}</pre>
-            ) : (
-              <span className="dim">No compiler diagnostics.</span>
-            )}
+            <Unavailable title="No assembly yet">
+              Compile to see Clang's real machine code with bytes and source lines.
+            </Unavailable>
           </div>
-        )}
-      </Dock>
-    </Split>
+        )
+      ) : left === "diag" ? (
+        <div className="dock-body">
+          {error ? (
+            <pre className="alert" role="alert">
+              {error}
+            </pre>
+          ) : result?.diagnostics ? (
+            <pre className="wb-pre">{result.diagnostics}</pre>
+          ) : (
+            <span className="dim">No compiler diagnostics.</span>
+          )}
+        </div>
+      ) : null}
+    </Dock>
   );
 
   const centerPanel = (
@@ -486,12 +474,12 @@ export default function Workbench() {
           <Cpu size={16} /> C++ to CPU
         </span>
         <button
-          className="tb-btn primary"
+          className={"tb-btn" + (frames.length ? "" : " primary")}
           disabled={busy}
           onClick={compile}
           title="Compile and trace (Ctrl/⌘ + Enter in the editor)"
         >
-          <Hammer size={13} /> {busy ? "Compiling…" : "Compile"}
+          <Hammer size={13} /> {busy ? "Compiling…" : frames.length ? "Recompile" : "Compile"}
         </button>
         <span className="sep" />
         <ExecControls
@@ -501,6 +489,7 @@ export default function Workbench() {
           unit="Instruction"
           status={status}
           disabled={!frames.length}
+          runPrimary={frames.length > 0}
           onReset={() => setStep(0)}
         />
         <span className="spacer" />
@@ -530,14 +519,7 @@ export default function Workbench() {
             </div>
           </Dock>
         ) : (
-          <Split
-            direction="vertical"
-            size={210}
-            min={110}
-            fixed="last"
-            storageKey="wb-bottom"
-            label="event stream"
-          >
+          <BottomPanel size={210} min={110} storageKey="wb-bottom" label="event stream">
             <Split size={400} min={280} storageKey="wb-col-left" label="source column">
               {sourcePanel}
               <Split size={340} min={260} fixed="last" storageKey="wb-col-right" label="inspector column">
@@ -546,7 +528,7 @@ export default function Workbench() {
               </Split>
             </Split>
             {eventsPanel}
-          </Split>
+          </BottomPanel>
         )}
       </div>
     </div>
@@ -581,7 +563,7 @@ function EmptyWorkbench({
           Start it with <code>./start.sh</code> (or <code>python3 backend/server.py</code>).
         </Unavailable>
       ) : (
-        <button className="tb-btn primary" onClick={onCompile} disabled={busy}>
+        <button className="tb-btn" onClick={onCompile} disabled={busy}>
           <Hammer size={13} /> Compile &amp; trace
         </button>
       )}

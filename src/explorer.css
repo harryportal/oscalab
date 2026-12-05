@@ -8,7 +8,7 @@
   min-height: 0;
   cursor: grab;
   touch-action: none;
-  background: radial-gradient(circle at 50% 45%, #13202f 0%, #0b1018 70%), var(--bg-primary);
+  background: var(--bg-inset);
 }
 .explorer-viewport.dragging {
   cursor: grabbing;
@@ -31,39 +31,39 @@
   position: absolute;
   left: 12px;
   bottom: 10px;
-  font: 10.5px var(--font-mono);
+  font-size: var(--text-xs);
   color: var(--text-muted);
-  background: #0b1018cc;
+  background: rgba(0, 0, 0, 0.75);
   padding: 3px 8px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   pointer-events: none;
 }
 .explorer-inspector {
-  border-left: 1px solid var(--border-default);
+  border-left: 1px solid var(--border-subtle);
   min-height: 0;
 }
 .die-outline {
-  fill: #0e1621;
-  stroke: #2a3b52;
+  fill: var(--bg-panel);
+  stroke: var(--border-default);
   stroke-width: 2;
 }
 .explorer-svg text {
   font: 11px var(--font-mono);
-  fill: #b8c7da;
+  fill: var(--text-secondary);
   pointer-events: none;
 }
 .core-frame rect {
-  fill: #111c2a;
-  stroke: #31455f;
+  fill: var(--bg-elevated);
+  stroke: var(--border-default);
   stroke-width: 1.5;
 }
 .core-frame.on rect {
-  stroke: var(--accent-primary);
+  stroke: var(--primary);
   stroke-width: 2.5;
 }
 .core-frame .core-title {
   font-weight: 600;
-  fill: #e2ecf8;
+  fill: var(--text-primary);
   letter-spacing: 1px;
 }
 .explorer-svg .blk text {
@@ -73,81 +73,82 @@
   cursor: pointer;
 }
 .blk rect {
-  fill: #172537;
-  stroke: #2d4360;
+  fill: var(--data-fill);
+  stroke: var(--border-default);
   stroke-width: 1;
   transition:
     fill 0.15s,
     stroke 0.15s;
 }
 .blk:hover rect {
-  fill: #1e3350;
+  fill: var(--bg-hover);
 }
 .blk:focus-visible {
   outline: none;
 }
 .blk:focus-visible rect,
 .blk.sel rect {
-  stroke: var(--accent-cyan);
+  stroke: var(--primary);
   stroke-width: 2;
 }
 .blk.onpath rect {
-  fill: #12324a;
+  fill: var(--data-fill-strong);
 }
 .blk.active rect {
-  fill: #0f4c5c;
-  stroke: var(--accent-cyan);
+  fill: var(--accent-fill);
+  stroke: var(--primary);
   stroke-width: 2.5;
 }
 .blk.l1 rect,
 .blk.l2 rect {
-  fill: #1a2433;
+  fill: var(--bg-elevated);
 }
 .shared.interconnect rect {
   fill: none;
-  stroke: #3b5676;
+  stroke: var(--border-default);
   stroke-width: 6;
   stroke-dasharray: 2 6;
 }
 .shared.interconnect.sel rect,
 .shared.interconnect.active rect {
-  stroke: var(--accent-cyan);
+  stroke: var(--primary);
 }
 .shared.llc > rect:first-child {
-  fill: #141f2e;
+  fill: var(--bg-elevated);
 }
 .shared .slice {
-  fill: #1c2c42;
-  stroke: #2d4360;
+  fill: var(--data-fill);
+  stroke: var(--border-default);
 }
 .ring-stub {
-  stroke: #3b5676;
+  stroke: var(--border-default);
   stroke-width: 4;
   stroke-dasharray: 2 6;
 }
 .path-line {
   fill: none;
-  stroke: var(--accent-cyan);
+  stroke: var(--accent-primary);
   stroke-width: 2.5;
   stroke-linejoin: round;
   opacity: 0.85;
   pointer-events: none;
 }
 .path-dot circle {
-  fill: #0b1018;
-  stroke: var(--accent-cyan);
+  fill: var(--bg-inset);
+  stroke: var(--accent-primary);
   stroke-width: 1.5;
 }
 .path-dot.now circle {
-  fill: var(--accent-cyan);
+  fill: var(--primary);
+  stroke: var(--primary);
 }
 .path-dot text {
   font: 600 10px var(--font-mono) !important;
   text-anchor: middle;
-  fill: #e0fbff !important;
+  fill: var(--text-primary) !important;
 }
 .path-dot.now text {
-  fill: #062029 !important;
+  fill: var(--text-on-accent) !important;
 }
 .explorer-die {
   position: relative;
@@ -157,7 +158,7 @@
 .explorer-die img {
   width: 100%;
   display: block;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   user-select: none;
 }
 .explorer-overlay {
@@ -167,28 +168,28 @@
   height: 100%;
 }
 .die-core rect {
-  fill: #3b82f610;
-  stroke: #7cb2ff88;
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: rgba(255, 255, 255, 0.45);
   stroke-width: 1.5;
   stroke-dasharray: 6 4;
   cursor: pointer;
 }
 .die-core.on rect {
-  fill: #22d3ee1c;
-  stroke: var(--accent-cyan);
+  fill: var(--accent-fill);
+  stroke: var(--primary);
   stroke-width: 2.5;
   stroke-dasharray: none;
 }
 .die-core text {
   font: 13px var(--font-mono);
-  fill: #e2ecf8;
+  fill: var(--text-primary);
   paint-order: stroke;
-  stroke: #000a;
+  stroke: rgba(0, 0, 0, 0.67);
   stroke-width: 3px;
 }
 .explorer-name {
   font-size: 17px;
-  font-weight: 650;
+  font-weight: 500;
   margin-bottom: 6px;
 }
 .explorer-text {
@@ -210,14 +211,14 @@
   padding: 2px 4px;
   color: var(--text-secondary);
   text-align: left;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 .path-steps li.done button {
   color: var(--text-muted);
 }
 .path-steps li.now button {
-  color: #e0fbff;
-  background: #0f4c5c;
+  color: var(--text-primary);
+  background: var(--sel);
 }
 @media (max-width: 1100px) {
   .explorer-body {

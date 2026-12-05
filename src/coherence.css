@@ -28,8 +28,8 @@
   transition: border-color 0.2s;
 }
 .coh-core.acting {
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 1px var(--accent-primary);
+  border-color: var(--sel-edge);
+  box-shadow: 0 0 0 1px var(--sel-edge);
 }
 .coh-core-head {
   display: flex;
@@ -41,12 +41,12 @@
   letter-spacing: 1px;
 }
 .coh-core-head span.on {
-  color: var(--accent-cyan);
+  color: var(--accent-primary);
 }
 .coh-l1,
 .coh-mem {
   border: 1px solid var(--border-subtle);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 8px;
   display: grid;
   gap: 4px;
@@ -57,14 +57,13 @@
 }
 .coh-l1.on,
 .coh-mem.on {
-  border-color: var(--accent-cyan);
-  background: #0f2b36;
+  border-color: var(--sel-edge);
+  background: var(--accent-fill);
 }
 .coh-l1-title {
-  font: 600 10.5px var(--font-mono);
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
   margin-bottom: 2px;
 }
 .coh-line {
@@ -73,18 +72,18 @@
   gap: 8px;
   align-items: center;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: var(--bg-elevated);
   color: var(--text-primary);
-  font: 12px var(--font-mono);
+  font: var(--text-sm) var(--font-mono);
   text-align: left;
 }
 .coh-line.sel {
-  border-color: var(--accent-primary);
+  border-color: var(--sel-edge);
 }
 .coh-line.changed {
-  background: #2b2412;
+  background: var(--sel);
 }
 .coh-bus {
   grid-column: 1 / -1;
@@ -93,16 +92,16 @@
   align-items: center;
   gap: 12px;
   padding: 9px 12px;
-  border-radius: 8px;
-  border: 1px dashed #3b5676;
-  font: 12px var(--font-mono);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-default);
+  font: var(--text-sm) var(--font-mono);
   color: var(--text-secondary);
 }
 .coh-bus.on {
   border-style: solid;
-  border-color: var(--accent-cyan);
-  background: #0f2b36;
-  color: #e0fbff;
+  border-color: var(--sel-edge);
+  background: var(--accent-fill);
+  color: var(--text-primary);
 }
 .coh-mem {
   grid-column: 1 / -1;
@@ -117,7 +116,7 @@
   gap: 2px;
   min-width: 86px;
   padding: 6px 9px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   color: var(--text-primary);
@@ -129,7 +128,7 @@
   color: var(--text-muted);
 }
 .coh-cell.sel {
-  border-color: var(--accent-primary);
+  border-color: var(--sel-edge);
 }
 .coh-note {
   font-size: 11px;
@@ -137,20 +136,17 @@
 }
 .coh-transitions {
   margin-top: 14px;
-  padding: 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
-  background: var(--bg-inset);
+  padding: 12px 0;
+  border-top: 1px solid var(--border-default);
   display: grid;
   gap: 6px;
   font-size: var(--text-md);
 }
 .coh-transitions h4 {
   margin: 0;
-  font: 600 10.5px var(--font-mono);
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text-primary);
 }
 .coh-change {
   font: 12.5px var(--font-mono);
@@ -194,13 +190,13 @@
   font-size: 13px;
 }
 .bp-state.on {
-  border-color: var(--accent-cyan);
-  background: #0f3a45;
-  color: #e0fbff;
+  border-color: var(--sel-edge);
+  background: var(--sel);
+  color: var(--text-primary);
 }
 .bp-state.from {
   border-style: dashed;
-  border-color: #3b82f6;
+  border-color: var(--border-strong);
 }
 .bp-arrows {
   grid-column: 1 / -1;
@@ -219,7 +215,7 @@
   gap: 2px;
   width: 44px;
   padding: 5px 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   color: var(--text-primary);
@@ -227,14 +223,14 @@
   text-align: center;
 }
 .bp-cell.miss {
-  border-color: #6b2d3a;
+  border-color: var(--danger);
   background: var(--danger-soft);
 }
 .bp-cell.hit {
-  border-color: #1f4d3d;
+  border-color: var(--border-default);
 }
 .bp-cell.current {
-  box-shadow: 0 0 0 2px var(--accent-primary);
+  box-shadow: 0 0 0 2px var(--sel-edge);
 }
 .bp-cell.future {
   opacity: 0.35;

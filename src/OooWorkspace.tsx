@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, ListTree, Search, Shuffle } from "lucide-react";
 import CodeEditor from "./CodeEditor";
 import { DEFAULT_PROGRAM, latency, simulate, units, type Entry, type Snapshot } from "./ooo-engine";
-import { Dock, ExecControls, FidelityBadges, Split, Unavailable, useNarrow, usePlayer } from "./workspace";
+import { BottomPanel, Dock, ExecControls, FidelityBadges, Split, Unavailable, useNarrow, usePlayer } from "./workspace";
 import "./workbench.css";
 
 type Center = "timeline" | "rob" | "rs" | "units" | "deps";
@@ -412,14 +412,7 @@ export default function OooWorkspace() {
             </div>
           </Dock>
         ) : (
-          <Split
-            direction="vertical"
-            size={190}
-            min={110}
-            fixed="last"
-            storageKey="ooo-bottom"
-            label="event log"
-          >
+          <BottomPanel size={190} min={110} storageKey="ooo-bottom" label="event log">
             <Split size={300} min={240} storageKey="ooo-left" label="program column">
               {programPanel}
               <Split size={330} min={260} fixed="last" storageKey="ooo-right" label="inspector column">
@@ -428,7 +421,7 @@ export default function OooWorkspace() {
               </Split>
             </Split>
             {bottomPanel}
-          </Split>
+          </BottomPanel>
         )}
       </div>
     </div>

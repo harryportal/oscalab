@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, GitFork, ListTree } from "lucide-react";
 import { simulateBranches, type BranchFrame } from "./cpu-systems-engine";
-import { Dock, ExecControls, FidelityBadges, Split, useNarrow, usePlayer } from "./workspace";
+import { BottomPanel, Dock, ExecControls, FidelityBadges, Split, useNarrow, usePlayer } from "./workspace";
 import "./coherence.css";
 
 const STATES = ["Strong not taken", "Weak not taken", "Weak taken", "Strong taken"];
@@ -238,20 +238,13 @@ export default function BranchLab() {
             </div>
           </Dock>
         ) : (
-          <Split
-            direction="vertical"
-            size={160}
-            min={90}
-            fixed="last"
-            storageKey="bp-bottom"
-            label="event log"
-          >
+          <BottomPanel size={160} min={90} storageKey="bp-bottom" label="event log">
             <Split size={320} min={240} storageKey="bp-left" label="outcome column">
               {inputPanel}
               {machinePanel}
             </Split>
             {logPanel}
-          </Split>
+          </BottomPanel>
         )}
       </div>
     </div>

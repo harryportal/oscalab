@@ -7,10 +7,8 @@
   display: grid;
   gap: 12px;
   align-content: start;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
-  background: var(--bg-panel);
+  padding: 14px 0;
+  border-top: 1px solid var(--border-default);
 }
 .insight-card header {
   display: flex;
@@ -20,8 +18,8 @@
 }
 .insight-card h3 {
   margin: 0;
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--text-lg);
+  font-weight: 500;
 }
 .insight-note {
   color: var(--text-muted);
@@ -41,15 +39,12 @@
   display: grid;
   gap: 2px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
 }
 .metric-tile span {
-  font: 10.5px var(--font-mono);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
 }
 .metric-tile strong {
   font: 600 20px var(--font-mono);
@@ -76,16 +71,16 @@
   white-space: nowrap;
 }
 .bar-track {
-  height: 12px;
-  border-radius: 3px;
-  background: var(--bg-inset);
+  height: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
   overflow: hidden;
 }
 .bar-track i {
   display: block;
   height: 100%;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #1d4ed8, #22d3ee);
+  border-radius: var(--radius-sm);
+  background: var(--data-text);
 }
 .bar-value small {
   font-size: 10.5px;
