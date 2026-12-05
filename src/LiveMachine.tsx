@@ -19,9 +19,9 @@ const events: Event[] = [
   {
     kind: "dispatch",
     thread: "T1",
-    title: "Scheduler dispatches thread T1",
+    title: "Scheduler dispatches T1",
     detail:
-      "The kernel selects runnable thread T1. Its saved register state is restored and user-mode execution resumes on core 0.",
+      "The kernel restores T1’s saved registers and resumes it in user mode on core 0.",
     path: "cpu",
     register: "RIP 0x401000 · RAX 0",
     cache: "L1 ready",
@@ -33,7 +33,7 @@ const events: Event[] = [
     thread: "T1",
     title: "T1 requests a load",
     detail:
-      "The CPU issues a load from a virtual address. Address translation and cache lookup happen in hardware; the OS is not involved on every hit.",
+      "The CPU loads from a virtual address. Translation and cache lookup run in hardware; the OS is not involved on a hit.",
     path: "cache",
     register: "RIP 0x401004 · LOAD [A]",
     cache: "L1 lookup",
@@ -43,9 +43,9 @@ const events: Event[] = [
   {
     kind: "cache",
     thread: "T1",
-    title: "L1 cache miss; check lower levels",
+    title: "L1 miss; check lower levels",
     detail:
-      "The cache hierarchy checks for the requested line. This teaching model compresses L2/L3 into a single shared-cache stage.",
+      "The lower cache levels are checked for the line. L2 and L3 are shown as one shared-cache stage.",
     path: "cache",
     register: "RIP 0x401004 · stalled",
     cache: "L1 MISS · LLC MISS",
@@ -57,7 +57,7 @@ const events: Event[] = [
     thread: "T1",
     title: "Cache line fetched from DRAM",
     detail:
-      "The memory controller returns a cache line from DRAM to the CPU caches. The instruction can then complete.",
+      "The memory controller returns the line from DRAM to the caches, and the load completes.",
     path: "ram",
     register: "RAX ← 42 · RIP 0x401008",
     cache: "L1 line A: 42",
@@ -69,7 +69,7 @@ const events: Event[] = [
     thread: "T1",
     title: "NVMe command submitted",
     detail:
-      "The OS driver places an I/O command in a submission queue and rings the device doorbell. The device can perform DMA without the CPU copying every byte.",
+      "The driver queues an I/O command and rings the device doorbell. The device transfers data by DMA instead of the CPU copying each byte.",
     path: "storage",
     register: "Kernel → user return",
     cache: "L1 line A: 42",
@@ -79,9 +79,9 @@ const events: Event[] = [
   {
     kind: "dispatch",
     thread: "T1",
-    title: "T1 continues user-mode work",
+    title: "T1 continues in user mode",
     detail:
-      "While the storage device processes its request, the CPU can execute instructions. Device work and CPU work overlap.",
+      "The CPU keeps executing while the device works; CPU and device work overlap.",
     path: "cpu",
     register: "RIP 0x401020 · RAX 42",
     cache: "L1 line A: 42",
@@ -91,9 +91,9 @@ const events: Event[] = [
   {
     kind: "interrupt",
     thread: "T1",
-    title: "NVMe completion interrupt arrives",
+    title: "NVMe completion interrupt",
     detail:
-      "The device signals completion (typically via MSI/MSI-X). The CPU recognizes the interrupt at an architectural boundary and enters a kernel interrupt handler.",
+      "The device signals completion, typically via MSI/MSI-X. At an instruction boundary the CPU enters the kernel interrupt handler.",
     path: "interrupt",
     register: "T1 interrupted at RIP 0x401024",
     cache: "L1 line A: 42",
@@ -105,7 +105,7 @@ const events: Event[] = [
     thread: "T1",
     title: "CPU enters kernel interrupt context",
     detail:
-      "Hardware and kernel entry code preserve the state required to service the interrupt. Exactly which state is saved depends on architecture and entry path.",
+      "Hardware and kernel entry code save the state needed to service the interrupt. What is saved depends on the architecture.",
     path: "cpu",
     register: "T1 state preserved",
     cache: "L1 line A: 42",
@@ -115,9 +115,9 @@ const events: Event[] = [
   {
     kind: "handler",
     thread: "T1",
-    title: "Driver handles I/O completion",
+    title: "Driver handles completion",
     detail:
-      "The kernel acknowledges the completion, updates I/O state, and may wake a thread waiting for the result. An interrupt does not necessarily cause a context switch.",
+      "The kernel acknowledges the completion, updates I/O state and may wake a waiting thread. An interrupt does not necessarily cause a context switch.",
     path: "storage",
     register: "Kernel handler executing",
     cache: "L1 line A: 42",
@@ -127,9 +127,9 @@ const events: Event[] = [
   {
     kind: "save",
     thread: "T1",
-    title: "Scheduler decides to switch threads",
+    title: "Scheduler switches threads",
     detail:
-      "In this illustrative scenario, T1 yields after the handler. The kernel saves its remaining scheduling context and selects ready thread T2.",
+      "Here T1 yields after the handler. The kernel saves T1’s remaining context and selects ready thread T2.",
     path: "cpu",
     register: "T1 context → saved",
     cache: "L1 line A: 42",
@@ -139,9 +139,9 @@ const events: Event[] = [
   {
     kind: "restore",
     thread: "T2",
-    title: "Restore T2 and switch address space",
+    title: "Restore T2 and its address space",
     detail:
-      "The kernel loads T2’s saved CPU context and switches to its address-space context as required. TLB behavior depends on architecture and address-space tagging.",
+      "The kernel loads T2’s saved context and switches address space if needed. Whether the TLB is flushed depends on address-space tagging.",
     path: "cpu",
     register: "T2 RIP 0x502000 · RAX 7",
     cache: "Caches may remain warm",
@@ -153,7 +153,7 @@ const events: Event[] = [
     thread: "T2",
     title: "T2 accesses its memory",
     detail:
-      "T2 executes on the same physical core, using its own virtual address space. Hardware translates addresses and accesses the shared physical memory system.",
+      "T2 runs on the same core in its own virtual address space, sharing the physical memory system.",
     path: "ram",
     register: "T2 RIP 0x502004 · RAX 7",
     cache: "L1 line B: 7",

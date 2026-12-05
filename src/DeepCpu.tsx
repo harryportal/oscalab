@@ -25,97 +25,97 @@ export const unitInfo: Record<Unit, { name: string; description: string; categor
     name: "Instruction fetch / L1I",
     category: "Front end",
     description:
-      "Fetches instruction bytes using the next predicted instruction address. An L1 instruction cache and instruction TLB help avoid expensive memory accesses.",
+      "Fetches instruction bytes at the predicted next address. The L1 instruction cache and instruction TLB avoid slow memory accesses.",
   },
   predict: {
     name: "Branch predictor",
     category: "Front end",
     description:
-      "Predicts branch direction and targets to keep the pipeline fed. Incorrect predictions flush speculative work and redirect fetching.",
+      "Predicts branch directions and targets to keep the pipeline fed. A misprediction flushes speculative work and redirects fetch.",
   },
   decode: {
     name: "Decoders / µop cache",
     category: "Front end",
     description:
-      "Converts ISA instructions into internal micro-operations. Some modern processors cache decoded operations to bypass repeated decoding.",
+      "Converts ISA instructions into micro-operations. Some CPUs cache decoded µops to skip repeated decoding.",
   },
   rename: {
     name: "Register rename / ROB",
     category: "Out-of-order engine",
     description:
-      "Maps architectural registers onto physical registers, avoiding false dependencies. The reorder buffer tracks in-flight operations for precise retirement.",
+      "Maps architectural registers to physical registers, removing false dependencies. The reorder buffer tracks in-flight µops for precise retirement.",
   },
   scheduler: {
     name: "Issue queues / scheduler",
     category: "Out-of-order engine",
     description:
-      "Tracks operand readiness and dispatches ready micro-operations to suitable execution units, potentially out of original program order.",
+      "Tracks operand readiness and sends ready µops to execution units, possibly out of program order.",
   },
   alu: {
     name: "Integer ALUs",
     category: "Execution",
     description:
-      "Execute integer arithmetic, logic, comparisons, shifts, and address-related operations. Multiple ALUs may work simultaneously.",
+      "Integer arithmetic, logic, comparisons, shifts and address calculations. Several ALUs can run in parallel.",
   },
   vector: {
     name: "Vector / floating-point units",
     category: "Execution",
     description:
-      "Operate on floating-point and SIMD/vector data. Width, throughput, and instruction support vary substantially by CPU.",
+      "Floating-point and SIMD operations. Width, throughput and supported instructions vary by CPU.",
   },
   loadstore: {
     name: "Load/store units & buffers",
     category: "Memory subsystem",
     description:
-      "Generate addresses and manage in-flight loads and stores. Store buffers and ordering rules allow memory operations to proceed efficiently while preserving required semantics.",
+      "Compute addresses and track in-flight loads and stores. Store buffers let memory operations proceed while preserving ordering rules.",
   },
   l1: {
     name: "L1 data cache",
     category: "Cache hierarchy",
     description:
-      "A very small, fast cache close to the core. A hit avoids accessing larger, slower caches. Data is stored in cache lines.",
+      "Small, fast cache next to the core; data moves in cache lines. A hit avoids the slower levels.",
   },
   l2: {
     name: "L2 cache",
     category: "Cache hierarchy",
     description:
-      "A larger cache usually private to a core, or shared by a small cluster. Access generally takes longer than L1.",
+      "Larger and slower than L1; private to a core or shared by a small cluster.",
   },
   llc: {
     name: "Last-level cache / L3",
     category: "Cache hierarchy",
     description:
-      "A larger shared cache, often distributed across slices on a modern chip. Helps reduce traffic to external DRAM.",
+      "Large shared cache, often split into slices across the chip. Reduces traffic to DRAM.",
   },
   tlb: {
     name: "TLB / address translation",
     category: "Memory subsystem",
     description:
-      "Caches virtual-to-physical address translations. A miss may require a hardware page-table walk; invalid mappings can cause a page fault.",
+      "Caches virtual-to-physical translations. A miss triggers a page-table walk; an invalid mapping raises a page fault.",
   },
   memory: {
     name: "Memory controller / DRAM",
     category: "Off-core / package",
     description:
-      "The integrated memory controller communicates with external DRAM. DRAM is not physically on this illustrative CPU die.",
+      "The integrated memory controller talks to DRAM, which sits off the CPU die.",
   },
   retire: {
     name: "Retirement / commit",
     category: "Out-of-order engine",
     description:
-      "Commits completed instructions in program order, making architectural state precise. Speculative results become visible only when safe to retire.",
+      "Commits completed instructions in program order so architectural state stays precise. Speculative results become visible only at retirement.",
   },
   interrupt: {
     name: "Interrupt / privilege control",
     category: "System control",
     description:
-      "Receives interrupts and exceptions, transfers control to the appropriate handler, and supports privilege transitions. The OS handles scheduling and saving additional thread state.",
+      "Delivers interrupts and exceptions to their handlers and manages privilege changes. The OS saves remaining thread state and schedules.",
   },
   interconnect: {
     name: "On-die fabric / mesh",
     category: "Uncore",
     description:
-      "Connects cores, shared caches, memory controllers, and I/O interfaces. Real implementations use rings, meshes, or other proprietary fabrics.",
+      "Connects cores, shared caches, memory controllers and I/O. Real chips use rings, meshes or proprietary fabrics.",
   },
 };
 const e = (
@@ -148,13 +148,13 @@ const e = (
 const programs: Record<string, CpuProgram> = {
   pipeline: {
     title: "Out-of-order instruction execution",
-    subtitle: "Follow ADD and LOAD through a modern speculative pipeline.",
+    subtitle: "ADD and a load through a speculative pipeline.",
     code: ["MOV RAX, 5", "MOV RBX, 3", "ADD RAX, RBX", "MOV RCX, [0x2000]"],
     events: [
       e(
         "Predict next PC",
         "predict",
-        "The predictor supplies the next fetch address. The sequential path is predicted.",
+        "The predictor supplies the next fetch address: the sequential path.",
         "Branch predictor → Fetch",
         "ADD RAX, RBX",
         0x1000,
@@ -164,7 +164,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Fetch instruction",
         "fetch",
-        "Instruction bytes are fetched from L1I at the predicted RIP.",
+        "Fetch reads instruction bytes from L1I at the predicted RIP.",
         "L1I → Fetch buffer",
         "ADD RAX, RBX",
         0x1000,
@@ -174,7 +174,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Decode to µops",
         "decode",
-        "The instruction decoder produces an integer-add micro-operation.",
+        "The decoder emits one integer-add µop.",
         "Decode → Rename",
         "ADD RAX, RBX",
         0x1000,
@@ -185,7 +185,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Rename registers",
         "rename",
-        "The destination RAX is assigned a new physical register. Older mappings remain until retirement.",
+        "RAX gets a new physical register. The old mapping stays until retirement.",
         "Rename → Reorder buffer",
         "ADD RAX, RBX",
         0x1000,
@@ -196,7 +196,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Wait for operands",
         "scheduler",
-        "The add waits until both source operands are ready. It then becomes eligible for issue.",
+        "The add can issue once both source operands are ready.",
         "Issue queue → ALU",
         "ADD RAX, RBX",
         0x1000,
@@ -207,7 +207,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Execute integer add",
         "alu",
-        "An integer ALU computes 5 + 3 = 8 into the speculative physical destination register.",
+        "An ALU computes 5 + 3 = 8 into the speculative physical register.",
         "ALU → Physical register file",
         "ADD RAX, RBX",
         0x1000,
@@ -218,7 +218,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Retire ADD",
         "retire",
-        "The reorder buffer retires the completed ADD in order. Architectural RAX becomes 8.",
+        "The ROB retires ADD in order. Architectural RAX becomes 8.",
         "ROB → Architectural state",
         "ADD RAX, RBX",
         0x1004,
@@ -228,7 +228,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Translate load address",
         "tlb",
-        "A load of [0x2000] checks the data TLB for the physical address translation.",
+        "The load of [0x2000] looks up its physical address in the data TLB.",
         "Load/store → DTLB",
         "MOV RCX, [0x2000]",
         0x1004,
@@ -240,7 +240,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Probe L1 data cache",
         "l1",
-        "The load probes the L1 data cache. In this example, the requested line is absent.",
+        "The line is not in the L1 data cache.",
         "DTLB → L1D",
         "MOV RCX, [0x2000]",
         0x1004,
@@ -252,7 +252,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Probe L2 cache",
         "l2",
-        "The request checks the next cache level; this example also misses L2.",
+        "L2 also misses.",
         "L1D → L2",
         "MOV RCX, [0x2000]",
         0x1004,
@@ -264,7 +264,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Probe shared LLC",
         "llc",
-        "The last-level cache finds the line and returns it toward the requesting core.",
+        "The last-level cache hits and returns the line to the core.",
         "LLC → L2 → L1D",
         "MOV RCX, [0x2000]",
         0x1004,
@@ -276,7 +276,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Retire load",
         "retire",
-        "The load completes and retires after its required dependencies and ordering constraints are satisfied.",
+        "The load completes and retires once its dependencies and ordering rules are satisfied.",
         "Load buffer → ROB",
         "MOV RCX, [0x2000]",
         0x1008,
@@ -289,7 +289,7 @@ const programs: Record<string, CpuProgram> = {
   },
   memory: {
     title: "Cache miss all the way to DRAM",
-    subtitle: "See translation, cache hierarchy and an off-chip memory fetch.",
+    subtitle: "Address translation, the cache hierarchy and an off-chip DRAM fetch.",
     code: ["MOV RAX, [0x4000]", "; assume TLB miss", "; assume all caches miss", "; DRAM returns value 42"],
     events: [
       e(
@@ -306,7 +306,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "DTLB miss",
         "tlb",
-        "The requested translation is absent from the TLB; a page-table walk is needed.",
+        "The translation is not in the TLB; a page-table walk is needed.",
         "DTLB → Page walker",
         "MOV RAX, [0x4000]",
         0x2000,
@@ -318,7 +318,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Page-table walk",
         "tlb",
-        "Hardware reads page-table entries to find a valid mapping and fills the TLB.",
+        "Hardware reads page-table entries, finds a valid mapping and fills the TLB.",
         "Page walker → TLB",
         "MOV RAX, [0x4000]",
         0x2000,
@@ -330,7 +330,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "L1D miss",
         "l1",
-        "The physical address is known, but the requested cache line is not in L1D.",
+        "The physical address is known, but the line is not in L1D.",
         "L1D → L2",
         "MOV RAX, [0x4000]",
         0x2000,
@@ -342,7 +342,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "L2 miss",
         "l2",
-        "L2 does not contain the cache line.",
+        "L2 does not hold the line.",
         "L2 → LLC",
         "MOV RAX, [0x4000]",
         0x2000,
@@ -354,7 +354,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "LLC miss",
         "llc",
-        "The last-level cache also misses. The request must travel to external DRAM.",
+        "The LLC also misses, so the request goes to DRAM.",
         "LLC → Memory controller",
         "MOV RAX, [0x4000]",
         0x2000,
@@ -366,7 +366,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "On-die fabric request",
         "interconnect",
-        "The request crosses the CPU interconnect to reach the memory controller.",
+        "The request crosses the on-die fabric to the memory controller.",
         "Fabric → Memory controller",
         "MOV RAX, [0x4000]",
         0x2000,
@@ -378,7 +378,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "DRAM responds",
         "memory",
-        "External DRAM supplies the cache line containing value 42. Real timings vary with memory configuration and contention.",
+        "DRAM returns the line containing 42. Real latency depends on memory configuration and contention.",
         "DRAM → Memory controller",
         "MOV RAX, [0x4000]",
         0x2000,
@@ -390,7 +390,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Fill caches",
         "l1",
-        "The returning line is installed in the relevant cache levels, according to the processor’s cache policy.",
+        "The line is installed in the cache levels the cache policy dictates.",
         "Memory controller → LLC/L2/L1D",
         "MOV RAX, [0x4000]",
         0x2000,
@@ -402,7 +402,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Retire load",
         "retire",
-        "The load becomes architecturally visible; RAX now holds 42.",
+        "The load retires; RAX now holds 42.",
         "ROB → RAX",
         "MOV RAX, [0x4000]",
         0x2004,
@@ -415,13 +415,13 @@ const programs: Record<string, CpuProgram> = {
   },
   branch: {
     title: "Branch prediction and misprediction",
-    subtitle: "Watch speculation, a wrong-path flush, and recovery.",
+    subtitle: "Speculation, a wrong-path flush and recovery.",
     code: ["CMP RAX, 0", "JNE target", "MOV RBX, 99 ; wrong path", "target: ADD RBX, 1"],
     events: [
       e(
         "Predict taken",
         "predict",
-        "The predictor guesses the conditional branch will be taken. This is a hypothetical prediction.",
+        "The predictor guesses the branch is taken.",
         "Predictor → Fetch",
         "JNE target",
         0x3000,
@@ -431,7 +431,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Speculative fetch",
         "fetch",
-        "The front end fetches instructions from the predicted target before the branch is resolved.",
+        "Fetch continues at the predicted target before the branch resolves.",
         "Predictor → L1I",
         "JNE target",
         0x3000,
@@ -442,7 +442,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Decode wrong path",
         "decode",
-        "Speculative target instructions enter the pipeline. Their results are not yet committed.",
+        "Target-path instructions enter the pipeline speculatively; nothing is committed yet.",
         "Decode → ROB",
         "JNE target",
         0x3000,
@@ -453,7 +453,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Resolve branch",
         "alu",
-        "The comparison finds RAX=0, so JNE is not taken. The earlier prediction was wrong.",
+        "RAX = 0, so JNE is not taken: the prediction was wrong.",
         "ALU → Branch recovery",
         "JNE target",
         0x3000,
@@ -464,7 +464,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Flush speculative work",
         "rename",
-        "Wrong-path micro-operations are discarded. Their speculative results never retire.",
+        "Wrong-path µops are discarded and never retire.",
         "ROB flush → Fetch redirect",
         "JNE target",
         0x3000,
@@ -476,7 +476,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Fetch correct path",
         "fetch",
-        "Fetching restarts at the fall-through instruction.",
+        "Fetch restarts at the fall-through instruction.",
         "Redirect → L1I",
         "MOV RBX, 99",
         0x3004,
@@ -487,7 +487,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Execute correct path",
         "alu",
-        "The instruction writes 99 to a speculative destination register.",
+        "MOV writes 99 to a speculative physical register.",
         "ALU → Physical register",
         "MOV RBX, 99",
         0x3004,
@@ -498,7 +498,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Retire correct path",
         "retire",
-        "The correct-path instruction retires, updating architectural RBX to 99.",
+        "MOV retires; architectural RBX becomes 99.",
         "ROB → RBX",
         "MOV RBX, 99",
         0x3008,
@@ -509,7 +509,7 @@ const programs: Record<string, CpuProgram> = {
   },
   interrupt: {
     title: "Timer interrupt and context switch",
-    subtitle: "See the CPU/OS boundary and how T2 resumes.",
+    subtitle: "The CPU/OS boundary and how T2 resumes.",
     code: [
       "T1: ADD RAX, 1",
       "; timer interrupt",
@@ -521,7 +521,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Execute T1",
         "alu",
-        "T1 runs in user mode. Its current architectural state belongs to T1.",
+        "T1 runs in user mode; the architectural state is T1’s.",
         "ALU → RAX",
         "T1: ADD RAX, 1",
         0x4000,
@@ -531,7 +531,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Timer interrupt arrives",
         "interrupt",
-        "A timer interrupt becomes pending and is delivered when architecture and interrupt state permit.",
+        "A timer interrupt becomes pending and is delivered when interrupts are enabled.",
         "Timer → Interrupt controller",
         "IRQ",
         0x4004,
@@ -541,7 +541,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Enter kernel",
         "interrupt",
-        "The CPU transfers control to an interrupt handler in privileged mode and saves architecture-specific return state.",
+        "The CPU saves return state and jumps to the kernel handler in privileged mode.",
         "Interrupt vector → Kernel",
         "IRQ handler",
         0x8000,
@@ -554,7 +554,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Save T1 context",
         "rename",
-        "The OS saves additional T1 registers and context needed to resume it later. This is kernel software, not register renaming hardware.",
+        "Kernel code saves the rest of T1’s context so it can resume later. This is software, not rename hardware.",
         "Registers → T1 kernel stack",
         "save_context(T1)",
         0x8010,
@@ -567,7 +567,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Choose T2",
         "scheduler",
-        "The OS scheduler selects T2. This is a software scheduling decision, not an instruction-issue queue operation.",
+        "The OS scheduler picks T2. This is a software decision, not the hardware issue queue.",
         "Kernel run queue → T2",
         "schedule()",
         0x8020,
@@ -580,7 +580,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Restore T2",
         "interrupt",
-        "The OS switches to T2’s saved state and, if needed, its address-space context.",
+        "The OS loads T2’s saved state and, if needed, its address space.",
         "T2 kernel stack → Registers",
         "restore_context(T2)",
         0x8030,
@@ -594,7 +594,7 @@ const programs: Record<string, CpuProgram> = {
       e(
         "Return to user mode",
         "retire",
-        "An interrupt-return path restores T2’s user execution context. T2 resumes at its saved instruction pointer.",
+        "An interrupt return restores T2’s user context; T2 resumes at its saved RIP.",
         "Kernel → T2 user code",
         "T2: resume",
         0x5000,

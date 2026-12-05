@@ -56,24 +56,23 @@ export function Concepts({ go }: { go: Go }) {
 const MODELS: { id: Fidelity; text: string }[] = [
   {
     id: "real",
-    text: "Clang compiles your C++; the instructions, bytes and source-line mapping come from the actual object file.",
+    text: "Clang compiles your C++; instructions, bytes and source lines come from the object file.",
   },
   {
     id: "emulated",
-    text: "On macOS the compiled bytes execute in the Unicorn x86-64 emulator; on Linux x86-64 they run natively under ptrace single-stepping. Registers and stack memory are real architectural state; there is no timing.",
+    text: "Unicorn (macOS) or ptrace (Linux) executes the code. Registers and stack memory are real; there is no timing.",
   },
   {
     id: "simulated",
-    text: "Pipelines, reorder buffers, caches, coherence, scheduling and paging are deterministic educational models. Their cycle counts and statistics are not hardware measurements.",
+    text: "Pipelines, caches, coherence, scheduling and paging are deterministic models, not hardware measurements.",
   },
   {
     id: "illustrative",
-    text: "Die imagery, floorplans and motherboard layouts are conceptual. They do not represent a specific product.",
+    text: "Die images, floorplans and boards are conceptual, not specific products.",
   },
 ];
 const SHORTCUTS: [string, string][] = [
   ["Ctrl/⌘ K", "Search experiments, lessons and glossary"],
-  ["Ctrl/⌘ \\", "Collapse or expand the sidebar"],
   ["← / →", "Step backward / forward in the active experiment"],
   ["Space", "Run or pause"],
   ["Home / End", "Jump to the start / end of the timeline"],

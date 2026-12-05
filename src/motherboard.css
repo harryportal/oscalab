@@ -464,10 +464,17 @@
   justify-content: center;
 }
 .board-photo-wrap img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
   filter: contrast(1.08) saturate(0.8);
+}
+/* Sized to the photo's aspect ratio so hotspot percentages stay on the image. */
+.board-photo-frame {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  width: min(100%, calc((100vh - 260px) * 1.5));
+  max-height: 100%;
 }
 .board-photo-hotspots {
   position: absolute;
@@ -476,18 +483,50 @@
 .board-photo-hotspots button {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.55);
   border: 2px solid var(--text-primary);
   cursor: pointer;
 }
+.board-photo-hotspots button.minor {
+  width: 12px;
+  height: 12px;
+  border-width: 1.5px;
+  border-color: var(--text-secondary);
+}
 .board-photo-hotspots button:hover {
   background: var(--accent-fill);
-  border-color: var(--primary);
+  border-color: var(--primary-hover);
+  z-index: 2;
 }
 .board-photo-hotspots button.active {
   background: var(--primary);
   border-color: var(--text-on-accent);
+}
+.spot-label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 6px);
+  transform: translateY(-50%);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.75);
+  color: var(--text-primary);
+  font: 500 var(--text-xs) var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.spot-label.left {
+  left: auto;
+  right: calc(100% + 6px);
+}
+.minor .spot-label {
+  color: var(--text-secondary);
+}
+.active .spot-label {
+  background: var(--primary);
+  color: var(--text-on-accent);
 }

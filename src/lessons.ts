@@ -19,7 +19,7 @@ export const LESSONS: Lesson[] = [
     title: "CPU scheduling: who runs next?",
     chapter: "OSTEP ch. 7 — Scheduling: Introduction",
     summary:
-      "Compare FCFS, SJF and Round Robin and see the trade-off between turnaround time and response time.",
+      "Compare FCFS, SJF and Round Robin and the trade-off between turnaround and response time.",
     lab: "scheduling",
     objectives: [
       "Define turnaround time and response time.",
@@ -30,16 +30,16 @@ export const LESSONS: Lesson[] = [
       {
         heading: "The mechanism and the policy",
         body: [
-          "The OS virtualises one CPU by switching between processes. Limited direct execution gives it the mechanism: a timer interrupt returns control to the kernel. The scheduler is the policy that decides which ready process runs next.",
+          "The OS virtualises one CPU by switching between processes. The mechanism is limited direct execution: a timer interrupt returns control to the kernel. The policy is the scheduler, which picks the next ready process.",
           "Turnaround time is completion time minus arrival time. Response time is first-run time minus arrival time. Interactive systems care about response; batch systems care about turnaround.",
         ],
       },
       {
         heading: "Three classic policies",
         body: [
-          "First Come, First Served runs jobs to completion in arrival order. A long job at the front makes everyone wait (the convoy effect).",
-          "Shortest Job First runs the shortest job next. With all jobs arriving together it is optimal for average turnaround, but it needs to know job lengths.",
-          "Round Robin runs each job for one time slice (quantum) and then switches. Smaller quanta improve response time but add context switches, each of which has a real cost.",
+          "First Come, First Served runs jobs to completion in arrival order. A long job at the front delays everyone (the convoy effect).",
+          "Shortest Job First runs the shortest job next. It minimises average turnaround when all jobs arrive together, but needs to know job lengths.",
+          "Round Robin runs each job for one quantum, then switches. Smaller quanta improve response time but add context switches, each with a real cost.",
         ],
         code: "// One timer interrupt every quantum:\nwhile (true) {\n    run(current, quantum);\n    ready_queue.push_back(current);\n    current = ready_queue.pop_front();\n}",
       },
@@ -52,19 +52,19 @@ export const LESSONS: Lesson[] = [
         "SJF runs the 4 ms job first, so it completes at t = 4 ms. FCFS runs P1 first; Round Robin interleaves all three.",
     },
     steps: [
-      { id: "s1", text: "Run Round Robin with a 2 ms quantum to the end and note the context switches." },
-      { id: "s2", text: "Change the quantum to 1 ms and compare the number of switches." },
-      { id: "s3", text: "Switch to Shortest Job First and check the order in which processes finish." },
+      { id: "s1", text: "Run Round Robin with a 2 ms quantum to the end; note the context switches." },
+      { id: "s2", text: "Set the quantum to 1 ms and compare the switch count." },
+      { id: "s3", text: "Switch to Shortest Job First and check the finishing order." },
     ],
     exercises: [
       {
         id: "e1",
-        prompt: "Compute the average turnaround time for FCFS and SJF for this workload.",
+        prompt: "Compute the average turnaround time for FCFS and SJF on this workload.",
         hint: "All jobs arrive at t = 0; turnaround = completion time.",
       },
       {
         id: "e2",
-        prompt: "Why might a very large quantum make Round Robin behave like FCFS?",
+        prompt: "Why does a very large quantum make Round Robin behave like FCFS?",
         hint: "What happens if every job finishes within its first slice?",
       },
     ],
@@ -74,10 +74,10 @@ export const LESSONS: Lesson[] = [
     title: "Race conditions and atomicity",
     chapter: "OSTEP ch. 26–28 — Concurrency, Locks",
     summary:
-      "See how counter++ splits into load, add and store, and how an unlucky interleaving loses an update.",
+      "counter++ splits into load, add and store; an unlucky interleaving loses an update.",
     lab: "race",
     objectives: [
-      "Explain why a high-level statement is not necessarily atomic.",
+      "Explain why a high-level statement need not be atomic.",
       "Identify the critical section in a read-modify-write sequence.",
       "Describe how a lock restores correctness.",
     ],
@@ -85,16 +85,16 @@ export const LESSONS: Lesson[] = [
       {
         heading: "One line of C, three instructions",
         body: [
-          "counter++ compiles to a load into a register, an add, and a store back to memory. Each thread has its own registers, but the counter lives in shared memory.",
-          "If the OS switches threads between the load and the store, both threads can read the same old value. The second store overwrites the first: one increment is lost.",
+          "counter++ compiles to a load into a register, an add, and a store. Each thread has its own registers, but the counter is in shared memory.",
+          "If the OS switches threads between the load and the store, both threads can read the same old value. The second store overwrites the first, losing one increment.",
         ],
         code: "mov eax, DWORD PTR counter   ; load\nadd eax, 1                   ; modify\nmov DWORD PTR counter, eax   ; store",
       },
       {
         heading: "Critical sections and locks",
         body: [
-          "The load-add-store sequence is a critical section: it must not interleave with another thread's copy. A mutex makes the whole sequence mutually exclusive.",
-          "Hardware supports this with atomic instructions such as lock xadd or compare-and-swap, which are the building blocks of locks.",
+          "The load-add-store sequence is a critical section: it must not interleave with another thread's copy. A mutex makes it mutually exclusive.",
+          "Locks are built on atomic hardware instructions such as lock xadd and compare-and-swap.",
         ],
       },
     ],
@@ -104,7 +104,7 @@ export const LESSONS: Lesson[] = [
       options: ["Only 2", "1 or 2", "0, 1 or 2"],
       answer: 1,
       explanation:
-        "Each thread stores at least once, so the counter is at least 1. It is 2 if the increments do not overlap, and 1 if both load before either stores.",
+        "Each thread stores at least once, so the counter is at least 1. It is 2 if the increments don't overlap, 1 if both load before either stores.",
     },
     steps: [
       { id: "s1", text: "Step until both threads have loaded the counter." },
@@ -118,7 +118,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         id: "e2",
-        prompt: "Where exactly would you place lock() and unlock()?",
+        prompt: "Where should lock() and unlock() go?",
         hint: "Around the smallest region that must be atomic.",
       },
     ],
@@ -128,7 +128,7 @@ export const LESSONS: Lesson[] = [
     title: "Paging, page tables and the TLB",
     chapter: "OSTEP ch. 18–20 — Paging, TLBs, Smaller Tables",
     summary:
-      "Decompose an x86-64 virtual address, walk four levels of page tables, and watch the TLB cache translations.",
+      "Split an x86-64 virtual address, walk four levels of page tables, and see the TLB cache translations.",
     lab: "vm",
     objectives: [
       "Split a 48-bit virtual address into four 9-bit indices and a 12-bit offset.",
@@ -139,16 +139,16 @@ export const LESSONS: Lesson[] = [
       {
         heading: "Pages and frames",
         body: [
-          "Virtual memory divides the address space into fixed-size pages (4 KiB on x86-64). Each page maps to a physical frame. The low 12 bits of an address are the offset within the page and are not translated.",
-          "A flat page table for a 48-bit address space would need 2^36 entries per process. x86-64 instead uses a four-level radix tree: PML4, PDPT, PD and PT, each indexed by 9 bits.",
+          "Virtual memory divides the address space into fixed-size pages (4 KiB on x86-64), each mapped to a physical frame. The low 12 bits are the page offset and are not translated.",
+          "A flat page table for a 48-bit address space needs 2^36 entries per process. x86-64 uses a four-level radix tree instead: PML4, PDPT, PD and PT, each indexed by 9 bits.",
         ],
         code: "47      39 38     30 29     21 20     12 11        0\n[ PML4  ] [ PDPT  ] [  PD   ] [  PT   ] [  offset  ]",
       },
       {
         heading: "The TLB and page faults",
         body: [
-          "A walk costs up to four memory reads. The translation lookaside buffer caches recent virtual-page-to-frame translations so most accesses skip the walk.",
-          "If an entry along the walk is not present, the CPU raises a page fault. The OS then decides: load the page from disk, allocate a zeroed page, or terminate the process for an invalid access.",
+          "A walk costs up to four memory reads. The translation lookaside buffer (TLB) caches recent translations so most accesses skip the walk.",
+          "If an entry on the walk is not present, the CPU raises a page fault. The OS then loads the page from disk, allocates a zeroed page, or kills the process for an invalid access.",
         ],
       },
     ],
@@ -160,19 +160,19 @@ export const LESSONS: Lesson[] = [
         "Both addresses are in the same 4 KiB page (0x401000–0x401fff). The first access walks and fills the TLB; the second hits.",
     },
     steps: [
-      { id: "s1", text: "Translate the first preset address and follow all four levels of the walk." },
+      { id: "s1", text: "Translate the first preset address and follow the four-level walk." },
       { id: "s2", text: "Translate an address on the same page and confirm a TLB hit." },
-      { id: "s3", text: "Try the unmapped preset and observe the page fault." },
+      { id: "s3", text: "Try the unmapped preset to trigger a page fault." },
     ],
     exercises: [
       {
         id: "e1",
-        prompt: "How many bytes of page tables does a process need to map a single 4 KiB page?",
+        prompt: "How many bytes of page tables does a process need to map one 4 KiB page?",
         hint: "One page for each of the four levels.",
       },
       {
         id: "e2",
-        prompt: "Why do TLBs need to be flushed (or tagged) on a context switch?",
+        prompt: "Why must TLBs be flushed (or tagged) on a context switch?",
         hint: "Two processes can use the same virtual address.",
       },
     ],
@@ -182,7 +182,7 @@ export const LESSONS: Lesson[] = [
     title: "Caches and coherence on multicore CPUs",
     chapter: "OSTEP ch. 10 — Multiprocessor Scheduling",
     summary:
-      "Follow MESI states as cores read and write the same cache line, and see why false sharing hurts.",
+      "Follow MESI states as cores read and write one cache line, and see why false sharing hurts.",
     lab: "coherence",
     objectives: [
       "Name the four MESI states and what each means.",
@@ -193,15 +193,15 @@ export const LESSONS: Lesson[] = [
       {
         heading: "Why coherence is needed",
         body: [
-          "Each core has a private cache. If two cores cache the same line and one writes it, the other copy becomes stale. A coherence protocol keeps caches consistent by tracking each line's state.",
+          "Each core has a private cache. If two cores cache a line and one writes it, the other copy goes stale. A coherence protocol tracks each line's state to keep caches consistent.",
           "In MESI a line is Modified (dirty, only copy), Exclusive (clean, only copy), Shared (clean, possibly other copies) or Invalid.",
         ],
       },
       {
         heading: "Cache affinity and false sharing",
         body: [
-          "OSTEP notes that schedulers try to keep a thread on the same CPU so its cache stays warm: cache affinity.",
-          "False sharing happens when independent variables share one 64-byte line. Writes by different cores keep invalidating each other's copy even though the data never overlaps.",
+          "Schedulers try to keep a thread on the same CPU so its cache stays warm (cache affinity, OSTEP ch. 10).",
+          "False sharing occurs when independent variables share one 64-byte line. Writes from different cores keep invalidating each other's copy although the data never overlaps.",
         ],
       },
     ],
@@ -211,17 +211,17 @@ export const LESSONS: Lesson[] = [
       options: ["Shared", "Invalid", "Modified"],
       answer: 1,
       explanation:
-        "The write needs exclusive ownership: core 0's copy becomes Modified and core 1's copy is invalidated.",
+        "The write needs exclusive ownership: core 0's copy becomes Modified and core 1's is invalidated.",
     },
     steps: [
-      { id: "s1", text: "Run the Shared cache line scenario and watch E → S → M." },
+      { id: "s1", text: "Run the Shared cache line scenario and follow E → S → M." },
       { id: "s2", text: "Switch to False sharing and count the bus transactions." },
     ],
     exercises: [
       {
         id: "e1",
         prompt:
-          "Change the program so the two cores write to different cache lines. What happens to invalidations?",
+          "Make the two cores write to different cache lines. What happens to invalidations?",
         hint: "Lines are 64 bytes; addresses 64 and 128 are on different lines.",
       },
     ],
@@ -230,7 +230,7 @@ export const LESSONS: Lesson[] = [
     id: "ooo",
     title: "Pipelines and out-of-order execution",
     chapter: "CPU architecture (beyond OSTEP)",
-    summary: "See how renaming removes false dependencies and how a reorder buffer retires in program order.",
+    summary: "How renaming removes false dependencies and a reorder buffer retires in program order.",
     lab: "ooo",
     objectives: [
       "Distinguish true (read-after-write) dependencies from false ones.",
@@ -241,7 +241,7 @@ export const LESSONS: Lesson[] = [
       {
         heading: "Executing out of order, retiring in order",
         body: [
-          "A modern core fetches and decodes in order, then lets independent micro-operations execute as soon as their inputs are ready. The reorder buffer (ROB) remembers program order so results become architecturally visible in order.",
+          "A core fetches and decodes in order, then executes independent micro-operations as soon as their inputs are ready. The reorder buffer (ROB) tracks program order so results become architecturally visible in order.",
           "Renaming maps each architectural destination to a fresh physical register. Two writes to r1 no longer conflict, so only true data dependencies limit parallelism.",
         ],
         code: "MUL r3, r1, r2   ; 3-cycle multiply\nADD r4, r2, 10   ; independent: can run while MUL is busy\nADD r5, r3, r4   ; must wait for both",
@@ -252,11 +252,11 @@ export const LESSONS: Lesson[] = [
       options: ["Yes", "No"],
       answer: 0,
       explanation:
-        "ADD r4 only needs r2 and uses a 1-cycle ALU, so it can finish while the 3-cycle multiply is still running. Both still retire in program order.",
+        "ADD r4 needs only r2 and a 1-cycle ALU, so it finishes while the 3-cycle multiply runs. Both still retire in program order.",
     },
     steps: [
-      { id: "s1", text: "Step until the MUL is executing and check which instructions are waiting." },
-      { id: "s2", text: "Set the ROB capacity to 4 and see how dispatch stalls." },
+      { id: "s1", text: "Step until the MUL is executing; check which instructions wait." },
+      { id: "s2", text: "Set the ROB capacity to 4 and see dispatch stall." },
     ],
     exercises: [
       {
@@ -273,7 +273,7 @@ export const LESSONS: Lesson[] = [
     summary: "Drive a 2-bit saturating counter with an outcome sequence and count mispredictions.",
     lab: "branch",
     objectives: [
-      "Explain why pipelines need to predict branches.",
+      "Explain why pipelines predict branches.",
       "Trace a 2-bit saturating counter through its four states.",
       "Design an outcome pattern that defeats a simple predictor.",
     ],
@@ -281,8 +281,8 @@ export const LESSONS: Lesson[] = [
       {
         heading: "Guessing the future",
         body: [
-          "The front end fetches many instructions ahead. At a conditional branch it cannot wait for the condition to be computed, so it predicts the direction and fetches speculatively.",
-          "A 2-bit counter needs two wrong guesses in a row to change its prediction, which tolerates the single not-taken exit of a loop.",
+          "The front end fetches far ahead. At a conditional branch it cannot wait for the condition, so it predicts the direction and fetches speculatively.",
+          "A 2-bit counter changes its prediction only after two wrong guesses in a row, so it tolerates a loop's single not-taken exit.",
         ],
       },
     ],
@@ -291,7 +291,7 @@ export const LESSONS: Lesson[] = [
       options: ["0", "1", "2"],
       answer: 1,
       explanation:
-        "The four taken outcomes are predicted correctly (the counter saturates at Strong taken). Only the final N is mispredicted.",
+        "The four taken outcomes are predicted correctly (the counter saturates at Strong taken); only the final N is mispredicted.",
     },
     steps: [
       { id: "s1", text: "Run the default sequence and count the mispredictions." },

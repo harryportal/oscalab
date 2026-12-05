@@ -503,10 +503,7 @@ export default function CpuExplorer({ go }: { go: Go }) {
                 </section>
                 <section className="insp-section">
                   <h4>About this floorplan</h4>
-                  <p className="explorer-text dim">
-                    A generic four-core layout drawn for teaching. Real Intel, AMD and Arm dies differ in core
-                    count, cache sizes, interconnect topology and block placement.
-                  </p>
+                  <p className="explorer-text dim">A generic four-core layout. Real dies differ.</p>
                 </section>
               </>
             )}

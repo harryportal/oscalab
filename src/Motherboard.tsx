@@ -26,8 +26,8 @@ const parts: Part[] = [
     sub: "LGA processor socket",
     role: "Executes instructions",
     detail:
-      "The CPU contains cores, registers, caches and execution units. The operating system schedules threads onto logical CPUs, handles interrupts and coordinates context switches. The package sits in a socket under a cooler on a real machine.",
-    connection: "Explore scheduling and how the OS shares processor time.",
+      "Cores, registers, caches and execution units in one package. The OS schedules threads onto logical CPUs, handles interrupts and performs context switches.",
+    connection: "Scheduling: how the OS shares processor time.",
     lab: "explorer",
     x: 396,
     y: 250,
@@ -38,8 +38,8 @@ const parts: Part[] = [
     sub: "4× DDR5 DIMM slots",
     role: "Stores active program data",
     detail:
-      "DRAM holds the physical pages that back process address spaces. The memory controller translates requests into DRAM commands. The OS maintains page tables; the CPU MMU and TLB perform address translation.",
-    connection: "Follow a virtual address through a page table into a physical frame.",
+      "DRAM holds the physical pages behind each address space. The OS maintains page tables; the MMU and TLB translate addresses.",
+    connection: "Follow a virtual address through a page table to a physical frame.",
     lab: "vm",
     x: 680,
     y: 255,
@@ -50,8 +50,8 @@ const parts: Part[] = [
     sub: "PCH / I/O hub",
     role: "Connects peripheral I/O",
     detail:
-      "The chipset routes many lower-bandwidth I/O devices to the CPU. Modern systems connect high-speed PCIe and memory directly to the CPU, while the chipset provides additional connectivity.",
-    connection: "Explore device I/O and interrupts (future lesson).",
+      "Routes lower-bandwidth I/O to the CPU. Memory and high-speed PCIe connect to the CPU directly.",
+    connection: "Device I/O and interrupts (future lesson).",
     x: 557,
     y: 485,
   },
@@ -61,8 +61,8 @@ const parts: Part[] = [
     sub: "Expansion bus",
     role: "Connects GPUs and devices",
     detail:
-      "PCIe is a high-speed point-to-point interconnect. Devices can use DMA to transfer data and raise interrupts to notify the CPU. The OS configures devices and exposes driver interfaces.",
-    connection: "Explore device drivers, DMA and interrupts (future lesson).",
+      "High-speed point-to-point interconnect. Devices transfer data by DMA and signal the CPU with interrupts; the OS configures them through drivers.",
+    connection: "Device drivers, DMA and interrupts (future lesson).",
     x: 296,
     y: 554,
   },
@@ -72,9 +72,8 @@ const parts: Part[] = [
     sub: "VRM power stages",
     role: "Supplies stable CPU power",
     detail:
-      "Voltage regulator modules convert power from the PSU into lower, tightly regulated voltages for the CPU. This is hardware power delivery, not the OS scheduler.",
-    connection:
-      "Hardware context: the OS can request performance states, but does not directly implement VRM switching.",
+      "Convert PSU power into the low, tightly regulated voltages the CPU needs.",
+    connection: "The OS can request performance states but does not control the VRM directly.",
     x: 239,
     y: 163,
   },
@@ -84,8 +83,8 @@ const parts: Part[] = [
     sub: "M.2 PCIe storage",
     role: "Persistent block storage",
     detail:
-      "NVMe drives attach over PCIe and store data persistently. The OS sends I/O commands through a driver; filesystems organize persistent blocks into files, directories and metadata.",
-    connection: "Explore filesystems, block I/O and crash consistency (future lesson).",
+      "Persistent storage attached over PCIe. The OS issues I/O commands through a driver; filesystems organize blocks into files and directories.",
+    connection: "Filesystems, block I/O and crash consistency (future lesson).",
     x: 448,
     y: 411,
   },
@@ -95,8 +94,8 @@ const parts: Part[] = [
     sub: "Flash / boot firmware",
     role: "Initializes hardware at boot",
     detail:
-      "Firmware runs before the operating system, initializes hardware and loads a bootloader. The bootloader loads the OS kernel, which takes over control of the machine.",
-    connection: "Explore boot sequence and privilege transitions (future lesson).",
+      "Runs before the OS, initializes hardware and loads a bootloader, which loads the kernel.",
+    connection: "Boot sequence and privilege transitions (future lesson).",
     x: 666,
     y: 526,
   },
@@ -104,10 +103,10 @@ const parts: Part[] = [
     id: "network",
     name: "Network controller",
     sub: "Ethernet / networking",
-    role: "Moves packets to and from the host",
+    role: "Sends and receives packets",
     detail:
-      "The network controller receives and transmits frames, often using DMA ring buffers and interrupts. The OS network stack processes packets and provides sockets to applications.",
-    connection: "Explore interrupt-driven I/O (future lesson).",
+      "Transmits and receives frames, usually via DMA ring buffers and interrupts. The OS network stack processes packets and exposes sockets.",
+    connection: "Interrupt-driven I/O (future lesson).",
     x: 155,
     y: 438,
   },
@@ -121,6 +120,24 @@ const traces = Array.from({ length: 100 }, (_, i) => {
     opacity: 0.12 + (i % 4) * 0.035,
   };
 });
+// Percentages of the 1536×1024 photo. Secondary spots open the related component.
+const PHOTO_SPOTS: { id: string; label: string; x: number; y: number; primary?: boolean; side?: "left" }[] = [
+  { id: "cpu", label: "CPU socket", x: 52, y: 31.5, primary: true },
+  { id: "ram", label: "DDR5 DIMM slots", x: 71, y: 29, primary: true },
+  { id: "vrm", label: "VRM heatsink", x: 28, y: 27, primary: true },
+  { id: "storage", label: "M.2 NVMe SSD", x: 43.8, y: 55.3, primary: true },
+  { id: "pcie", label: "PCIe x16 slot", x: 36, y: 62.8, primary: true },
+  { id: "chipset", label: "Chipset heatsink", x: 68.8, y: 74, primary: true },
+  { id: "network", label: "Ethernet port", x: 10.5, y: 34.6, primary: true },
+  { id: "firmware", label: "CMOS battery", x: 81.9, y: 55.3, primary: true, side: "left" },
+  { id: "vrm", label: "CPU power (8-pin)", x: 27.7, y: 4.5 },
+  { id: "vrm", label: "ATX 24-pin power", x: 83.2, y: 26, side: "left" },
+  { id: "chipset", label: "USB ports", x: 11, y: 22 },
+  { id: "chipset", label: "Audio jacks", x: 10.8, y: 53.3 },
+  { id: "pcie", label: "PCIe x1 slots", x: 26, y: 74 },
+  { id: "storage", label: "M.2 slot", x: 54.7, y: 77 },
+  { id: "storage", label: "SATA ports", x: 87.8, y: 78, side: "left" },
+];
 const pinArray = (x: number, y: number, w: number, h: number, vertical = false) =>
   Array.from({ length: vertical ? Math.floor(h / 9) : Math.floor(w / 9) }, (_, i) => (
     <rect
@@ -152,7 +169,7 @@ function BoardSvg({
       className="motherboard-svg"
       viewBox="0 0 820 660"
       role="group"
-      aria-label="Detailed top-down illustration of a desktop motherboard with interactive CPU, memory, chipset, PCIe, SSD, networking, firmware and power components"
+      aria-label="Interactive motherboard diagram: select a component to inspect it"
     >
       <defs>
         <linearGradient id="pcb" x1="0" x2="1" y1="0" y2="1">
@@ -575,26 +592,22 @@ export default function Motherboard({ openLab }: { openLab: (lab: BoardLab) => v
             <div className="board-art" style={{ transform: `scale(${zoom})` }}>
               {photoreal ? (
                 <div className="board-photo-wrap">
-                  <img src="/motherboard-photo.png" alt="Photorealistic top-down illustrative motherboard" />
-                  <div className="board-photo-hotspots">
-                    {[
-                      { id: "cpu", x: 52, y: 32 },
-                      { id: "ram", x: 73, y: 31 },
-                      { id: "storage", x: 46, y: 55 },
-                      { id: "chipset", x: 70, y: 72 },
-                      { id: "pcie", x: 40, y: 74 },
-                      { id: "network", x: 13, y: 35 },
-                      { id: "firmware", x: 84, y: 72 },
-                    ].map((p) => (
-                      <button
-                        key={p.id}
-                        title={p.id}
-                        aria-label={`Inspect ${p.id}`}
-                        className={selected === p.id ? "active" : ""}
-                        style={{ left: `${p.x}%`, top: `${p.y}%` }}
-                        onClick={() => setSelected(p.id)}
-                      />
-                    ))}
+                  <div className="board-photo-frame">
+                    <img src="/motherboard-photo.png" alt="Illustrative top-down motherboard photo" />
+                    <div className="board-photo-hotspots">
+                      {PHOTO_SPOTS.map((p) => (
+                        <button
+                          key={p.label}
+                          title={p.label}
+                          aria-label={`Inspect ${p.label}`}
+                          className={(selected === p.id ? "active " : "") + (p.primary ? "primary" : "minor")}
+                          style={{ left: `${p.x}%`, top: `${p.y}%` }}
+                          onClick={() => setSelected(p.id)}
+                        >
+                          {showLabels && <span className={"spot-label " + (p.side ?? "right")}>{p.label}</span>}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               ) : (
