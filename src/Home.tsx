@@ -1,5 +1,5 @@
 import { BookOpen, Code2, Cpu } from "lucide-react";
-import { GROUPS, PAGES, page as pageInfo } from "./nav";
+import { GROUPS, PAGES } from "./nav";
 import { LESSONS } from "./lessons";
 import { useProgress } from "./store";
 import { useBackend } from "./ui";
@@ -7,8 +7,6 @@ import { FidelityBadges, PageHeader } from "./workspace";
 import type { PageId } from "./ui-logic";
 
 type Go = (id: PageId, param?: string) => void;
-
-const FEATURED: PageId[] = ["codecpu", "ooo", "vm", "coherence"];
 
 export function Home({ go }: { go: Go }) {
   const progress = useProgress();
@@ -20,10 +18,6 @@ export function Home({ go }: { go: Go }) {
         <div className="home-hero-text">
           <div className="eyebrow">OS Lab Studio</div>
           <h1>Operating systems and CPU architecture, step by step.</h1>
-          <p>
-            Compile C++ and trace it through registers, memory and the pipeline. Every view is labelled real,
-            emulated or simulated.
-          </p>
           <div className="lab-actions" style={{ marginTop: 18 }}>
             <button className="tb-btn primary" onClick={() => go("codecpu")}>
               <Code2 size={14} /> Open C++ workbench
@@ -57,24 +51,6 @@ export function Home({ go }: { go: Go }) {
           </button>
         </div>
       </section>
-
-      <div className="section-title">
-        <h2>Featured experiments</h2>
-      </div>
-      <div className="card-grid">
-        {FEATURED.map((id) => {
-          const p = pageInfo(id);
-          return (
-            <button key={id} className="card" onClick={() => go(id)}>
-              <span className="card-head">
-                <p.icon size={16} /> {p.title}
-              </span>
-              <p>{p.description}</p>
-              <FidelityBadges items={p.fidelity} compact />
-            </button>
-          );
-        })}
-      </div>
     </>
   );
 }
