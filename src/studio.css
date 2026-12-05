@@ -832,21 +832,35 @@ button.card:hover {
   margin-top: 3px;
 }
 
-/* ---------- Home ---------- */
+/* ---------- Home: a single full-height welcome screen ---------- */
+.studio-main > section[data-page="home"] {
+  height: 100%;
+}
+section[data-page="home"] > .page-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 24px;
+}
 .home-hero {
+  flex: 1;
+  min-height: 420px;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
-  gap: 32px;
-  align-items: center;
-  padding: 20px 0;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 48px;
+  align-items: stretch;
+  padding: 24px 0 0;
   border-top: 1px solid var(--border-strong);
 }
+.home-hero-text {
+  align-self: center;
+}
 .home-hero h1 {
-  font-size: 28px;
+  font-size: clamp(30px, 3.2vw, 44px);
   font-weight: 500;
-  letter-spacing: -0.3px;
-  line-height: 1.2;
-  margin: 8px 0 10px;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+  margin: 10px 0 22px;
   max-width: 620px;
 }
 .home-hero p {
@@ -865,7 +879,8 @@ button.card:hover {
 .home-hero-visuals {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
+  min-height: 0;
 }
 .home-visual {
   position: relative;
@@ -874,7 +889,8 @@ button.card:hover {
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--bg-inset);
-  aspect-ratio: 1 / 1;
+  height: 100%;
+  min-height: 0;
 }
 .home-visual img {
   width: 100%;
@@ -892,13 +908,13 @@ button.card:hover {
 }
 .home-visual span {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
-  padding: 3px 7px;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 8px;
   border-radius: var(--radius-sm);
   background: rgba(0, 0, 0, 0.75);
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
 }
 .home-columns {
   display: grid;
@@ -1031,6 +1047,13 @@ button.list-row:hover {
   .home-hero,
   .home-columns {
     grid-template-columns: 1fr;
+  }
+  .home-hero {
+    gap: 24px;
+  }
+  .home-visual {
+    height: auto;
+    aspect-ratio: 4 / 3;
   }
   .glossary > div {
     grid-template-columns: 1fr;
