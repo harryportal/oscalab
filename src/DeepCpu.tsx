@@ -17,7 +17,7 @@ import {
 import "./deep-cpu.css";
 import { useLabActive, usePlaybackKeys } from "./ui";
 import { applyAction } from "./ui-logic";
-import type { CpuEvent as Event, CpuProgram, Unit } from "./trace-to-cpu";
+import { componentActivity, type CpuEvent as Event, type CpuProgram, type Unit } from "./trace-to-cpu";
 import { PageHeader } from "./workspace";
 
 export const unitInfo: Record<Unit, { name: string; description: string; category: string }> = {
@@ -68,6 +68,12 @@ export const unitInfo: Record<Unit, { name: string; description: string; categor
     category: "Memory subsystem",
     description:
       "Compute addresses and track in-flight loads and stores. Store buffers let memory operations proceed while preserving ordering rules.",
+  },
+  prefetch: {
+    name: "Data prefetcher",
+    category: "Memory subsystem",
+    description:
+      "Predicts future data accesses and requests cache lines before demand loads. Prefetch policies and placement vary by processor.",
   },
   l1: {
     name: "L1 data cache",
@@ -608,7 +614,7 @@ const programs: Record<string, CpuProgram> = {
     ],
   },
 };
-const regions: { id: Unit; x: number; y: number; w: number; h: number }[] = [
+export const regions: { id: Unit; x: number; y: number; w: number; h: number }[] = [
   { id: "fetch", x: 8, y: 8, w: 14, h: 12 },
   { id: "predict", x: 23, y: 8, w: 14, h: 12 },
   { id: "decode", x: 38, y: 8, w: 14, h: 12 },
@@ -620,7 +626,8 @@ const regions: { id: Unit; x: number; y: number; w: number; h: number }[] = [
   { id: "loadstore", x: 8, y: 43, w: 25, h: 16 },
   { id: "tlb", x: 35, y: 43, w: 20, h: 16 },
   { id: "l1", x: 57, y: 43, w: 35, h: 16 },
-  { id: "l2", x: 8, y: 63, w: 39, h: 14 },
+  { id: "l2", x: 8, y: 63, w: 23, h: 14 },
+  { id: "prefetch", x: 33, y: 63, w: 14, h: 14 },
   { id: "llc", x: 49, y: 63, w: 43, h: 14 },
   { id: "interconnect", x: 8, y: 81, w: 45, h: 12 },
   { id: "memory", x: 55, y: 81, w: 20, h: 12 },
@@ -718,6 +725,7 @@ export default function DeepCpu({
     });
   }, [scenario, step, onMachineEvent]);
   const selectedInfo = unitInfo[selected];
+  const activity = componentActivity(event, selected);
   return (
     <div className={"deepcpu" + (embedded ? " deepcpu-embedded" : "")}>
       {!embedded && (
@@ -870,7 +878,7 @@ export default function DeepCpu({
                     title={unitInfo[r.id].name}
                     onClick={() => setSelected(r.id)}
                   >
-                    <span>{labels ? unitInfo[r.id].name : ""}</span>
+                    <span>{labels ? r.id === "prefetch" ? "Prefetch" : unitInfo[r.id].name : ""}</span>
                     {r.id === active && step > 0 && <i />}
                   </button>
                 ))}
@@ -904,26 +912,36 @@ export default function DeepCpu({
               <Cpu size={25} />
             </div>
             <h2>{selectedInfo.name}</h2>
-            <p>{selectedInfo.description}</p>
+            <div className="dc-small-title">Current activity · model</div>
+            <p>
+              {activity.kind === "not-started"
+                ? "No execution event yet."
+                : activity.kind === "other"
+                  ? `Not shown in the current model step. ${unitInfo[activity.unit].name}: ${activity.name}.`
+                  : activity.description}
+            </p>
+            {activity.kind === "active" && activity.instruction && (
+              <div className="dc-queue"><code>{activity.instruction}</code></div>
+            )}
             <div className="dc-divider" />
             <div className="dc-small-title">Execution snapshot</div>
-            <div className="dc-registers">
-              {(
-                event?.snapshot ?? [
-                  ["Thread", event?.thread ?? "T1"],
-                  ["Mode", event?.mode ?? "User"],
-                  ["RIP", "0x" + (event?.rip ?? 0x1000).toString(16).toUpperCase()],
-                  ["RAX", String(event?.rax ?? 5)],
-                  ["RBX", String(event?.rbx ?? 3)],
-                  ["Cache", event?.cache ?? "—"],
-                ]
-              ).map(([k, v]) => (
-                <div key={k}>
-                  <small>{k}</small>
-                  <strong>{v}</strong>
-                </div>
-              ))}
-            </div>
+            {event ? (
+              <div className="dc-registers">
+                {(event.snapshot ?? [
+                  ["Thread", event.thread],
+                  ["Mode", event.mode],
+                  ["RIP", "0x" + event.rip.toString(16).toUpperCase()],
+                  ["RAX", String(event.rax)],
+                  ["RBX", String(event.rbx)],
+                  ["Cache", event.cache],
+                ]).map(([k, v]) => (
+                  <div key={k}>
+                    <small>{k}</small>
+                    <strong>{v}</strong>
+                  </div>
+                ))}
+              </div>
+            ) : <p>No execution snapshot yet.</p>}
             <div className="dc-divider" />
             <div className="dc-small-title">In-flight µops</div>
             <div className="dc-queue">
@@ -939,7 +957,7 @@ export default function DeepCpu({
               )}
             </div>
             <div className="dc-note">
-              <Info size={15} /> Generic model. Real AMD, Intel and Arm cores differ.
+              <Info size={15} /> Pipeline activity is illustrative, not a hardware measurement.
             </div>
           </div>
         </aside>

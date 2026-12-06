@@ -16,9 +16,11 @@ const Motherboard = lazy(() => import("./Motherboard"));
 const DeepCpu = lazy(() => import("./DeepCpu"));
 const Workbench = lazy(() => import("./Workbench"));
 const CpuExplorer = lazy(() => import("./CpuExplorer"));
+const CpuReference = lazy(() => import("./CpuReference"));
 const VirtualMemory = lazy(() => import("./VirtualMemory"));
 const Insights = lazy(() => import("./Insights"));
 const Learn = lazy(() => import("./Learn"));
+const OstepLab = lazy(() => import("./OstepLab"));
 
 type Go = (id: PageId, param?: string) => void;
 
@@ -60,6 +62,8 @@ export function renderPage(id: PageId, go: Go, param: string | null) {
       return <Home go={go} />;
     case "experiments":
       return <Experiments go={go} />;
+    case "ostep":
+      return <OstepLab key={param ?? "4"} chapterId={param} go={go} />;
     case "codecpu":
       return <Workbench />;
     case "unified":
@@ -86,6 +90,8 @@ export function renderPage(id: PageId, go: Go, param: string | null) {
       return <Motherboard openLab={go} />;
     case "explorer":
       return <CpuExplorer go={go} />;
+    case "cpu-reference":
+      return <CpuReference componentId={param} go={go} />;
     case "learn":
       return <Learn go={go} lessonId={param} renderLab={(lab) => renderPage(lab, go, null)} />;
     case "exercises":

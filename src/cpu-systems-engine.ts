@@ -24,6 +24,57 @@ export type Action = {
   address?: number;
   value?: number;
 };
+
+export type PrefetchStep = {
+  address: number;
+  line: number;
+  hit: boolean;
+  useful: boolean;
+  prefetched: number | null;
+  reason: "issued" | "disabled" | "resident" | "page-boundary";
+  cache: number[];
+};
+export type PrefetchResult = {
+  steps: PrefetchStep[];
+  hits: number;
+  misses: number;
+  issued: number;
+  useful: number;
+  unusedEvictions: number;
+};
+
+export function simulateNextLinePrefetch(addresses: number[], enabled: boolean): PrefetchResult {
+  if (!Array.isArray(addresses) || addresses.length < 1 || addresses.length > 64 ||
+      addresses.some((address) => !Number.isSafeInteger(address) || address < 0 || address > Number.MAX_SAFE_INTEGER - 64)) {
+    throw new Error("Enter 1–64 non-negative addresses within safe integer range.");
+  }
+  const cache: number[] = [];
+  const pending = new Set<number>();
+  const result: PrefetchResult = { steps: [], hits: 0, misses: 0, issued: 0, useful: 0, unusedEvictions: 0 };
+  const insert = (line: number, speculative: boolean) => {
+    const index = cache.indexOf(line);
+    if (index >= 0) cache.splice(index, 1);
+    cache.unshift(line);
+    if (speculative) pending.add(line);
+    if (cache.length > 4) {
+      const evicted = cache.pop()!;
+      if (pending.delete(evicted)) result.unusedEvictions++;
+    }
+  };
+  for (const address of addresses) {
+    const line = Math.floor(address / 64) * 64;
+    const hit = cache.includes(line);
+    const useful = hit && pending.delete(line);
+    if (hit) result.hits++; else result.misses++;
+    if (useful) result.useful++;
+    insert(line, false);
+    const next = line + 64;
+    const reason = !enabled ? "disabled" : Math.floor(line / 4096) !== Math.floor(next / 4096) ? "page-boundary" : cache.includes(next) ? "resident" : "issued";
+    if (reason === "issued") { insert(next, true); result.issued++; }
+    result.steps.push({ address, line, hit, useful, prefetched: reason === "issued" ? next : null, reason, cache: [...cache] });
+  }
+  return result;
+}
 export const EXAMPLES: { name: string; description: string; program: string }[] = [
   {
     name: "Shared cache line",

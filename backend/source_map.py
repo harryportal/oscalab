@@ -39,3 +39,45 @@ def parse_objdump(dump, symbol):
     for item in out:
         item['bytes'] = ' '.join(item['bytes']) or None
     return out
+
+
+OTHER_SOURCE = re.compile(r'^;?\s*\S+:\d+\s*$')
+SYMBOL_NOTE = re.compile(r'\s+<[^>]+>$')
+
+
+def parse_user_functions(dump):
+    """Instructions of every function with at least one line from experiment.cpp, keyed by absolute address.
+
+    Used for whole programs, where the binary also contains libc/libc++ code we don't want to trace.
+    """
+    functions, current, line = {}, None, None
+    for raw in dump.splitlines():
+        header = SYMBOL.match(raw)
+        if header:
+            current, line = [], None
+            functions[header.group(1)] = current
+            continue
+        if current is None:
+            continue
+        src = SOURCE_LINE.match(raw)
+        if src:
+            line = int(src.group(1))
+            continue
+        if OTHER_SOURCE.match(raw):
+            line = None  # inlined header code: no line in the user's file
+            continue
+        m = INSTRUCTION.match(raw)
+        if not m or not (m.group(2) or m.group(3)):
+            continue
+        data = (m.group(2) or '').split()
+        if not m.group(3) and current:
+            current[-1]['bytes'] += data
+            continue
+        current.append({'address': int(m.group(1), 16), 'bytes': data,
+                        'text': ' '.join(SYMBOL_NOTE.sub('', m.group(3)).split()), 'line': line})
+    user = {}
+    for name, items in functions.items():
+        if any(i['line'] is not None for i in items):
+            for item in items:
+                user[item['address']] = {**item, 'bytes': ' '.join(item['bytes']) or None, 'function': name}
+    return user

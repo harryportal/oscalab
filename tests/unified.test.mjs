@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { simulateTrace, parseSignedInt, resolveMemoryOperand } from "../src/unified-engine.ts";
+import { simulateTrace, parseSignedInt, resolveMemoryOperand, vectorInfo, vectorTraceValues } from "../src/unified-engine.ts";
 const trace = [
   { step: 0, rip: "0x100", instruction: "mov eax, 1", registers: { rax: "0x0" } },
   { step: 1, rip: "0x103", instruction: "add eax, 2", registers: { rax: "0x1" } },
@@ -19,15 +19,186 @@ test("multicore replicas progress in same simulation cycle", () => {
   assert.equal(s.at(-1).cores[0].retired, 4);
   assert.equal(s.at(-1).cores[1].retired, 4);
 });
+test("SMT replicas share one core and its bounded issue resources", () => {
+  const frames = simulateTrace(trace, { cores: 1, threads: 2, hardwareThreads: 2, issueWidth: 2, robSize: 4 });
+  assert(frames.some((frame) => frame.cores[0].threads.length === 2));
+  assert(frames.some((frame) => new Set(frame.cores[0].rob.map((entry) => entry.thread)).size === 2));
+  assert(frames.some((frame) => frame.cores[0].replicas.length === 2));
+  assert(frames.every((frame) => frame.cores[0].rob.length <= 4));
+  assert(frames.every((frame) => frame.events.filter((event) => /issued u\d+ to/.test(event)).length <= 2));
+  assert.equal(frames.at(-1).retiredTotal, 8);
+  assert.equal(frames.at(-1).cores[0].retired, 8);
+  assert.equal(frames.at(-1).cores[0].thread, "idle");
+  assert.throws(() => simulateTrace(trace, { hardwareThreads: 3 }));
+});
+test("SMT rotates replicas fairly with constrained queues and issue width", () => {
+  const program = [
+    { step: 0, rip: "0x100", instruction: "mov dword ptr [rdi], eax", registers: { rdi: "0x1000", rax: "0x7" } },
+    { step: 1, rip: "0x104", instruction: "mov ebx, dword ptr [rdi]", registers: { rdi: "0x1000" } },
+    { step: 2, rip: "0x108", instruction: "vaddps ymm2, ymm0, ymm3", registers: {} },
+  ];
+  for (const hardwareThreads of [1, 2]) for (const issueWidth of [1, 2, 3]) {
+    const frames = simulateTrace(program, { cores: 1, threads: 4, hardwareThreads, issueWidth, quantum: 4, robSize: 4, loadQueueSize: 1, storeQueueSize: 1 });
+    assert.equal(frames.at(-1).retiredTotal, 12, `SMT=${hardwareThreads}, width=${issueWidth}`);
+    assert(frames.every((frame) => frame.cores[0].rob.length <= 4 && frame.cores[0].loadQueue <= 1 && frame.cores[0].storeQueue <= 1));
+  }
+});
+test("SMT combines branch recovery, SIMD and memory queues without losing work", () => {
+  const program = [
+    { step: 0, rip: "0x100", instruction: "cmp eax, 0", registers: { rax: "0x0" } },
+    { step: 1, rip: "0x102", instruction: "je 0x200", registers: { rax: "0x0" } },
+    { step: 2, rip: "0x200", instruction: "vaddps ymm2, ymm0, ymm3", registers: {} },
+    { step: 3, rip: "0x204", instruction: "mov dword ptr [rdi], eax", registers: { rdi: "0x1000" } },
+    { step: 4, rip: "0x208", instruction: "mov ebx, dword ptr [rdi]", registers: { rdi: "0x1000" } },
+  ];
+  const frames = simulateTrace(program, { cores: 1, threads: 2, hardwareThreads: 2, issueWidth: 2 });
+  assert.equal(frames.at(-1).retiredTotal, 10);
+  assert.equal(frames.at(-1).cores[0].retired, 10);
+  assert(frames.at(-1).cores[0].branchMispredictions > 0);
+  assert(frames.at(-1).cores[0].vectorIssues >= 2);
+  assert(frames.every((frame) => frame.cores[0].loadQueue <= 4 && frame.cores[0].storeQueue <= 4));
+});
 test("bounded ROB and deterministic replay", () => {
   const a = simulateTrace(trace, { robSize: 2, threads: 1 });
   const b = simulateTrace(trace, { robSize: 2, threads: 1 });
   assert.deepEqual(a, b);
   assert(a.every((s) => s.cores.every((c) => c.rob.length <= 2)));
 });
+test("SIMD operations use vector resources and track overlapping register aliases", () => {
+  const program = [
+    { step: 0, rip: "0x100", instruction: "vmovdqa ymm0, ymm1", registers: {} },
+    { step: 1, rip: "0x104", instruction: "vaddps xmm2, xmm0, xmm3", registers: {} },
+    { step: 2, rip: "0x108", instruction: "vaddps ymm4, ymm5, ymm6", registers: {} },
+  ];
+  const frames = simulateTrace(program, { cores: 1, threads: 1, issueWidth: 4 });
+  const entries = frames.flatMap((frame) => frame.cores[0].rob);
+  assert(entries.some((entry) => entry.id === 0 && entry.unit === "SIMD" && entry.dest === "zmm0"));
+  assert(entries.some((entry) => entry.id === 1 && entry.unit === "SIMD" && entry.dependencies.includes(0)));
+  assert(entries.some((entry) => entry.id === 2 && entry.unit === "SIMD" && !entry.dependencies.includes(0)));
+  assert(entries.some((entry) => entry.id === 2 && entry.vector?.width === 256 && entry.vector?.lanes === 8));
+  assert.equal(frames.at(-1).retiredTotal, 3);
+});
+test("SIMD metadata distinguishes packed and scalar lanes without inventing values", () => {
+  assert.deepEqual(vectorInfo("vaddps ymm0, ymm1, ymm2"), { width: 256, laneBits: 32, lanes: 8, operation: "vaddps" });
+  assert.deepEqual(vectorInfo("vaddsd xmm0, xmm1, xmm2"), { width: 128, laneBits: 64, lanes: 1, operation: "vaddsd" });
+  assert.deepEqual(vectorInfo("vpaddd zmm0, zmm1, zmm2"), { width: 512, laneBits: 32, lanes: 16, operation: "vpaddd" });
+  assert.equal(vectorInfo("add eax, 1"), null);
+});
+test("SIMD values come from captured before and after register snapshots", () => {
+  const frame = { step: 0, rip: "0x100", instruction: "addss xmm0, xmm0", registers: {}, vectors: { ymm0: "0x40000000" } };
+  const next = { step: 1, rip: "0x104", instruction: "ret", registers: {}, vectors: { ymm0: "0x40800000" } };
+  const values = vectorTraceValues(frame, next, vectorInfo(frame.instruction));
+  assert.equal(values.register, "xmm0");
+  assert.deepEqual(values.beforeLanes, ["2"]);
+  assert.deepEqual(values.afterLanes, ["4"]);
+  const frames = simulateTrace([frame, next], { cores: 1, threads: 1 });
+  assert(frames.some((snapshot) => snapshot.cores[0].rob.some((entry) => entry.vectorValues?.afterLanes[0] === "4")));
+  assert(frames.some((snapshot) => snapshot.events.some((event) => /emulated xmm0.*lanes 2 → 4/.test(event))));
+  assert(frames.some((snapshot) => snapshot.events.some((event) => /issued u0 to SIMD.*emulated values available/.test(event))));
+  assert.equal(vectorTraceValues({ ...frame, vectors: undefined }, next, vectorInfo(frame.instruction)), null);
+  assert.equal(vectorTraceValues(frame, next, vectorInfo("vaddps zmm0, zmm1, zmm2")), null);
+});
+test("SIMD comparisons provide flag dependencies to conditional branches", () => {
+  const frames = simulateTrace([
+    { step: 0, rip: "0x100", instruction: "ucomiss xmm0, xmm1", registers: {} },
+    { step: 1, rip: "0x104", instruction: "ja 0x200", registers: {} },
+    { step: 2, rip: "0x200", instruction: "ret", registers: {} },
+  ], { cores: 1, threads: 1, issueWidth: 3 });
+  assert(frames.some((frame) => frame.cores[0].rob.some((entry) => entry.id === 0 && entry.dest === null)));
+  assert(frames.some((frame) => frame.cores[0].rob.some((entry) => entry.id === 1 && entry.dependencies.includes(0))));
+  assert.equal(frames.at(-1).retiredTotal, 3);
+});
+test("conditional branch misprediction replays younger trace instructions", () => {
+  const program = [
+    { step: 0, rip: "0x100", instruction: "cmp eax, 0", registers: { rax: "0x0" } },
+    { step: 1, rip: "0x102", instruction: "je 0x200", registers: { rax: "0x0" } },
+    { step: 2, rip: "0x200", instruction: "add eax, 1", registers: { rax: "0x0" } },
+    { step: 3, rip: "0x203", instruction: "ret", registers: { rax: "0x1" } },
+  ];
+  const frames = simulateTrace(program, { cores: 1, threads: 1, issueWidth: 4 });
+  assert.equal(frames.at(-1).retiredTotal, 4);
+  assert.equal(frames.at(-1).cores[0].branchMispredictions, 1);
+  assert(frames.some((frame) => frame.cores[0].rob.some((entry) => entry.id === 1 && entry.dependencies.includes(0))));
+  assert(frames.some((frame) => frame.events.some((event) => /mispredicted.*replay/.test(event))));
+  assert(frames.some((frame) => frame.events.some((event) => /branch recovery/.test(event))));
+  const disabled = simulateTrace(program, { cores: 1, threads: 1, branchPrediction: false });
+  assert.equal(disabled.at(-1).cores[0].branchPredictions, 0);
+  assert(disabled.some((frame) => frame.events.some((event) => /waits for an unresolved branch/.test(event))));
+  assert(disabled.every((frame) => {
+    const branch = frame.cores[0].rob.find((entry) => entry.conditional && entry.stage !== "completed");
+    return !branch || !frame.cores[0].rob.some((entry) => entry.id > branch.id);
+  }));
+});
+
+test("branches with unresolved targets do not invent outcomes", () => {
+  const frames = simulateTrace([
+    { step: 0, rip: "0x100", instruction: "je unknown", registers: {} },
+    { step: 1, rip: "0x200", instruction: "ret", registers: {} },
+  ], { cores: 1, threads: 1 });
+  assert.equal(frames.at(-1).cores[0].branchPredictions, 0);
+  assert.equal(frames.at(-1).cores[0].branchUnknown, 1);
+  assert(frames.some((frame) => frame.events.some((event) => /waits for an unresolved branch/.test(event))));
+});
+test("load/store queues are bounded and matching loads can forward", () => {
+  const program = [
+    { step: 0, rip: "0x100", instruction: "mov dword ptr [rdi], eax", registers: { rdi: "0x1000", rax: "0x7" } },
+    { step: 1, rip: "0x104", instruction: "mov ebx, dword ptr [rdi]", registers: { rdi: "0x1000", rbx: "0x0" } },
+    { step: 2, rip: "0x108", instruction: "mov ecx, dword ptr [rsi]", registers: { rsi: "0x2000", rcx: "0x0" } },
+  ];
+  const frames = simulateTrace(program, { cores: 1, threads: 1, issueWidth: 4, loadQueueSize: 1, storeQueueSize: 1 });
+  assert.equal(frames.at(-1).retiredTotal, 3);
+  assert(frames.every((frame) => frame.cores[0].loadQueue <= 1 && frame.cores[0].storeQueue <= 1));
+  assert(frames.some((frame) => frame.events.some((event) => /load queue full/.test(event))));
+  assert(frames.some((frame) => frame.memoryEvents.some((event) => event.level === "Store buffer" && event.address === 0x1000)));
+});
+
+test("loads wait behind older stores with unknown addresses", () => {
+  const frames = simulateTrace([
+    { step: 0, rip: "0x100", instruction: "mov ecx, dword ptr [rdx]", registers: { rdx: "0x3000" } },
+    { step: 1, rip: "0x104", instruction: "mov dword ptr [rdi], eax", registers: { rax: "0x1" } },
+    { step: 2, rip: "0x108", instruction: "mov ebx, dword ptr [rsi]", registers: { rsi: "0x2000" } },
+  ], { cores: 1, threads: 1, issueWidth: 2 });
+  assert(frames.some((frame) => frame.events.some((event) => /load waits for an older store/.test(event))));
+  assert.equal(frames.at(-1).retiredTotal, 3);
+});
+test("partial-overlap loads wait rather than claiming store forwarding", () => {
+  const frames = simulateTrace([
+    { step: 0, rip: "0x100", instruction: "mov ecx, dword ptr [rdx]", registers: { rdx: "0x3000" } },
+    { step: 1, rip: "0x104", instruction: "mov dword ptr [rdi], eax", registers: { rdi: "0x1000", rax: "0x1" } },
+    { step: 2, rip: "0x108", instruction: "mov bx, word ptr [rdi]", registers: { rdi: "0x1000" } },
+  ], { cores: 1, threads: 1, issueWidth: 3 });
+  assert(frames.some((frame) => frame.events.some((event) => /load waits for an older store/.test(event))));
+  assert(!frames.some((frame) => frame.memoryEvents.some((event) => event.level === "Store buffer")));
+  assert.equal(frames.at(-1).retiredTotal, 3);
+});
+test("stack instructions occupy memory queues using traced stack addresses", () => {
+  const frames = simulateTrace([
+    { step: 0, rip: "0x100", instruction: "push rbp", registers: { rsp: "0x1008", rbp: "0x0" } },
+    { step: 1, rip: "0x101", instruction: "pop rax", registers: { rsp: "0x1000" } },
+  ], { cores: 1, threads: 1, issueWidth: 2 });
+  assert(frames.some((frame) => frame.cores[0].rob.some((entry) => entry.id === 0 && entry.memoryKind === "store" && entry.address === 0x1000 && entry.memorySize === 8)));
+  assert(frames.some((frame) => frame.cores[0].rob.some((entry) => entry.id === 1 && entry.memoryKind === "load" && entry.address === 0x1000 && entry.dependencies.includes(0))));
+  assert.equal(frames.at(-1).retiredTotal, 2);
+});
+test("vector stores use the store queue and address-only LEA does not access memory", () => {
+  const frames = simulateTrace([
+    { step: 0, rip: "0x100", instruction: "lea rax, [rdi + 16]", registers: { rdi: "0x1000" } },
+    { step: 1, rip: "0x104", instruction: "vmovups ymmword ptr [rdi], ymm0", registers: { rdi: "0x1000" } },
+    { step: 2, rip: "0x108", instruction: "vmovups ymm1, ymmword ptr [rdi]", registers: { rdi: "0x1000" } },
+  ], { cores: 1, threads: 1, issueWidth: 3 });
+  assert(frames.some((frame) => frame.cores[0].rob.some((entry) => entry.id === 0 && entry.memoryKind === null && entry.addressStatus === "none")));
+  assert(frames.some((frame) => frame.cores[0].rob.some((entry) => entry.id === 1 && entry.memoryKind === "store" && entry.memorySize === 32)));
+  assert(frames.some((frame) => frame.memoryEvents.some((event) => event.level === "Store buffer" && event.address === 0x1000)));
+  assert.equal(frames.at(-1).retiredTotal, 3);
+});
 test("empty trace gives an explanatory state", () => {
   const s = simulateTrace([]);
   assert.match(s[0].events[0], /No executable/);
+});
+test("cycle-limited simulations report unfinished instructions", () => {
+  const frames = simulateTrace(trace, { cores: 1, threads: 1, maxCycles: 1 });
+  assert(frames.at(-1).retiredTotal < 4);
+  assert(frames.at(-1).events.some((event) => /cycle limit.*remaining/.test(event)));
 });
 test("cache access inferred from bracketed operand", () => {
   const t = [

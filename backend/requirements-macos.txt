@@ -1,2 +1,5 @@
 unicorn>=2.0,<3
 capstone>=5,<6
+# Whole programs with main(): Zig builds a static Linux ELF, Qiling emulates it.
+qiling>=1.4.6
+ziglang>=0.13

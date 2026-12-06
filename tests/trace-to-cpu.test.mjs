@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { traceToCpuProgram } from "../src/trace-to-cpu.ts";
+import { componentActivity, traceToCpuProgram } from "../src/trace-to-cpu.ts";
 
 const regs = (o = {}) => ({
   rax: "0x0",
@@ -24,6 +24,15 @@ const trace = [
   { step: 6, rip: "0x0", instruction: "[after final step]", registers: regs({ rax: "0xf" }) },
 ];
 const byGroup = (p, g) => p.events.filter((e) => e.group === g);
+
+test("component activity follows the current event and selected unit", () => {
+  const event = traceToCpuProgram(trace).events[0];
+  assert.deepEqual(componentActivity(null, "fetch"), { kind: "not-started" });
+  assert.deepEqual(componentActivity(event, event.unit), {
+    kind: "active", description: event.description, instruction: event.instruction,
+  });
+  assert.deepEqual(componentActivity(event, "alu"), { kind: "other", unit: event.unit, name: event.name });
+});
 
 test("every real instruction becomes a fetch→retire sequence tied to its trace index", () => {
   const p = traceToCpuProgram(trace);

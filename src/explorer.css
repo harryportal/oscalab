@@ -1,3 +1,6 @@
+.studio:has(> .studio-main > section[data-page="explorer"]:not([hidden])) {
+  height: calc(100vh / var(--app-zoom, 1));
+}
 .explorer-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
@@ -6,17 +9,11 @@
   position: relative;
   overflow: hidden;
   min-height: 0;
-  cursor: grab;
-  touch-action: none;
   background: var(--bg-inset);
-}
-.explorer-viewport.dragging {
-  cursor: grabbing;
 }
 .explorer-stage {
   position: absolute;
   inset: 0;
-  transform-origin: 0 0;
   display: grid;
   align-content: center;
 }
@@ -25,17 +22,6 @@
   height: auto;
   max-height: calc(100vh - 140px);
   user-select: none;
-}
-.explorer-hint {
-  position: absolute;
-  left: 12px;
-  bottom: 10px;
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  background: rgba(0, 0, 0, 0.75);
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
-  pointer-events: none;
 }
 .explorer-inspector {
   border-left: 1px solid var(--border-subtle);
@@ -195,6 +181,16 @@
   font-size: var(--text-md);
   margin: 0 0 6px;
 }
+.prefetch-controls { display: grid; gap: 10px; margin: 10px 0; }
+.prefetch-controls label { display: grid; gap: 5px; font-size: var(--text-sm); color: var(--text-secondary); }
+.prefetch-controls .prefetch-toggle { display: flex; align-items: center; gap: 7px; }
+.prefetch-stats { display: grid; gap: 6px; margin: 12px 0; font-size: var(--text-sm); }
+.prefetch-stats div { display: flex; justify-content: space-between; gap: 12px; }
+.prefetch-stats dt { color: var(--text-secondary); }
+.prefetch-stats dd { margin: 0; font-family: var(--font-mono); }
+.prefetch-steps { list-style: none; display: grid; gap: 0; padding: 0; margin: 12px 0; font-size: var(--text-sm); }
+.prefetch-steps li { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--border-subtle); }
+.prefetch-steps small { color: var(--text-muted); font-size: var(--text-xs); text-align: right; }
 .path-steps {
   margin: 8px 0 0;
   padding-left: 20px;

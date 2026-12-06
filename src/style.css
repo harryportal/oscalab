@@ -1,5 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
 :root {
+  --app-zoom: 1.15;
+  zoom: var(--app-zoom);
   font-family: var(--font-sans);
   color: var(--text-primary);
   background: var(--bg-primary);

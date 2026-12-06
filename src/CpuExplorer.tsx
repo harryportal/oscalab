@@ -1,16 +1,13 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowRight,
   Cpu,
-  Eye,
   Image as ImageIcon,
   LayoutGrid,
-  Maximize2,
-  Minus,
-  Plus,
   Route,
 } from "lucide-react";
 import { unitInfo } from "./DeepCpu";
+import { simulateNextLinePrefetch } from "./cpu-systems-engine";
 import type { Unit } from "./trace-to-cpu";
 import { Dock, ExecControls, FidelityBadges, Unavailable, usePlayer } from "./workspace";
 import type { PageId } from "./ui-logic";
@@ -29,7 +26,7 @@ const CORE_ORIGINS: [number, number][] = [
   [670, 400],
 ];
 // Per-core functional blocks, relative to the core's top-left corner.
-const CORE_LAYOUT: { unit: Unit; rect: Rect }[] = [
+export const CORE_LAYOUT: { unit: Unit; rect: Rect }[] = [
   { unit: "fetch", rect: { x: 8, y: 26, w: 52, h: 42 } },
   { unit: "predict", rect: { x: 64, y: 26, w: 52, h: 42 } },
   { unit: "decode", rect: { x: 120, y: 26, w: 52, h: 42 } },
@@ -41,9 +38,10 @@ const CORE_LAYOUT: { unit: Unit; rect: Rect }[] = [
   { unit: "loadstore", rect: { x: 8, y: 124, w: 96, h: 44 } },
   { unit: "tlb", rect: { x: 108, y: 124, w: 82, h: 44 } },
   { unit: "l1", rect: { x: 194, y: 124, w: 98, h: 44 } },
-  { unit: "l2", rect: { x: 8, y: 174, w: 284, h: 48 } },
+  { unit: "l2", rect: { x: 8, y: 174, w: 160, h: 48 } },
+  { unit: "prefetch", rect: { x: 172, y: 174, w: 120, h: 48 } },
 ];
-const SHORT: Partial<Record<Unit, string>> = {
+export const SHORT: Partial<Record<Unit, string>> = {
   fetch: "Fetch",
   predict: "BPU",
   decode: "Decode",
@@ -56,6 +54,7 @@ const SHORT: Partial<Record<Unit, string>> = {
   tlb: "DTLB",
   l1: "L1D",
   l2: "L2 (private)",
+  prefetch: "Prefetcher",
 };
 const SHARED: Block[] = [
   { id: "llc", unit: "llc", label: "Shared L3 / LLC slices", rect: { x: 360, y: 170, w: 280, h: 220 } },
@@ -112,6 +111,12 @@ const PATHS: { id: string; title: string; units: Unit[]; note: string }[] = [
     note: "After missing L1 and L2, the request crosses the interconnect to the shared LLC and finally the memory controller and DRAM.",
   },
   {
+    id: "prefetch",
+    title: "Next-line prefetch",
+    units: ["loadstore", "prefetch", "l2", "l1"],
+    note: "An illustrative prefetch request follows a demand access and brings a predicted line toward the core. Real prefetchers and cache placement vary.",
+  },
+  {
     id: "branch",
     title: "Branch misprediction",
     units: ["fetch", "predict", "decode", "rename", "scheduler", "alu", "fetch"],
@@ -138,6 +143,13 @@ const LAB_FOR: Partial<Record<Unit, PageId>> = {
 };
 
 const centre = (r: Rect) => [r.x + r.w / 2, r.y + r.h / 2] as const;
+const PREFETCH_PATTERNS = {
+  sequential: { label: "Sequential", addresses: [0x1000, 0x1040, 0x1080, 0x10c0, 0x1100, 0x1140] },
+  scattered: { label: "Scattered", addresses: [0x1000, 0x1200, 0x1400, 0x1600, 0x1800, 0x1a00] },
+  boundary: { label: "Page boundary", addresses: [0x1f80, 0x1fc0, 0x2000, 0x2040] },
+};
+type PrefetchPattern = keyof typeof PREFETCH_PATTERNS;
+const addressText = (address: number) => `0x${address.toString(16)}`;
 function coreBlocks(core: number): Block[] {
   const [ox, oy] = CORE_ORIGINS[core];
   return CORE_LAYOUT.map(({ unit, rect }) => ({
@@ -155,9 +167,8 @@ export default function CpuExplorer({ go }: { go: Go }) {
   const [selected, setSelected] = useState<string>("c0-rename");
   const [pathId, setPathId] = useState<string | null>("loadmiss");
   const [pathStep, setPathStep] = useState(0);
-  const [xf, setXf] = useState({ s: 1, x: 0, y: 0 });
-  const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
-  const viewport = useRef<HTMLDivElement>(null);
+  const [prefetchPattern, setPrefetchPattern] = useState<PrefetchPattern>("sequential");
+  const [prefetchEnabled, setPrefetchEnabled] = useState(true);
   const blocks = useMemo(() => [...SHARED, ...[0, 1, 2, 3].flatMap(coreBlocks)], []);
   const block = blocks.find((b) => b.id === selected) ?? blocks[0];
   const path = PATHS.find((p) => p.id === pathId) ?? null;
@@ -175,28 +186,8 @@ export default function CpuExplorer({ go }: { go: Go }) {
   });
   const activeBlock = path ? pathBlocks[pathStep] : null;
   const info = block.unit === "core" || block.unit === "agent" ? null : unitInfo[block.unit];
+  const prefetch = useMemo(() => simulateNextLinePrefetch(PREFETCH_PATTERNS[prefetchPattern].addresses, prefetchEnabled), [prefetchPattern, prefetchEnabled]);
 
-  const zoomBy = (factor: number, cx?: number, cy?: number) =>
-    setXf((t) => {
-      const s = Math.max(0.6, Math.min(4, t.s * factor));
-      const rect = viewport.current?.getBoundingClientRect();
-      const px = cx ?? (rect ? rect.width / 2 : 0),
-        py = cy ?? (rect ? rect.height / 2 : 0);
-      return { s, x: px - ((px - t.x) * s) / t.s, y: py - ((py - t.y) * s) / t.s };
-    });
-  const focusCore = (c: number) => {
-    setCore(c);
-    const rect = viewport.current?.getBoundingClientRect();
-    if (!rect) return;
-    const [ox, oy] = CORE_ORIGINS[c];
-    const s = Math.min(rect.width / (CORE_W + 60), rect.height / (CORE_H + 60)) / (rect.width / 1000);
-    const unit = rect.width / 1000;
-    setXf({
-      s,
-      x: rect.width / 2 - (ox + CORE_W / 2) * unit * s,
-      y: rect.height / 2 - (oy + CORE_H / 2) * unit * s,
-    });
-  };
   const choose = (b: Block) => {
     setSelected(b.id);
     if (b.core !== undefined) setCore(b.core);
@@ -216,20 +207,6 @@ export default function CpuExplorer({ go }: { go: Go }) {
             <ImageIcon size={13} /> Die image
           </button>
         </span>
-        <span className="sep" />
-        <button className="tb-btn icon" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.25)}>
-          <Minus size={14} />
-        </button>
-        <span className="tb-readout">{Math.round(xf.s * 100)}%</span>
-        <button className="tb-btn icon" aria-label="Zoom in" onClick={() => zoomBy(1.25)}>
-          <Plus size={14} />
-        </button>
-        <button className="tb-btn" onClick={() => setXf({ s: 1, x: 0, y: 0 })}>
-          <Maximize2 size={13} /> Fit
-        </button>
-        <button className="tb-btn" onClick={() => focusCore(core)} disabled={view !== "schematic"}>
-          <Eye size={13} /> Focus core {core}
-        </button>
         <span className="sep" />
         <Route size={14} color="var(--text-muted)" />
         <select
@@ -253,29 +230,8 @@ export default function CpuExplorer({ go }: { go: Go }) {
         <FidelityBadges items={["illustrative"]} compact />
       </div>
       <div className="ws-body explorer-body">
-        <div
-          ref={viewport}
-          className={"explorer-viewport" + (drag.current ? " dragging" : "")}
-          onWheel={(e) => {
-            const rect = viewport.current!.getBoundingClientRect();
-            zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - rect.left, e.clientY - rect.top);
-          }}
-          onPointerDown={(e) => {
-            if ((e.target as HTMLElement).closest("[data-block]")) return;
-            drag.current = { x: e.clientX, y: e.clientY, ox: xf.x, oy: xf.y };
-            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            const d = drag.current;
-            if (d) setXf((t) => ({ ...t, x: d.ox + e.clientX - d.x, y: d.oy + e.clientY - d.y }));
-          }}
-          onPointerUp={() => (drag.current = null)}
-          aria-label="CPU floorplan. Drag to pan, scroll to zoom."
-        >
-          <div
-            className="explorer-stage"
-            style={{ transform: `translate(${xf.x}px, ${xf.y}px) scale(${xf.s})` }}
-          >
+        <div className="explorer-viewport" aria-label="CPU floorplan">
+          <div className="explorer-stage">
             {view === "die" ? (
               <div className="explorer-die">
                 <img
@@ -364,7 +320,6 @@ export default function CpuExplorer({ go }: { go: Go }) {
                       data-block
                       className={"core-frame" + (core === c ? " on" : "")}
                       onClick={() => setCore(c)}
-                      onDoubleClick={() => focusCore(c)}
                     >
                       <rect x={ox} y={oy} width={CORE_W} height={CORE_H} rx={10} />
                       <text x={ox + 10} y={oy + 17} className="core-title">
@@ -420,7 +375,6 @@ export default function CpuExplorer({ go }: { go: Go }) {
               </svg>
             )}
           </div>
-          <div className="explorer-hint">Drag to pan · scroll to zoom · double-click a core to focus it</div>
         </div>
         <aside className="explorer-inspector">
           <Dock title="Inspector" meta={view === "die" ? "die image" : `core ${core}`}>
@@ -461,6 +415,34 @@ export default function CpuExplorer({ go }: { go: Go }) {
                     </p>
                   )}
                 </section>
+                {block.unit === "prefetch" && (
+                  <section className="insp-section prefetch-model">
+                    <h4>Next-line model <span>simulated</span></h4>
+                    <div className="prefetch-controls">
+                      <label>Access pattern
+                        <select className="tb-select" value={prefetchPattern} onChange={(event) => setPrefetchPattern(event.target.value as PrefetchPattern)}>
+                          {Object.entries(PREFETCH_PATTERNS).map(([id, pattern]) => <option key={id} value={id}>{pattern.label}</option>)}
+                        </select>
+                      </label>
+                      <label className="prefetch-toggle"><input type="checkbox" checked={prefetchEnabled} onChange={(event) => setPrefetchEnabled(event.target.checked)} /> Prefetch enabled</label>
+                    </div>
+                    <dl className="prefetch-stats">
+                      <div><dt>Demand misses</dt><dd>{prefetch.misses} / {prefetch.steps.length}</dd></div>
+                      <div><dt>Useful prefetches</dt><dd>{prefetch.useful} / {prefetch.issued}</dd></div>
+                      <div><dt>Unused evictions</dt><dd>{prefetch.unusedEvictions}</dd></div>
+                    </dl>
+                    <ol className="prefetch-steps" aria-label="Prefetch model events">
+                      {prefetch.steps.map((step, index) => (
+                        <li key={index}>
+                          <code>{addressText(step.address)}</code>
+                          <span>{step.hit ? step.useful ? "prefetch hit" : "hit" : "miss"}</span>
+                          <small>{step.prefetched !== null ? `fetch ${addressText(step.prefetched)}` : step.reason === "page-boundary" ? "page boundary" : step.reason === "resident" ? "already resident" : "disabled"}</small>
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="explorer-text dim">Four-line LRU cache, 64-byte lines, 4 KiB pages; prefetches complete immediately. This is a teaching model, not measured hardware activity.</p>
+                  </section>
+                )}
                 {LAB_FOR[block.unit as Unit] && (
                   <section className="insp-section">
                     <h4>Explore it</h4>

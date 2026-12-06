@@ -24,7 +24,7 @@ if [[ ! -x .venv/bin/python ]]; then
   "$PYTHON" -m venv .venv
 fi
 
-if ! .venv/bin/python -c 'import unicorn, capstone' >/dev/null 2>&1; then
+if [[ "$(uname -s)" == Darwin ]] && ! .venv/bin/python -c 'import unicorn, capstone, qiling, ziglang' >/dev/null 2>&1; then
   echo "Installing Python emulator dependencies..."
   .venv/bin/python -m pip install -r backend/requirements-macos.txt
 fi
@@ -55,27 +55,55 @@ then exit 1; fi
 
 BACKEND_PID=""
 FRONTEND_PID=""
+DESCENDANTS=("")
+collect_descendants() {
+  local parent="$1" child
+  while IFS= read -r child; do
+    [[ -n "$child" ]] || continue
+    collect_descendants "$child"
+    DESCENDANTS+=("$child")
+  done < <(pgrep -P "$parent" 2>/dev/null || true)
+}
 cleanup() {
-  trap - EXIT INT TERM
+  trap - EXIT INT TERM HUP
   echo
   echo "Stopping OS Lab servers..."
   for pid in "$FRONTEND_PID" "$BACKEND_PID"; do
     if [[ -n "$pid" ]]; then
-      # Stop the process and any direct children (npm may spawn Vite).
-      pkill -P "$pid" 2>/dev/null || true
+      collect_descendants "$pid"
+    fi
+  done
+  for pid in "${DESCENDANTS[@]}"; do
+    if [[ -n "$pid" ]]; then kill -TERM "$pid" 2>/dev/null || true; fi
+  done
+  for pid in "$FRONTEND_PID" "$BACKEND_PID"; do
+    if [[ -n "$pid" ]]; then
+      kill -TERM -- "-$pid" 2>/dev/null || true
       kill "$pid" 2>/dev/null || true
     fi
+  done
+  for _ in {1..20}; do
+    alive=false
+    for pid in "${DESCENDANTS[@]}" "$FRONTEND_PID" "$BACKEND_PID"; do
+      if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then alive=true; fi
+    done
+    [[ "$alive" == true ]] || break
+    sleep 0.1
+  done
+  for pid in "${DESCENDANTS[@]}" "$FRONTEND_PID" "$BACKEND_PID"; do
+    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then kill -KILL "$pid" 2>/dev/null || true; fi
   done
   wait 2>/dev/null || true
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+trap 'exit 129' HUP
 
 LOG_DIR="$ROOT/.run"
 mkdir -p "$LOG_DIR"
 export OSLAB_PORT="$BACKEND_PORT"
-.venv/bin/python backend/server.py >"$LOG_DIR/backend.log" 2>&1 &
+.venv/bin/python -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' .venv/bin/python backend/server.py >"$LOG_DIR/backend.log" 2>&1 &
 BACKEND_PID=$!
 
 for _ in 1 2 3 4 5 6 7 8 9 10; do
@@ -96,7 +124,7 @@ done
 
 # Vite selects the next free port automatically if 5173 is occupied.
 # The backend accepts localhost origins on varying frontend ports.
-VITE_OSLAB_BACKEND="http://127.0.0.1:$BACKEND_PORT" npm run dev -- --host 127.0.0.1 >"$LOG_DIR/frontend.log" 2>&1 &
+VITE_OSLAB_BACKEND="http://127.0.0.1:$BACKEND_PORT" .venv/bin/python -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' node node_modules/.bin/vite --host 127.0.0.1 >"$LOG_DIR/frontend.log" 2>&1 &
 FRONTEND_PID=$!
 sleep 2
 if ! kill -0 "$FRONTEND_PID" 2>/dev/null; then

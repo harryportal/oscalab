@@ -4,7 +4,7 @@ import CodeEditor from "./CodeEditor";
 import DeepCpu from "./DeepCpu";
 import UnifiedCpu from "./UnifiedCpu";
 import ErrorBoundary from "./ErrorBoundary";
-import { traceStore, type AssemblyLine, type CompiledTrace } from "./store";
+import { traceStore, workbenchStore, type AssemblyLine, type CompiledTrace, type MicroEntry } from "./store";
 import { analyzeInstruction, dependencyGraph, traceToCpuProgram, type Unit } from "./trace-to-cpu";
 import { BACKEND_URL, LabActiveContext, useBackend, useLabActive } from "./ui";
 import { changedKeys } from "./ui-logic";
@@ -12,19 +12,6 @@ import { simulateTrace } from "./unified-engine";
 import { BottomPanel, Dock, ExecControls, FidelityBadges, Split, Unavailable, useNarrow, usePlayer } from "./workspace";
 import "./workbench.css";
 
-type MicroEntry = {
-  step: number;
-  instruction: string;
-  unit: string;
-  latency: number;
-  fetch: number;
-  decode: number;
-  rename: number;
-  issue: number;
-  complete: number;
-  retire: number;
-  robSlot: number;
-};
 type Response = {
   microarchitecture?: { model: string; entries: MicroEntry[] };
   assembly?: AssemblyLine[];
@@ -42,11 +29,6 @@ int main() {
     for (int i = 0; i < 4; ++i) sum += data[i];
     return sum == 34 ? 0 : 1;
 }`;
-const DEFAULT = `int compute(int a, int b, int c) {
-    int x = a * b;
-    int y = c + 10;
-    return x + y;
-}`;
 const UNIT_GROUPS: Record<string, Unit[]> = {
   "Front end": ["fetch", "predict", "decode"],
   "Rename / ROB": ["rename", "scheduler"],
@@ -60,20 +42,29 @@ const isInstr = (f?: { instruction: string }) => !!f && !f.instruction.startsWit
 
 type CenterTab = "pipeline" | "die" | "rob" | "deps";
 type RightTab = "inspect" | "memory" | "stats";
-type LeftTab = "source" | "asm" | "diag";
+type LeftTab = "source" | "linked" | "asm" | "diag";
 
 export default function Workbench() {
   const backend = useBackend();
   const labActive = useLabActive();
   const narrow = useNarrow();
-  const [mode, setMode] = useState<"function" | "program">("function");
-  const [source, setSource] = useState(DEFAULT);
-  const [args, setArgs] = useState({ a: 3, b: 7, c: 5 });
-  const [optimization, setOptimization] = useState("0");
-  const [result, setResult] = useState<Response | null>(null);
+  const saved = workbenchStore.get();
+  const compiled = traceStore.get().compiled;
+  const [source, setSource] = useState(() => saved.source ?? compiled?.source ?? PROGRAM);
+  const [compiledSource, setCompiledSource] = useState<string | null>(() => compiled?.source ?? null);
+  const [selection, setSelection] = useState<{ line: number | null; address?: string; step: number } | null>(null);
+  const [optimization, setOptimization] = useState(() => saved.optimization);
+  const [standard, setStandard] = useState(() => saved.standard);
+  const [compiledStandard, setCompiledStandard] = useState<string | null>(() => compiled?.standard ?? null);
+  const [result, setResult] = useState<Response | null>(() => compiled ? {
+    trace: compiled.trace, assembly: compiled.assembly, microarchitecture: compiled.microarchitecture,
+    diagnostics: compiled.diagnostics, truncated: compiled.truncated, executionBackend: compiled.backend,
+  } : null);
   const [error, setError] = useState("");
+  const [draftStorageError, setDraftStorageError] = useState(false);
+  const [traceStorageError, setTraceStorageError] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() => Math.max(0, Math.min(saved.step, (compiled?.trace.length ?? 1) - 1)));
   const [center, setCenter] = useState<CenterTab>("pipeline");
   const [right, setRight] = useState<RightTab>("inspect");
   const [left, setLeft] = useState<LeftTab>("source");
@@ -82,6 +73,12 @@ export default function Workbench() {
   const assembly = result?.assembly ?? [];
   const max = Math.max(0, frames.length - 1);
   const frame = frames[Math.min(step, max)];
+  useEffect(() => {
+    setDraftStorageError(!workbenchStore.set({ source, optimization, standard, step }));
+  }, [source, optimization, standard, step]);
+  useEffect(() => {
+    setSelection((current) => current?.step === step ? current : null);
+  }, [step]);
   const player = usePlayer({
     position: Math.min(step, max),
     max,
@@ -99,7 +96,7 @@ export default function Workbench() {
       const response = await fetch(`${BACKEND_URL}/api/trace`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ source, ...args, optimization, mode }),
+        body: JSON.stringify({ source, optimization, mode: "program", standard }),
       });
       const data: Response = await response.json();
       if (!response.ok || data.error) {
@@ -112,18 +109,26 @@ export default function Workbench() {
         return;
       }
       setResult(data);
+      setCompiledSource(source);
+      setCompiledStandard(standard);
+      setSelection(null);
       setStep(0);
       setLeft((l) => (l === "diag" ? "source" : l));
-      traceStore.set({
+      const persisted = traceStore.set({
         compiled: {
           trace: data.trace ?? [],
           assembly: data.assembly ?? [],
           source,
           optimization,
+          standard,
+          diagnostics: data.diagnostics,
+          truncated: data.truncated,
+          microarchitecture: data.microarchitecture,
           backend: data.executionBackend,
           compiledAt: Date.now(),
         },
       });
+      setTraceStorageError(!persisted);
     } catch (e) {
       setError(
         e instanceof TypeError
@@ -147,6 +152,10 @@ export default function Workbench() {
   const producers = edges.filter((e) => e.to === step);
   const consumers = edges.filter((e) => e.from === step);
   const asmLine = frame ? byAddress.get(frame.rip) : undefined;
+  const mappingCurrent = compiledSource !== null && source === compiledSource && standard === compiledStandard;
+  const activeSelection = selection?.step === step ? selection : null;
+  const selectedLine = mappingCurrent ? (activeSelection ? activeSelection.line : asmLine?.line ?? null) : null;
+  const selectedAddress = activeSelection ? activeSelection.address : frame?.rip;
   const relatedLines = producers
     .map((p) => byAddress.get(frames[p.from].rip)?.line)
     .filter((n): n is number => !!n);
@@ -162,14 +171,20 @@ export default function Workbench() {
     const after = frames.findIndex((f, i) => i > step && f.rip === address);
     const first = frames.findIndex((f) => f.rip === address);
     const target = after >= 0 ? after : first;
+    player.stop();
+    setSelection({ line: byAddress.get(address)?.line ?? null, address, step: target >= 0 ? target : step });
     if (target >= 0) {
-      player.stop();
       setStep(target);
     }
   };
   const selectSourceLine = (line: number) => {
-    const target = assembly.find((a) => a.line === line);
-    if (target) selectAddress(target.address);
+    if (!mappingCurrent) return;
+    if (left !== "linked") {
+      const target = assembly.find((item) => item.line === line && frames.some((itemFrame) => itemFrame.rip === item.address));
+      if (target) selectAddress(target.address);
+    } else {
+      setSelection({ line, step });
+    }
   };
   const status = busy
     ? { label: "compiling…", tone: "running" as const }
@@ -185,11 +200,25 @@ export default function Workbench() {
             tone: backend.status === "offline" ? ("error" as const) : ("idle" as const),
           };
 
+  const assemblyPanel = assembly.length ? (
+    <AssemblyTable rows={assembly} current={selectedAddress} selectedLine={selectedLine} related={relatedRips} onSelect={selectAddress} />
+  ) : (
+    <div className="dock-body">
+      <Unavailable title="No assembly yet">Compile to see the machine code.</Unavailable>
+    </div>
+  );
+  const linkedAssembly = (
+    <Dock title="Assembly" meta={!mappingCurrent && compiledSource !== null ? "Recompile to update mapping" : selectedLine && !assembly.some((item) => item.line === selectedLine) ? `No instructions for line ${selectedLine}` : undefined} flush>
+      {assemblyPanel}
+    </Dock>
+  );
+
   // ---------- Panels ----------
   const sourcePanel = (
     <Dock
       tabs={[
         { id: "source" as LeftTab, label: "Source" },
+        { id: "linked" as LeftTab, label: "Linked" },
         { id: "asm" as LeftTab, label: `Assembly${assembly.length ? ` · ${assembly.length}` : ""}` },
         { id: "diag" as LeftTab, label: error ? "Diagnostics ●" : "Diagnostics" },
       ]}
@@ -197,22 +226,22 @@ export default function Workbench() {
       onTab={setLeft}
       flush
     >
-      <div className="dock-fill wb-source" hidden={left !== "source"}>
+      <div className={"dock-fill wb-source" + (narrow && left === "linked" ? " wb-linked-mobile" : "")} hidden={left !== "source" && left !== "linked"}>
+        {(draftStorageError || traceStorageError) && (
+          <div className="wb-storage-warning" role="alert">
+            Browser storage is unavailable or full. {draftStorageError ? "Source changes" : "The compiled trace"} may be lost on reload.
+          </div>
+        )}
         <div className="wb-src-bar">
           <select
             className="tb-select"
-            aria-label="Program kind"
-            value={mode}
-            onChange={(e) => {
-              const m = e.target.value as "function" | "program";
-              setMode(m);
-              setSource(m === "function" ? DEFAULT : PROGRAM);
-            }}
+            aria-label="C++ standard"
+            value={standard}
+            onChange={(e) => setStandard(e.target.value)}
           >
-            <option value="function">compute(a, b, c)</option>
-            <option value="program" disabled={backend.info ? !backend.info.standalone : false}>
-              main(){backend.info && !backend.info.standalone ? " — Linux only" : ""}
-            </option>
+            {["11", "14", "17", "20", "23"].map((version) => (
+              <option key={version} value={version}>C++{version}</option>
+            ))}
           </select>
           <select
             className="tb-select"
@@ -230,38 +259,17 @@ export default function Workbench() {
             label="C++ source"
             value={source}
             onChange={setSource}
-            currentLine={asmLine?.line ?? null}
-            relatedLines={relatedLines}
+            currentLine={selectedLine}
+            relatedLines={mappingCurrent ? relatedLines : []}
             onLineClick={selectSourceLine}
+            onCaretLineChange={left === "linked" ? selectSourceLine : undefined}
             onRun={compile}
           />
         </div>
-        {mode === "function" && (
-          <div className="wb-args">
-            {(["a", "b", "c"] as const).map((k) => (
-              <label key={k}>
-                {k}
-                <input
-                  type="number"
-                  min={-10000}
-                  max={10000}
-                  value={args[k]}
-                  onChange={(e) => setArgs({ ...args, [k]: Number(e.target.value) })}
-                />
-              </label>
-            ))}
-            <span className="dim">Arguments in edi, esi, edx</span>
-          </div>
-        )}
+        {narrow && left === "linked" && <div className="wb-linked-assembly">{linkedAssembly}</div>}
       </div>
       {left === "asm" ? (
-        assembly.length ? (
-          <AssemblyTable rows={assembly} current={frame?.rip} related={relatedRips} onSelect={selectAddress} />
-        ) : (
-          <div className="dock-body">
-            <Unavailable title="No assembly yet">Compile to see the machine code.</Unavailable>
-          </div>
-        )
+        assemblyPanel
       ) : left === "diag" ? (
         <div className="dock-body">
           {error ? (
@@ -518,7 +526,7 @@ export default function Workbench() {
             <Split size={400} min={280} storageKey="wb-col-left" label="source column">
               {sourcePanel}
               <Split size={340} min={260} fixed="last" storageKey="wb-col-right" label="inspector column">
-                {centerPanel}
+                {left === "linked" ? linkedAssembly : centerPanel}
                 {rightPanel}
               </Split>
             </Split>
@@ -566,22 +574,24 @@ function EmptyWorkbench({
 function AssemblyTable({
   rows,
   current,
+  selectedLine,
   related,
   onSelect,
 }: {
   rows: AssemblyLine[];
   current?: string;
+  selectedLine: number | null;
   related: Set<string>;
   onSelect: (a: string) => void;
 }) {
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = body.current?.querySelector<HTMLElement>("tr.selected");
+    const el = body.current?.querySelector<HTMLElement>("tr.selected, tr.wb-mapped");
     if (el && body.current) {
       const top = el.offsetTop - body.current.clientHeight / 2;
       body.current.scrollTop = Math.max(0, top);
     }
-  }, [current]);
+  }, [current, selectedLine]);
   return (
     <div ref={body} className="dock-fill dock-scroll" style={{ position: "relative" }}>
       <table className="grid-table">
@@ -598,9 +608,16 @@ function AssemblyTable({
             <tr
               key={r.address}
               className={
-                "clickable" + (r.address === current ? " selected" : related.has(r.address) ? " related" : "")
+                "clickable" + (r.address === current ? " selected" : r.line && r.line === selectedLine ? " wb-mapped" : related.has(r.address) ? " related" : "")
               }
               onClick={() => onSelect(r.address)}
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onSelect(r.address);
+                }
+              }}
               aria-current={r.address === current ? "step" : undefined}
             >
               <td className="dim">{r.address}</td>

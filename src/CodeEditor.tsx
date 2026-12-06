@@ -84,6 +84,7 @@ export default function CodeEditor({
   currentLine = null,
   relatedLines = [],
   onLineClick,
+  onCaretLineChange,
   onRun,
   label,
   language = "cpp",
@@ -93,14 +94,15 @@ export default function CodeEditor({
   currentLine?: number | null;
   relatedLines?: number[];
   onLineClick?: (line: number) => void;
+  onCaretLineChange?: (line: number) => void;
   onRun?: () => void;
   label: string;
   language?: "cpp" | "plain";
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
-  const callbacks = useRef({ onChange, onLineClick, onRun });
-  callbacks.current = { onChange, onLineClick, onRun };
+  const callbacks = useRef({ onChange, onLineClick, onCaretLineChange, onRun });
+  callbacks.current = { onChange, onLineClick, onCaretLineChange, onRun };
   useEffect(() => {
     const extensions: Extension[] = [
       lineNumbers({
@@ -128,6 +130,7 @@ export default function CodeEditor({
       ]),
       EditorView.updateListener.of((u) => {
         if (u.docChanged) callbacks.current.onChange(u.state.doc.toString());
+        if (u.selectionSet) callbacks.current.onCaretLineChange?.(u.state.doc.lineAt(u.state.selection.main.head).number);
       }),
       EditorView.contentAttributes.of({ "aria-label": label }),
     ];

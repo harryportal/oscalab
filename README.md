@@ -8,11 +8,23 @@ Run model tests: `npm run test:cpu` (Node 22+).
 
 ## Real execution remains separate
 
-The **C++ to CPU** lab uses the existing Linux ptrace or macOS Unicorn backend for real compiled x86-64 instruction tracing. This update does **not** claim to map arbitrary C++ into the OoO model, run arbitrary C++ safely, implement a full operating system, or integrate gem5. Mac function-mode remains constrained to self-contained functions and is not end-to-end verified here. Never expose the backend publicly or run untrusted source.
+The **C++ to CPU** lab traces a standalone `main()` using Linux ptrace or macOS emulation with Qiling and Zig. The backend also retains its Unicorn function-mode API on macOS. The backend is not a security sandbox: never expose it publicly or run untrusted source.
 
 ## Run
 
-`npm install && npm run dev` for the UI. For C++ execution, install backend requirements in a Python virtual environment and run `python backend/server.py`. On macOS, install `backend/requirements-macos.txt` (Unicorn + Capstone; no Keystone).
+`npm install && npm run dev` for the UI. For C++ execution, install backend requirements in a Python virtual environment and run `python backend/server.py`. On macOS, install `backend/requirements-macos.txt` (Unicorn, Capstone, Qiling and Zig).
+
+On macOS, standalone mode builds a static x86-64 Linux executable with Zig and runs it under Qiling. User-function instructions are traced; library instructions run without trace entries. Output and exit status appear in diagnostics. The first compilation may take several minutes while Zig builds its runtime cache. Execution is emulated, not native or cycle-accurate. The historical notes below describe earlier versions and may not reflect current capabilities.
+
+In the C++ Workbench, choose C++11, C++14, C++17, C++20 (the default), or C++23 before compiling. Availability depends on the installed compiler; unsupported standards are reported as compiler diagnostics.
+
+The Workbench keeps its draft, settings, playback position and latest trace in browser session storage for the current tab, so they survive page reloads. A warning appears if browser storage is unavailable or full.
+
+Unified Execution models branch prediction and recovery, bounded load/store queues, SIMD execution resources and simultaneous trace replicas. New macOS Qiling traces capture XMM/YMM 0–15 architectural snapshots when vector instructions are present; other vector values may be unavailable. These are teaching models: wrong-path instructions are not captured, replicas are not observed native threads, and timings are not hardware measurements.
+
+**Hardware → CPU Component Reference** provides searchable, source-cited lessons with an AI-generated illustrative die and a conceptual functional map. Component positions on the image are not physical measurements, and DRAM is external to the die. The lessons are available offline; citations identify the supplied books and, where available, link to online sources.
+
+OSTEP chapter experiments use editable C++20 programs. Host observations exercise real OS APIs; model programs simulate the selected behavior. Edited programs run natively with the user's permissions, not in a security sandbox. Run only trusted code. The Format action requires `clang-format` (available through Xcode command line tools on macOS).
 
 ---
 

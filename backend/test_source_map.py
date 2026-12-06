@@ -1,5 +1,5 @@
 import unittest
-from source_map import parse_objdump
+from source_map import parse_objdump, parse_user_functions
 
 LLVM = """
 t.o:    file format mach-o 64-bit x86-64
@@ -27,9 +27,33 @@ compute(int, int, int):
 0000000000401115 <main>:
   401115:\t55                   \tpush   rbp
 """
+PROGRAM = """
+0000000000201120 <main>:
+; main():
+; /tmp/oslab_ql_1/experiment.cpp:4
+  201120: 55                           	push	rbp
+  201121: 48 89 e5                     	mov	rbp, rsp
+; /usr/include/c++/v1/cstdio:12
+  201124: e8 17 00 00 00               	call	0x201140 <printf>
+; /tmp/oslab_ql_1/experiment.cpp:5
+  201129: 31 c0                        	xor	eax, eax
+  20112b: c3                           	ret
+0000000000201140 <printf>:
+; /src/musl/printf.c:3
+  201140: 55                           	push	rbp
+"""
 
 
 class SourceMapTests(unittest.TestCase):
+    def test_user_functions_only(self):
+        out = parse_user_functions(PROGRAM)
+        self.assertEqual(sorted(out), [0x201120, 0x201121, 0x201124, 0x201129, 0x20112b])
+        self.assertEqual(out[0x201124]['line'], None)
+        self.assertEqual(out[0x201124]['text'], 'call 0x201140')
+        self.assertEqual(out[0x201129]['line'], 5)
+        self.assertEqual(out[0x201120]['text'], 'push rbp')
+        self.assertEqual(out[0x201121]['bytes'], '48 89 e5')
+        self.assertEqual(out[0x201120]['function'], 'main')
     def test_llvm_lines_and_offsets(self):
         out = parse_objdump(LLVM, '__Z7computeiii')
         self.assertEqual([(x['offset'], x['line']) for x in out], [(0, 1), (1, 1), (0xd, 2)])

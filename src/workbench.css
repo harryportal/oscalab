@@ -15,46 +15,38 @@
   flex: 1;
   min-height: 0;
 }
+.wb-linked-mobile .wb-editor,
+.wb-linked-assembly {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.wb-linked-assembly {
+  border-top: 1px solid var(--border-subtle);
+}
+.grid-table tr.wb-mapped td {
+  background: var(--bg-hover);
+}
+.grid-table tr.wb-mapped td:first-child {
+  box-shadow: inset 2px 0 0 var(--sel-edge);
+}
 .wb-src-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--border-subtle);
 }
+.wb-storage-warning {
+  flex: none;
+  padding: 8px 12px;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-sm);
+}
 .wb-src-bar .tb-select {
   height: 28px;
   font-size: var(--text-sm);
-}
-.wb-args {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 10px;
-  height: 38px;
-  padding: 0 12px;
-  border-top: 1px solid var(--border-subtle);
-  background: var(--bg-panel);
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-.wb-args label {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.wb-args input {
-  width: 64px;
-  height: 26px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-control);
-  background: transparent;
-  color: var(--text-primary);
-  padding: 0 6px;
-  font: var(--text-sm) var(--font-mono);
-}
-.wb-args .dim {
-  margin-left: auto;
-  font-size: var(--text-xs);
 }
 .dim {
   color: var(--text-muted);

@@ -3,6 +3,7 @@
 export const PAGE_IDS = [
   "home",
   "experiments",
+  "ostep",
   "codecpu",
   "unified",
   "insights",
@@ -16,6 +17,7 @@ export const PAGE_IDS = [
   "scheduling",
   "board",
   "explorer",
+  "cpu-reference",
   "learn",
   "exercises",
   "concepts",

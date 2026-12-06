@@ -10,6 +10,7 @@ export type Unit =
   | "alu"
   | "vector"
   | "loadstore"
+  | "prefetch"
   | "l1"
   | "l2"
   | "llc"
@@ -45,6 +46,15 @@ export type CpuProgram = {
   codeLabel?: string;
   events: CpuEvent[];
 };
+
+export function componentActivity(event: CpuEvent | null, selected: Unit):
+  | { kind: "not-started" }
+  | { kind: "other"; unit: Unit; name: string }
+  | { kind: "active"; description: string; instruction: string } {
+  if (!event) return { kind: "not-started" };
+  if (event.unit !== selected) return { kind: "other", unit: event.unit, name: event.name };
+  return { kind: "active", description: event.description, instruction: event.instruction };
+}
 
 const GPRS = [
   "rax",

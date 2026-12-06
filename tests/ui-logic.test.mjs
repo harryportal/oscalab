@@ -26,6 +26,8 @@ test("old URLs are aliased and route parameters round-trip", () => {
   assert.equal(routeParam(routeHash("reference", "Cache line")), "Cache line");
   assert.equal(routeParam("#/learn"), null);
   assert.equal(parseRoute(routeHash("learn", "paging")), "learn");
+  assert.equal(parseRoute(routeHash("cpu-reference", "predict")), "cpu-reference");
+  assert.equal(routeParam(routeHash("cpu-reference", "predict")), "predict");
 });
 
 test("search ranks exact and prefix matches above substring matches", () => {

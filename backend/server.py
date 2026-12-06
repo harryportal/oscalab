@@ -41,7 +41,7 @@ def read_stack(pid, rsp, size=128):
     except OSError:
         return None
 
-def compile_trace(source, a, b, c, optimization, mode="function"):
+def compile_trace(source, a, b, c, optimization, mode="function", standard="20"):
     if not isinstance(source, str) or len(source) > MAX_SOURCE:
         raise ValueError('Source must be at most 6000 characters.')
     if mode not in ('function', 'program'):
@@ -54,6 +54,8 @@ def compile_trace(source, a, b, c, optimization, mode="function"):
         raise ValueError('Standalone mode requires a main() function.')
     if optimization not in ('0','1','2'):
         raise ValueError('Optimization must be 0, 1, or 2.')
+    if standard not in ('11','14','17','20','23'):
+        raise ValueError('C++ standard must be 11, 14, 17, 20, or 23.')
     for v in (a,b,c):
         if type(v) is not int or not -10000 <= v <= 10000:
             raise ValueError('Inputs must be integers between -10000 and 10000.')
@@ -61,10 +63,11 @@ def compile_trace(source, a, b, c, optimization, mode="function"):
         raise RuntimeError('clang++ is required on the backend host.')
     if platform.system() == 'Darwin':
         if mode != 'function':
-            return {'error': 'Standalone main() is not yet supported by the macOS emulator',
-                    'diagnostics': 'Use Function lab on macOS, or use Linux x86-64 for standalone programs.'}
-        from mac_emulator import emulate_function
-        result = emulate_function(source, a, b, c, optimization, MAX_STEPS)
+            from qiling_runner import run_program
+            result = run_program(source, optimization, MAX_STEPS, standard=standard)
+        else:
+            from mac_emulator import emulate_function
+            result = emulate_function(source, a, b, c, optimization, MAX_STEPS, standard=standard)
         if result.get('trace'):
             result['microarchitecture'] = build_microarchitecture(result['trace'])
         return result
@@ -73,7 +76,7 @@ def compile_trace(source, a, b, c, optimization, mode="function"):
         cpp=base/'experiment.cpp'
         cpp.write_text(source + ('\nint main(){ volatile int result = compute('+','.join(map(str,(a,b,c)))+'); return result == -2147483648; }\n' if mode == 'function' else '\n'))
         exe=base/'experiment'
-        cmd=['clang++','-std=c++20','-g',f'-O{optimization}','-fno-inline','-fno-pie','-no-pie','-fno-stack-protector','-Wl,--build-id=none',str(cpp),'-o',str(exe)]
+        cmd=['clang++',f'-std=c++{standard}','-g',f'-O{optimization}','-fno-inline','-fno-pie','-no-pie','-fno-stack-protector','-Wl,--build-id=none',str(cpp),'-o',str(exe)]
         result=subprocess.run(cmd,capture_output=True,text=True,timeout=8)
         if result.returncode:
             return {'error':'Compilation failed','diagnostics':result.stderr[-5000:]}
@@ -174,7 +177,11 @@ def build_microarchitecture(trace):
 
 def health():
     native=platform.system()=='Linux' and platform.machine() in ('x86_64','AMD64')
-    return {'ok':True,'compiler':bool(shutil.which('clang++')),'standalone':native,'tracer':'ptrace' if native else 'unicorn'}
+    if native:
+        return {'ok':True,'compiler':bool(shutil.which('clang++')),'standalone':True,'tracer':'ptrace'}
+    from qiling_runner import available
+    qiling=platform.system()=='Darwin' and available()
+    return {'ok':True,'compiler':bool(shutil.which('clang++')),'standalone':qiling,'tracer':'unicorn+qiling' if qiling else 'unicorn'}
 
 class Handler(BaseHTTPRequestHandler):
     def send(self, status, payload):
@@ -192,17 +199,40 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
     def do_OPTIONS(self): self.send(204,{})
     def do_GET(self):
+        if self.path.startswith('/api/ostep/source?'):
+            from urllib.parse import parse_qs, urlsplit
+            from ostep_cpp import source_example
+            try:
+                chapter = int(parse_qs(urlsplit(self.path).query).get('chapter', [''])[0])
+                mode = parse_qs(urlsplit(self.path).query).get('mode', ['host'])[0]
+                return self.send(200, source_example(chapter, mode))
+            except (ValueError, RuntimeError) as exc:
+                return self.send(400, {'error': str(exc)})
         if self.path!='/api/health':
             return self.send(404,{'error':'Not found'})
         self.send(200,health())
     def do_POST(self):
-        if self.path!='/api/trace':
+        if self.path not in ('/api/trace', '/api/ostep', '/api/ostep/format'):
             return self.send(404,{'error':'Not found'})
+        if self.path in ('/api/ostep', '/api/ostep/format'):
+            origin = self.headers.get('Origin', '')
+            host = self.headers.get('Host', '')
+            content_type = self.headers.get('Content-Type', '').split(';', 1)[0].strip().lower()
+            if (origin and not re.fullmatch(r'http://(?:localhost|127\.0\.0\.1):[0-9]{1,5}', origin)) or not re.fullmatch(r'(?:localhost|127\.0\.0\.1):[0-9]{1,5}', host):
+                return self.send(403, {'error': 'Only localhost origins are allowed.'})
+            if content_type != 'application/json':
+                return self.send(415, {'error': 'Content-Type must be application/json.'})
         try:
             size=int(self.headers.get('Content-Length','0'))
-            if size<=0 or size>12000: return self.send(413,{'error':'Request too large'})
+            if size<=0 or size>(80000 if self.path in ('/api/ostep', '/api/ostep/format') else 12000): return self.send(413,{'error':'Request too large'})
             data=json.loads(self.rfile.read(size))
-            result=compile_trace(data.get('source'),data.get('a',0),data.get('b',0),data.get('c',0),data.get('optimization','0'),data.get('mode','function'))
+            if self.path == '/api/ostep/format':
+                from ostep_cpp import format_source
+                return self.send(200, {'source': format_source(data.get('source'))})
+            if self.path == '/api/ostep':
+                from ostep_cpp import observe
+                return self.send(200, observe(data.get('chapter'), data.get('count', 3), data.get('source'), data.get('mode', 'host'), data.get('variant', 0)))
+            result=compile_trace(data.get('source'),data.get('a',0),data.get('b',0),data.get('c',0),data.get('optimization','0'),data.get('mode','function'),data.get('standard','20'))
             self.send(200,result)
         except (ValueError,RuntimeError,subprocess.TimeoutExpired,OSError) as exc:
             self.send(400,{'error':str(exc)})

@@ -93,7 +93,7 @@ def extract_macho_function(blob, symbol='_Z7computeiii'):
     return bytes(blob[dataoff+start:dataoff+end])
 
 
-def emulate_function(source, a, b, c, optimization, max_steps=600):
+def emulate_function(source, a, b, c, optimization, max_steps=600, standard='20'):
     try:
         from unicorn import Uc, UC_ARCH_X86, UC_MODE_64, UcError
         from unicorn.x86_const import (UC_X86_REG_RAX, UC_X86_REG_RBX, UC_X86_REG_RCX,
@@ -108,7 +108,7 @@ def emulate_function(source, a, b, c, optimization, max_steps=600):
         cpp = Path(tmp) / 'experiment.cpp'
         obj = Path(tmp) / 'experiment.o'
         cpp.write_text(source)
-        cmd = ['clang++', '-target', 'x86_64-apple-macos11.0', '-std=c++20',
+        cmd = ['clang++', '-target', 'x86_64-apple-macos11.0', f'-std=c++{standard}',
                f'-O{optimization}', '-g', '-c', '-fno-stack-protector', '-fno-exceptions',
                '-fno-rtti', '-fno-inline', str(cpp), '-o', str(obj)]
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=8)
