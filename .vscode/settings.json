@@ -4,5 +4,8 @@
             "approve": true,
             "matchCommandLine": true
         }
-    }
+    },
+    "xml.symbols.excluded": [
+        "rapid-ui-recommended.xsd"
+    ]
 }
