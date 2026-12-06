@@ -7,3 +7,4 @@ __pycache__/
 tsconfig.tsbuildinfo
 .DS_Store
 .vscode
+package-lock.json
